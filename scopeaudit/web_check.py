@@ -62,7 +62,9 @@ def plan(cfg, urls_path):
     host = urllib.parse.urlsplit(policy["origin"]).hostname
     selected, skipped = [], []
     for row in inventory["routes"]:
-        if row["host"] != host or row["path"] not in policy["paths"]:
+        if (row["host"] != host or row["path"] not in policy["paths"] or
+                web_methodology.origin_key(row["origin"]) !=
+                web_methodology.origin_key(policy["origin"])):
             skipped.append({"repo": "web-live", "path": row["host"] + row["path"],
                             "reason": "Route outside exact live allowlist."})
             continue

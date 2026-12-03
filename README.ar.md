@@ -1,8 +1,10 @@
-# منصة ScopeAudit 2.3.0
+# منصة ScopeAudit 2.3.1
 
 تراجع المنصة المستودعات المصرّح بها من سطر أوامر Linux. تفحص كود Python وJavaScript وTypeScript، وتبحث عن مؤشرات أسرار في عدة لغات، وتراجع التبعيات وإعدادات Docker وCI ووثائق OpenAPI. ينتج كل تشغيل مكتمل تقارير Markdown وJSON وSARIF 2.1.0. بعد التثبيت، يعمل الإعداد الافتراضي محليًا دون مفتاح API أو اتصال بالشبكة.
 
 [English](README.md) · [منهجية الفحص والأدلة](docs/methodology.md) · [دليل اكتشاف الروابط](docs/web-discovery.md) · [دليل محرك التشغيل](docs/workflow.md) · [دليل جرد خدمات TCP](docs/services.md) · [دليل فحص الويب المباشر](docs/web-live.md) · [دليل المساعد التلقائي](docs/autonomous.md) · [اختيار الأدوات وتراخيصها وضوابط ASVS](docs/tools.md) · [سجل التحقق](docs/verification.md) · [سجل التغييرات](CHANGELOG.md)
+
+[تجربة VPS الفعلية على `testphp.vulnweb.com` بتاريخ 2026-12-04](example-results-vulnweb-20261204/RESULTS.md) تحفظ النطاق وخطة مسارين وتقارير JSON وMarkdown وSARIF. ظهر المنفذان 80 و443 بحالة `filtered`، ولم تستجب الخدمة من VPS؛ لذا لم يثبت هذا التشغيل وجود ثغرة حية.
 
 ## بدء سريع على Ubuntu 24.04
 
@@ -185,7 +187,7 @@ audit export JOB_ID --format md --output ./api-review.md
 
 ## ربط نتائج الأدوات في 1.4
 
-يستورد `web-import` نتائج Nuclei بصيغة JSONL وتقرير ZAP Traditional JSON، منفردين أو معًا، بعد التحقق من النطاق. قد تحتوي الملفات الأصلية طلبات ورموز دخول وحمولات؛ احفظها في مكان خاص. يحتفظ ScopeAudit فقط بمعرّف القاعدة والخطورة والثقة والمسار والمعامل إن وُجد وبصمة ملف المصدر. يجمع الملاحظات المتشابهة في ارتباط واحد مع إبقاء دليل كل أداة مستقلًا، ويصدر Markdown وJSON وSARIF. يمكن ربط مهمة `api-test` مكتملة عبر `--api-job` إذا استُخدم ملف النطاق نفسه.
+يستورد `web-import` نتائج Nuclei بصيغة JSONL وتقرير ZAP Traditional JSON، منفردين أو معًا، بعد التحقق من النطاق. قد تحتوي الملفات الأصلية طلبات ورموز دخول وحمولات؛ احفظها في مكان خاص. يحتفظ ScopeAudit فقط بمعرّف القاعدة والخطورة والثقة والمسار والمعامل إن وُجد وبصمة ملف المصدر. يجمع الملاحظات المتشابهة في ارتباط واحد مع إبقاء دليل كل أداة مستقلًا، ويصدر Markdown وJSON وSARIF. يمكن ربط مهمة API مكتملة عبر `--api-job` إذا تطابق ملف النطاق وسياسة الفحص؛ ويتطلب الربط تطابق البروتوكول والمضيف والمنفذ ونوع المشكلة والمسار والمعامل المعني. يبقى الارتباط `needs_review`.
 
 ```bash
 audit web-import ./web-scope.json --nuclei ./examples/nuclei-results.jsonl --zap ./examples/zap-results.json
@@ -328,7 +330,7 @@ audit verify BEFORE_JOB FIXED_JOB --output-dir ./verified
 sudo apt-get install -y python3.12-venv
 sudo useradd --system --user-group --home-dir /var/lib/scopeaudit --shell /usr/sbin/nologin scopeaudit
 sudo install -d /opt/scopeaudit /etc/scopeaudit
-sudo tar xzf scopeaudit-2.3.0.tar.gz -C /opt/scopeaudit --strip-components=1
+sudo tar xzf scopeaudit-2.3.1.tar.gz -C /opt/scopeaudit --strip-components=1
 sudo python3.12 -m venv /opt/scopeaudit/.venv
 sudo /opt/scopeaudit/.venv/bin/python -m pip install --only-binary=:all: --require-hashes -r /opt/scopeaudit/requirements.lock
 sudo python3 /opt/scopeaudit/deploy/install_tools.py

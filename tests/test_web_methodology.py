@@ -81,6 +81,20 @@ class WebMethodology(unittest.TestCase):
         with self.assertRaises(AuditError):
             web_methodology.inventory(cfg, self.urls, "unapproved-tool")
 
+    def test_same_route_on_http_does_not_inherit_https_api_check(self):
+        cfg, _ = load_scope(self.scope)
+        cfg["dynamic"] = {"base_url": "https://app.example.test", "cases": [
+            {"id": "search", "type": "sqli", "path": "/api/items", "parameter": "q"}]}
+        source = self.folder / "origins.txt"
+        source.write_text("\n".join([
+            "http://app.example.test/api/items?q=secret",
+            "https://app.example.test/api/items?q=secret",
+        ]))
+        routes = web_methodology.inventory(cfg, source)["routes"]
+        self.assertEqual(len(routes), 2)
+        self.assertEqual(routes[0]["approved_cases"], [])
+        self.assertEqual(routes[1]["approved_cases"], ["search"])
+
 
 if __name__ == "__main__":
     unittest.main()

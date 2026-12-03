@@ -1,2 +1,2 @@
-"""ScopeAudit 2.3.0."""
+"""ScopeAudit 2.3.1."""
 

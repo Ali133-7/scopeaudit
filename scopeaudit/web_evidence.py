@@ -5,9 +5,8 @@ import re
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urlsplit
 
-from . import web_methodology
+from . import api_link, web_methodology
 from .scope import AuditError, authorized, load_scope, redact, require
 
 RULE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,99}")
@@ -49,20 +48,23 @@ def observations(cfg, fmt, source_path):
             counts[rejection] += 1
             return
         host, path, params = route
+        scheme, _, port = web_methodology.origin_key(url.strip())
+        origin = scheme + "://" + host + ":" + str(port)
         if parameter is None and len(params) == 1:
             parameter = params[0]
         if parameter is not None and (not isinstance(parameter, str) or
                                       not web_methodology.PARAM.fullmatch(parameter)):
             counts["invalid"] += 1
             return
-        key = (tool, rule_id, host, path, parameter)
+        key = (tool, rule_id, origin, path, parameter, kind)
         if key in seen:
             counts["duplicate"] += 1
             return
         seen.add(key)
         counts["accepted"] += 1
-        identity = json.dumps([tool, rule_id, host, path, parameter, digest], separators=(",", ":"))
-        records.append({"tool": tool, "rule_id": rule_id, "host": host, "path": path,
+        identity = json.dumps([tool, rule_id, origin, path, parameter, kind, digest], separators=(",", ":"))
+        records.append({"tool": tool, "rule_id": rule_id, "origin": origin,
+                        "host": host, "path": path,
                         "parameter": parameter, "category": kind,
                         "severity": severity if severity in SEVERITY else "info",
                         "confidence": confidence, "source_sha256": digest, "source_format": fmt,
@@ -124,45 +126,52 @@ def build_report(cfg, signature, sources, jid, api_report=None):
     groups = defaultdict(list)
     group_checks = defaultdict(list)
     dynamic = cfg.get("dynamic", {})
-    api_host = urlsplit(dynamic.get("base_url", "")).hostname
+    api_origin = web_methodology.origin_key(dynamic["base_url"]) if dynamic.get("base_url") else None
     api_checks = {c["id"]: c for c in api_report.get("checks", [])} if api_report else {}
+    compatible = {"xss": {"html_reflection"}, "sqli": {"sqli"},
+                  "access": {"access", "anonymous_access"}, "other": set()}
     for row in rows:
-        host, path, param, kind = (row[k] for k in ("host", "path", "parameter", "category"))
-        groups[(host, path, param, kind)].append(row["evidence_id"])
-        linked = [c["id"] for c in dynamic.get("cases", []) if host == api_host
-                  and c.get("path") == path and (c["type"] != "sqli" or c["parameter"] == param)]
+        origin, host, path, param, kind = (row[k] for k in
+                                          ("origin", "host", "path", "parameter", "category"))
+        group = (origin, host, path, param, kind)
+        groups[group].append(row["evidence_id"])
+        same_origin = web_methodology.origin_key(origin) == api_origin
+        linked = [c["id"] for c in dynamic.get("cases", []) if same_origin
+                  and c["type"] in compatible[kind] and c.get("path") == path
+                  and (c["type"] not in {"sqli", "html_reflection"} or c["parameter"] == param)]
         linked_checks = [{"case_id": cid, "status": api_checks[cid]["status"],
                           "evidence_id": api_checks[cid]["evidence_id"]}
                          for cid in linked if cid in api_checks and api_checks[cid].get("evidence_id")]
         for check in linked_checks:
-            if check not in group_checks[(host, path, param, kind)]:
-                group_checks[(host, path, param, kind)].append(check)
+            if check not in group_checks[group]:
+                group_checks[group].append(check)
         findings.append({"repo": "web", "path": host + path, "line": None,
                          "rule": row["tool"].upper() + "-" + row["rule_id"],
-                         "detail": "", "severity": row["severity"],
+                         "detail": kind, "locator": origin, "severity": row["severity"],
                          "confidence": row["confidence"],
                          "reason": row["tool"] + " reported a " + kind + " observation; review its rule and application context.",
                          "fix": FIX[kind],
                          "asvs": ["v5.0.0-" + ASVS[kind]] if kind in ASVS else [],
                          "tools": [row["tool"]], "model": None,
-                         "anchor": evidence.key(host, path, param, row["tool"], row["rule_id"]),
+                         "anchor": evidence.key(origin, path, param, kind, row["tool"], row["rule_id"]),
                          "references": [], "evidence": [{"id": row["evidence_id"],
                             "tool": row["tool"], "rule_id": row["rule_id"],
                             "file": host + path, "line": None,
                             "source_file": "operator-supplied " + row["source_format"],
                             "source_sha256": row["source_sha256"],
-                            "facts": {"category": kind, "parameter": param,
+                            "facts": {"origin": origin, "category": kind, "parameter": param,
                                       "api_checks": linked_checks}}]})
     normalized = reports.normalized(findings)
-    correlations = [{"host": host, "path": path, "parameter": param, "category": kind,
-                     "evidence_refs": sorted(ids), "api_checks": group_checks[(host, path, param, kind)],
+    correlations = [{"origin": origin, "host": host, "path": path, "parameter": param,
+                     "category": kind, "evidence_refs": sorted(ids), "api_checks": group_checks[group],
                      "status": "needs_review"}
-                    for (host, path, param, kind), ids in sorted(groups.items(), key=lambda x: str(x[0]))]
-    return {"version": "1.4.0", "job": jid,
+                    for group, ids in sorted(groups.items(), key=lambda x: str(x[0]))
+                    for origin, host, path, param, kind in [group]]
+    return {"version": "1.4.1", "job": jid,
             "authorization": redact(cfg["authorization"]["reference"]),
             "started": datetime.now(timezone.utc).isoformat(),
             "finished": datetime.now(timezone.utc).isoformat(),
-            "policy": hashlib.sha256(json.dumps([cfg["web"], sorted(coverage), "1.4.0"], sort_keys=True).encode()).hexdigest(),
+            "policy": hashlib.sha256(json.dumps([cfg["web"], sorted(coverage), "1.4.1"], sort_keys=True).encode()).hexdigest(),
             "scope_sha256": signature, "scanners": {fmt: "operator-supplied" for fmt in coverage}, "files": len(sources),
             "notes": ["External tool observations require human review; request and response bodies were discarded."],
             "inventory": {"scanned": inventory, "skipped": []},
@@ -173,13 +182,13 @@ def run(db, state, scope_path, sources, api_report=None):
     from . import jobs, reports
     cfg, signature = load_scope(scope_path)
     require("web" in cfg, "Add an approved web methodology policy.")
-    require(not api_report or api_report.get("scope_sha256") == signature,
-            "API evidence belongs to a different scope version.")
+    if api_report:
+        api_link.validated_report(cfg, signature, api_report)
     jid = jobs.create(db, scope_path)
     try:
         with jobs.lock(state, jid):
             with db:
-                db.execute("INSERT INTO job_versions VALUES(?,?)", (jid, "1.4.0-web-import"))
+                db.execute("INSERT INTO job_versions VALUES(?,?)", (jid, "1.4.1-web-import"))
                 db.execute("UPDATE jobs SET status='running',hash=? WHERE id=?", (signature, jid))
             report = build_report(cfg, signature, sources, jid, api_report)
             require(load_scope(scope_path)[1] == signature, "Web scope changed during import.")

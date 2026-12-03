@@ -108,6 +108,15 @@ class WebCheck(unittest.TestCase):
         with self.assertRaisesRegex(AuditError, "budget"):
             web_check.plan(load_scope(self.scope)[0], self.urls)
 
+    def test_foreign_origin_route_is_not_replayed_to_live_origin(self):
+        cfg, _ = load_scope(self.scope)
+        source = self.root / "other-origin.txt"
+        source.write_text("https://127.0.0.1/fixtures/reflect?q=secret\n" +
+                          self.cfg["web_live"]["origin"] + "/fixtures/headers\n")
+        planned = web_check.plan(cfg, source)
+        self.assertEqual([row["path"] for row in planned["selected"]], ["/fixtures/headers"])
+        self.assertEqual(len(planned["skipped"]), 1)
+
     def test_weak_fixed_reports_and_comparison(self):
         before = web_check.run(self.db, self.root / "state", self.scope, self.urls)
         weak = jobs.report_for(self.db, before)

@@ -1,0 +1,139 @@
+{
+  "scope_sha256": "7e2b2ac3ad49f942187fd48f171a3e8bb7ea6be04460828368be32e75ac436d1",
+  "source_sha256": "15336198105b1b36bd463ff3f1738d5fbca074c2e8b38bb809c388aaab1548b0",
+  "counts": {
+    "accepted": 2,
+    "duplicate": 0,
+    "out_of_scope": 0,
+    "invalid": 0
+  },
+  "routes": [
+    {
+      "host": "testphp.vulnweb.com",
+      "path": "/",
+      "parameters": [],
+      "source_sha256": "15336198105b1b36bd463ff3f1738d5fbca074c2e8b38bb809c388aaab1548b0",
+      "source": "manual",
+      "candidate": "route-review",
+      "approved_cases": [],
+      "api_checks": []
+    },
+    {
+      "host": "testphp.vulnweb.com",
+      "path": "/listproducts.php",
+      "parameters": [
+        "article"
+      ],
+      "source_sha256": "15336198105b1b36bd463ff3f1738d5fbca074c2e8b38bb809c388aaab1548b0",
+      "source": "manual",
+      "candidate": "query-review",
+      "approved_cases": [],
+      "api_checks": []
+    }
+  ],
+  "stages": [
+    {
+      "id": "collect",
+      "tools": [
+        "waybackurls",
+        "katana"
+      ],
+      "mode": "operator-supplied",
+      "rule": "Import an operator-provided list; never treat archived URLs as live authorization."
+    },
+    {
+      "id": "filter",
+      "tools": [
+        "scopeaudit-web"
+      ],
+      "mode": "completed",
+      "rule": "Exact hosts and approved path prefixes; strip query values and deduplicate."
+    },
+    {
+      "id": "triage",
+      "tools": [
+        "kxss"
+      ],
+      "mode": "manual-decision",
+      "rule": "Parameter reflections are leads only; kxss is an incomplete prototype with false positives."
+    },
+    {
+      "id": "validate",
+      "tools": [
+        "scopeaudit-api",
+        "sqlmap",
+        "zap",
+        "nuclei"
+      ],
+      "mode": "manual-decision",
+      "rule": "Only a declared fixture case may be run by ScopeAudit. External active checks need a separate template, target and request budget."
+    },
+    {
+      "id": "report",
+      "tools": [
+        "scopeaudit-web",
+        "scopeaudit-api"
+      ],
+      "mode": "planned",
+      "rule": "Promote a lead only after evidence review and a reproducible approved check."
+    }
+  ],
+  "tools": [
+    {
+      "id": "scopeaudit-web",
+      "name": "ScopeAudit web intake",
+      "license": "Project code",
+      "mode": "built-in",
+      "docs": "docs/web-methodology.md"
+    },
+    {
+      "id": "scopeaudit-api",
+      "name": "ScopeAudit API",
+      "license": "Project code",
+      "mode": "built-in",
+      "docs": "README.md#authorized-fixture-api-tests-in-12"
+    },
+    {
+      "id": "sqlmap",
+      "name": "sqlmap",
+      "license": "GPL-2.0-or-later with upstream exceptions",
+      "mode": "operator-run",
+      "docs": "https://github.com/sqlmapproject/sqlmap/wiki/usage"
+    },
+    {
+      "id": "zap",
+      "name": "OWASP ZAP",
+      "license": "Apache-2.0",
+      "mode": "operator-run",
+      "docs": "https://www.zaproxy.org/docs/api/"
+    },
+    {
+      "id": "waybackurls",
+      "name": "waybackurls",
+      "license": "No license declared in reviewed upstream repository",
+      "mode": "operator-run",
+      "docs": "https://github.com/tomnomnom/waybackurls"
+    },
+    {
+      "id": "kxss",
+      "name": "kxss",
+      "license": "No license declared in reviewed upstream repository",
+      "mode": "operator-run",
+      "docs": "https://github.com/tomnomnom/hacks/blob/master/kxss/README.mkd"
+    },
+    {
+      "id": "katana",
+      "name": "Katana",
+      "license": "MIT",
+      "mode": "operator-run",
+      "docs": "https://github.com/projectdiscovery/katana"
+    },
+    {
+      "id": "nuclei",
+      "name": "Nuclei",
+      "license": "MIT",
+      "mode": "operator-run",
+      "docs": "https://github.com/projectdiscovery/nuclei"
+    }
+  ]
+}

@@ -1,5 +1,9 @@
 # Changes
 
+## 2.3.1 · 2026-12-04
+
+Correlate imported Nuclei/ZAP observations with API checks only when the exact scheme, host, port, vulnerability class, route and relevant parameter match. Validate the completed API child report's scope and policy digest before attaching it to web plans or imports. Keep HTTP and HTTPS URL inventory entries separate and prevent a route listed for another origin from being replayed to a live origin. Added regression tests for mixed origins, classes and parameters. An authorized, bounded `testphp.vulnweb.com` VPS trial is archived in `example-results-vulnweb-20261204`; TCP ports 80 and 443 were filtered from that VPS, so the trial produced no live vulnerability finding.
+
 ## 2.3.0 · 2026-12-03
 
 Added an offline, evidence-led API risk map for all ten OWASP API Top 10 (2023) categories and eleven stable WSTG v4.2 domains. It binds declared OpenAPI operations and approved cases to actual API check evidence while displaying unassessed and manual gaps without claiming complete security. The map is available through `api-risk-map` and embedded in autonomous and unified workflow reports. Added a one-request `cookie_flags` check for an explicitly named session cookie's Secure, HttpOnly and declared SameSite policy; cookie values are discarded. Expanded manual review categories for property/function authorization, injection variants, cookie and cache behavior. Added official-source methodology guidance, weak/fixed and hostile-policy tests, and updated bilingual docs and CI.

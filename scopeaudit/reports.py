@@ -191,7 +191,7 @@ def render(report, fmt):
     if report.get("correlations"):
         lines.extend(["## Correlated web observations", ""])
         for group in report["correlations"]:
-            lines.append("- " + md(group["host"] + group["path"]) + " · " +
+            lines.append("- " + md(group.get("origin", group["host"]) + group["path"]) + " · " +
                          md(group["category"]) + " · " + md(group.get("parameter") or "path") +
                          " · " + md(group["status"]) + " · " +
                          md(", ".join(group["evidence_refs"])))
