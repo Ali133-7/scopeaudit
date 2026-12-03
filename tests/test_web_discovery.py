@@ -9,6 +9,7 @@ from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import URLError
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -153,6 +154,27 @@ class Discovery(unittest.TestCase):
         urls.write_text(self.cfg["web_live"]["origin"] + "/demo/start\n")
         with self.assertRaises(AuditError):
             workflow.plan(cfg, urls=urls)
+
+    def test_public_http_discovery_requires_credential_free_opt_in(self):
+        self.cfg.pop("workflow")
+        self.cfg["web"]["hosts"] = ["lab.example.test"]
+        self.cfg["web_live"]["origin"] = "http://lab.example.test"
+        with self.assertRaises(AuditError):
+            self.save()
+        self.cfg["web_live"]["allow_http"] = True
+        cfg = self.save()
+        self.assertEqual(web_discovery.plan(cfg)["origin"], "http://lab.example.test")
+
+    def test_temporary_connection_error_pauses_and_resumes(self):
+        with patch("scopeaudit.web_discovery.urllib.request.build_opener") as builder:
+            builder.return_value.open.side_effect = URLError("fixture unreachable")
+            with self.assertRaisesRegex(AuditError, "temporarily unreachable"):
+                web_discovery.run(self.db, self.state, self.scope)
+        row = self.db.execute("SELECT id,status FROM jobs ORDER BY rowid DESC LIMIT 1").fetchone()
+        self.assertEqual(row["status"], "paused")
+        self.assertEqual(Fixture.requests, [])
+        web_discovery.run(self.db, self.state, self.scope, jid=row["id"], resume=True)
+        self.assertEqual(jobs.job(self.db, row["id"])["status"], "completed")
 
     def test_live_budget_defers_linked_checks(self):
         self.cfg["web_live"]["max_requests"] = 1

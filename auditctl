@@ -10,13 +10,13 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from scopeaudit import api_coverage, api_link, autonomous, dynamic, jobs, network_inventory, reports, research, risk_map, service_advisories, test_catalog, tool_guidance, verify, web_check, web_discovery, web_evidence, web_methodology, workflow
+from scopeaudit import api_coverage, api_link, autonomous, connectivity, dynamic, jobs, network_inventory, reports, research, risk_map, service_advisories, test_catalog, tool_guidance, verify, web_check, web_discovery, web_evidence, web_methodology, workflow
 from scopeaudit.scope import AuditError, load_scope, require
 
 
 def main():
     os.umask(0o077)
-    cli = argparse.ArgumentParser(description="ScopeAudit 2.3.1 · authorized security review")
+    cli = argparse.ArgumentParser(description="ScopeAudit 2.3.2 · authorized security review")
     cli.add_argument("--state", default=os.environ.get("SCOPEAUDIT_STATE", "./audit-state"))
     cmds = cli.add_subparsers(dest="cmd", required=True)
     for name in ("validate", "run", "cycle", "auto-cycle"):
@@ -84,6 +84,9 @@ def main():
     for name in ("service-plan", "service-scan"):
         p = cmds.add_parser(name)
         p.add_argument("scope")
+    p = cmds.add_parser("target-check")
+    p.add_argument("scope")
+    p.add_argument("--output")
     p = cmds.add_parser("service-import")
     p.add_argument("scope")
     p.add_argument("--xml", required=True)
@@ -191,6 +194,18 @@ def main():
         elif args.cmd == "service-plan":
             cfg, signature = load_scope(args.scope)
             print(json.dumps({"scope_sha256": signature, **network_inventory.plan(cfg)}, indent=2))
+        elif args.cmd == "target-check":
+            cfg, signature = load_scope(args.scope)
+            def guard():
+                require(load_scope(args.scope)[1] == signature,
+                        "Target-check scope changed or authorization expired.")
+            result = jobs.bounded(connectivity.probe, (cfg, signature), guard,
+                                  min(cfg["limits"]["task_seconds"], 45))
+            rendered = json.dumps(result, indent=2) + "\n"
+            if args.output:
+                reports.save(Path(args.output), rendered)
+            else:
+                print(rendered, end="")
         elif args.cmd == "service-scan":
             print(network_inventory.run(db, state, args.scope))
         elif args.cmd == "service-import":

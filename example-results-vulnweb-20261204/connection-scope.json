@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "authorization": {
+    "reference": "https://www.acunetix.com/blog/web-security-zone/how-to-verify-a-cross-site-scripting-vulnerability/",
+    "from": "2026-12-03T00:00:00+00:00",
+    "until": "2026-12-05T00:00:00+00:00"
+  },
+  "repos": [],
+  "provider": {"name": "none"},
+  "web": {
+    "hosts": ["testphp.vulnweb.com"],
+    "path_prefixes": ["/"],
+    "max_urls": 10
+  },
+  "network": {
+    "targets": [{"ip": "44.228.249.3", "ports": [80, 443]}],
+    "methods": ["connect"],
+    "max_rate": 1,
+    "scan_delay_ms": 1000,
+    "host_timeout_seconds": 30,
+    "max_retries": 0
+  },
+  "web_live": {
+    "origin": "http://testphp.vulnweb.com",
+    "allow_http": true,
+    "paths": ["/", "/listproducts.php"],
+    "required_headers": ["x-content-type-options"],
+    "max_requests": 3,
+    "min_interval_ms": 1000,
+    "reflect_queries": true
+  },
+  "limits": {"job_seconds": 90, "task_seconds": 60, "retries": 0}
+}

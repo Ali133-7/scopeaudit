@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import ssl
 import time
 import urllib.error
 import urllib.parse
@@ -11,7 +12,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from . import jobs, reports, web_check, web_methodology
-from .scope import AuditError, authorized, load_scope, redact, require
+from .scope import AuditError, Temporary, authorized, load_scope, redact, require
 
 ENGINE = "2.1.0-web-discovery"
 
@@ -25,8 +26,11 @@ def validate_config(cfg):
             "Link discovery requires approved live web and host policies.")
     origin = urllib.parse.urlsplit(cfg["web_live"]["origin"])
     require((origin.scheme == "https" and origin.port in (None, 443)) or
-            (origin.scheme == "http" and origin.hostname in {"localhost", "127.0.0.1"}),
-            "Discovery supports standard HTTPS or an HTTP loopback fixture origin.")
+            (origin.scheme == "http" and origin.hostname in {"localhost", "127.0.0.1"}) or
+            (origin.scheme == "http" and origin.port in (None, 80) and
+             cfg["web_live"].get("allow_http") is True and
+             "token_env" not in cfg["web_live"]),
+            "Discovery requires standard HTTPS, HTTP loopback, or approved credential-free HTTP.")
     seeds = policy["seed_paths"]
     require(isinstance(seeds, list) and 1 <= len(seeds) <= 10 and
             all(isinstance(s, str) for s in seeds) and len(set(seeds)) == len(seeds) and
@@ -129,8 +133,12 @@ def _fetch(cfg, seed):
         status, kind, data, response_headers = (
             error.code, error.headers.get("Content-Type", ""),
             error.read(65537), {k.lower(): v for k, v in error.headers.items()})
+    except urllib.error.URLError as error:
+        if isinstance(error.reason, ssl.SSLCertVerificationError):
+            raise AuditError("Approved discovery origin TLS certificate validation failed.") from None
+        raise Temporary("Approved discovery seed temporarily unreachable. Check target connectivity before resuming.") from None
     except OSError:
-        raise AuditError("Approved discovery seed unreachable.") from None
+        raise Temporary("Approved discovery seed temporarily unreachable. Check target connectivity before resuming.") from None
     require(len(data) <= 65536, "Discovery response exceeds 64 KiB.")
     challenge = (response_headers.get("cf-mitigated", "").lower() == "challenge" or
                  b"captcha" in data[:2048].lower() or
@@ -327,7 +335,8 @@ def run(db, state, scope_path, jid=None, resume=False):
         raise AuditError("Discovery interrupted.") from None
     except (AuditError, OSError) as error:
         message = str(error) if isinstance(error, AuditError) else "Discovery input or state unavailable."
-        status = "paused" if "Protection or service-limit response" in message else "failed"
+        status = "paused" if (isinstance(error, Temporary) or
+                              "Protection or service-limit response" in message) else "failed"
         with db:
             db.execute("UPDATE jobs SET status=?,reason=? WHERE id=?", (status, message, jid))
             jobs.event(db, jid, message)

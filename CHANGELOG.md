@@ -1,5 +1,9 @@
 # Changes
 
+## 2.3.2 · 2026-12-04
+
+Added `target-check` for a bounded, exact-scope DNS and TCP diagnosis. It reports DNS mismatch or failure without contacting an unapproved IP, and records one or two attempts per declared port according to the network retry policy. Temporary web and discovery connection failures now pause jobs for operator-controlled resume; HTTP protection responses still stop without retries. Added explicit, credential-free `web_live.allow_http` for authorized public test sites on port 80, with exact path and request ceilings unchanged. Added positive and negative policy tests, connection-pause/resume tests and a current test-site diagnostic example.
+
 ## 2.3.1 · 2026-12-04
 
 Correlate imported Nuclei/ZAP observations with API checks only when the exact scheme, host, port, vulnerability class, route and relevant parameter match. Validate the completed API child report's scope and policy digest before attaching it to web plans or imports. Keep HTTP and HTTPS URL inventory entries separate and prevent a route listed for another origin from being replayed to a live origin. Added regression tests for mixed origins, classes and parameters. An authorized, bounded `testphp.vulnweb.com` VPS trial is archived in `example-results-vulnweb-20261204`; TCP ports 80 and 443 were filtered from that VPS, so the trial produced no live vulnerability finding.

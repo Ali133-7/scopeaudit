@@ -2,7 +2,7 @@
 
 ScopeAudit 2.1 adds a read-only link intake step to an authorized workflow. This is a bounded seed fetch, not a general crawler. The operator names 1–10 exact `discovery.seed_paths`; each must already appear in `web_live.paths`. The application sends one GET to each seed at the exact `web_live.origin`. It does not request arbitrary linked URLs, follow redirects, change identity or bypass protection responses.
 
-The URL inventory supports standard HTTPS (including an explicit port 443) or an HTTP loopback fixture with a declared port. Other HTTPS ports are rejected at validation until the URL inventory can preserve their origin constraints end to end.
+The URL inventory supports standard HTTPS (including an explicit port 443), an HTTP loopback fixture with a declared port, or an explicitly approved, credential-free public HTTP test origin on port 80. Other HTTPS ports are rejected at validation until the URL inventory can preserve their origin constraints end to end. Temporary connection failure pauses discovery for manual reachability review and operator-controlled resume.
 
 ## Policy and sequence
 

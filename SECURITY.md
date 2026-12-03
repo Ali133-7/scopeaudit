@@ -10,5 +10,5 @@ Include the affected release, expected and observed behavior, a minimal syntheti
 
 ## Supported release
 
-The current release is 2.3.1. Earlier releases may receive fixes at maintainer discretion. Users should keep Python dependencies and pinned native scanners current through reviewed release updates.
+The current release is 2.3.2. Earlier releases may receive fixes at maintainer discretion. Users should keep Python dependencies and pinned native scanners current through reviewed release updates.
 

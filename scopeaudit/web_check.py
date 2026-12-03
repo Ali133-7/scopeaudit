@@ -3,6 +3,7 @@ import hashlib
 import html
 import json
 import os
+import ssl
 import time
 import urllib.error
 import urllib.parse
@@ -12,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import dynamic, evidence, jobs, network, reports, research, triage, web_methodology
-from .scope import AuditError, authorized, load_scope, redact, require
+from .scope import AuditError, Temporary, authorized, load_scope, redact, require
 
 ENGINE = "1.8.0-web-check"
 SENSITIVE = ("token", "secret", "password", "passwd", "session", "api_key", "apikey",
@@ -25,15 +26,21 @@ def validate_config(cfg):
             {"origin", "paths", "required_headers", "max_requests", "min_interval_ms",
              "reflect_queries"} <= set(policy) <=
             {"origin", "paths", "required_headers", "max_requests", "min_interval_ms",
-             "reflect_queries", "token_env"}, "Invalid live web policy.")
+             "reflect_queries", "token_env", "allow_http"}, "Invalid live web policy.")
     require("web" in cfg, "Live web review requires an approved web inventory policy.")
     uri = urllib.parse.urlsplit(policy["origin"])
+    loopback = uri.hostname in {"localhost", "127.0.0.1"}
+    public_http = uri.scheme == "http" and not loopback
+    require(type(policy.get("allow_http", False)) is bool and
+            (not policy.get("allow_http") or public_http and
+             uri.port in (None, 80) and "token_env" not in policy),
+            "Plain HTTP requires explicit opt-in without credentials on standard port 80.")
     require(uri.hostname in cfg["web"]["hosts"] and not uri.username and not uri.password and
             not uri.path.strip("/") and not uri.query and not uri.fragment and
             (uri.scheme == "https" or uri.scheme == "http" and
-             uri.hostname in {"localhost", "127.0.0.1"}) and
+             (loopback or policy.get("allow_http", False))) and
             (uri.port is None or 1 <= uri.port <= 65535),
-            "Use an exact approved HTTPS origin or local loopback.")
+            "Use an exact approved HTTPS origin, local loopback, or explicitly approved public HTTP.")
     paths = policy["paths"]
     require(isinstance(paths, list) and 1 <= len(paths) <= 30 and len(set(paths)) == len(paths),
             "Choose 1–30 exact live web paths.")
@@ -136,8 +143,12 @@ def execute(cfg, planned):
         except urllib.error.HTTPError as error:
             result = (error.code, error.headers.get("Content-Type", ""),
                       error.read(65537), {k.lower(): v for k, v in error.headers.items()})
+        except urllib.error.URLError as error:
+            if isinstance(error.reason, ssl.SSLCertVerificationError):
+                raise AuditError("Approved origin TLS certificate validation failed.") from None
+            raise Temporary("Approved live web origin temporarily unreachable. Check target connectivity before resuming.") from None
         except OSError:
-            raise AuditError("Approved live web origin unreachable.") from None
+            raise Temporary("Approved live web origin temporarily unreachable. Check target connectivity before resuming.") from None
         require(len(result[2]) <= 65536, "Live web response exceeds 64 KiB.")
         status, _, data, response_headers = result
         challenge = (response_headers.get("cf-mitigated", "").lower() == "challenge" or
@@ -309,7 +320,8 @@ def run(db, state, scope_path, urls_path=None, jid=None, resume=False):
         raise
     except (AuditError, OSError) as error:
         message = str(error) if isinstance(error, AuditError) else "Approved input or state unavailable."
-        status = "paused" if ("Protection or service-limit response" in message or
+        status = "paused" if (isinstance(error, Temporary) or
+                              "Protection or service-limit response" in message or
                               "URL evidence changed" in message) else "failed"
         with db:
             db.execute("UPDATE jobs SET status=?,reason=? WHERE id=?", (status, message, jid))

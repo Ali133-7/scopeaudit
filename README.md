@@ -1,10 +1,12 @@
-# ScopeAudit 2.3.1
+# ScopeAudit 2.3.2
 
 A Linux CLI for authorized security reviews of source trees, exact Python dependencies, deployment configuration and existing scan evidence. The separate `api-test` command performs bounded checks against an approved test service. A run produces a ranked Markdown report, machine-readable JSON and SARIF 2.1.0. The default static profile works offline after installation.
 
 [الدليل العربي](README.ar.md) · [Evidence-led methodology](docs/methodology.md) · [Scoped link discovery](docs/web-discovery.md) · [Workflow engine](docs/workflow.md) · [TCP service inventory](docs/services.md) · [Live web review](docs/web-live.md) · [Autonomous review guide](docs/autonomous.md) · [Tool selection and ASVS mappings](docs/tools.md) · [Verification](docs/verification.md) · [Changes](CHANGELOG.md)
 
 The [2026-12-04 authorized `testphp.vulnweb.com` VPS trial](example-results-vulnweb-20261204/RESULTS.md) records the actual scope, two filtered TCP ports, an offline URL plan and JSON/Markdown/SARIF exports. The target did not respond from the VPS, so this trial established no live vulnerability finding.
+
+Use `audit target-check ./scope.json --output ./connectivity.json` to compare one approved host's current DNS A records with its exact IPv4 network target and make at most two bounded TCP attempts per approved port. A mismatch sends no TCP traffic. Timeouts, refusals and open connections are recorded as connectivity evidence, never vulnerability findings. Temporary web connection errors now pause the job for manual review and `audit resume JOB_ID`; protection responses still stop without retry. For a publicly authorized, credential-free HTTP test site, `web_live.allow_http: true` explicitly permits port 80. Bearer tokens are forbidden in that mode. [Connection example](example-results-vulnweb-20261204/connection-scope.json) · [Live web limits](docs/web-live.md).
 
 ## Quick start on Ubuntu 24.04
 
@@ -330,7 +332,7 @@ The systemd unit runs as `scopeaudit`, with a private temporary directory, read-
 sudo apt-get install -y python3.12-venv
 sudo useradd --system --user-group --home-dir /var/lib/scopeaudit --shell /usr/sbin/nologin scopeaudit
 sudo install -d /opt/scopeaudit /etc/scopeaudit
-sudo tar xzf scopeaudit-2.3.1.tar.gz -C /opt/scopeaudit --strip-components=1
+sudo tar xzf scopeaudit-2.3.2.tar.gz -C /opt/scopeaudit --strip-components=1
 sudo python3.12 -m venv /opt/scopeaudit/.venv
 sudo /opt/scopeaudit/.venv/bin/python -m pip install --only-binary=:all: --require-hashes -r /opt/scopeaudit/requirements.lock
 sudo python3 /opt/scopeaudit/deploy/install_tools.py

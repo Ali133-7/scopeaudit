@@ -1,10 +1,12 @@
-# منصة ScopeAudit 2.3.1
+# منصة ScopeAudit 2.3.2
 
 تراجع المنصة المستودعات المصرّح بها من سطر أوامر Linux. تفحص كود Python وJavaScript وTypeScript، وتبحث عن مؤشرات أسرار في عدة لغات، وتراجع التبعيات وإعدادات Docker وCI ووثائق OpenAPI. ينتج كل تشغيل مكتمل تقارير Markdown وJSON وSARIF 2.1.0. بعد التثبيت، يعمل الإعداد الافتراضي محليًا دون مفتاح API أو اتصال بالشبكة.
 
 [English](README.md) · [منهجية الفحص والأدلة](docs/methodology.md) · [دليل اكتشاف الروابط](docs/web-discovery.md) · [دليل محرك التشغيل](docs/workflow.md) · [دليل جرد خدمات TCP](docs/services.md) · [دليل فحص الويب المباشر](docs/web-live.md) · [دليل المساعد التلقائي](docs/autonomous.md) · [اختيار الأدوات وتراخيصها وضوابط ASVS](docs/tools.md) · [سجل التحقق](docs/verification.md) · [سجل التغييرات](CHANGELOG.md)
 
 [تجربة VPS الفعلية على `testphp.vulnweb.com` بتاريخ 2026-12-04](example-results-vulnweb-20261204/RESULTS.md) تحفظ النطاق وخطة مسارين وتقارير JSON وMarkdown وSARIF. ظهر المنفذان 80 و443 بحالة `filtered`، ولم تستجب الخدمة من VPS؛ لذا لم يثبت هذا التشغيل وجود ثغرة حية.
+
+يفحص `audit target-check ./scope.json --output ./connectivity.json` تطابق عنوان DNS الحالي مع عنوان IPv4 المصرّح به، ويجرّب الاتصال على المنافذ المعتمدة فقط بمحاولات محدودة. عند عدم تطابق العنوان لا يرسل طلب TCP. تُسجَّل المهلة ورفض الاتصال ونجاحه كأدلة اتصال، لا كثغرات. تتوقف مهمة الويب مؤقتًا عند انقطاع الاتصال ويمكن مراجعتها ثم استئنافها بأمر `audit resume JOB_ID`. للموقع التجريبي العام الذي يعمل عبر HTTP، يتيح `web_live.allow_http: true` المنفذ 80 صراحةً من دون إرسال أي رمز دخول. [مثال النطاق](example-results-vulnweb-20261204/connection-scope.json) · [حدود فحص الويب](docs/web-live.md).
 
 ## بدء سريع على Ubuntu 24.04
 
@@ -330,7 +332,7 @@ audit verify BEFORE_JOB FIXED_JOB --output-dir ./verified
 sudo apt-get install -y python3.12-venv
 sudo useradd --system --user-group --home-dir /var/lib/scopeaudit --shell /usr/sbin/nologin scopeaudit
 sudo install -d /opt/scopeaudit /etc/scopeaudit
-sudo tar xzf scopeaudit-2.3.1.tar.gz -C /opt/scopeaudit --strip-components=1
+sudo tar xzf scopeaudit-2.3.2.tar.gz -C /opt/scopeaudit --strip-components=1
 sudo python3.12 -m venv /opt/scopeaudit/.venv
 sudo /opt/scopeaudit/.venv/bin/python -m pip install --only-binary=:all: --require-hashes -r /opt/scopeaudit/requirements.lock
 sudo python3 /opt/scopeaudit/deploy/install_tools.py
