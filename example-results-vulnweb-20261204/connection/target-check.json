@@ -1,0 +1,35 @@
+{
+  "version": "1.0.0",
+  "checked_at": "2026-12-03T22:49:45.145686+00:00",
+  "scope_sha256": "56fef53dc8192e33e280d7e2306295b34b69086103aa8dec548684fdbee62890",
+  "host": "testphp.vulnweb.com",
+  "approved_ipv4": "44.228.249.3",
+  "ports": [
+    80,
+    443
+  ],
+  "max_attempts_per_port": 1,
+  "connect_timeout_seconds": 4,
+  "resolved_ipv4": [
+    "44.228.249.3"
+  ],
+  "dns_status": "match",
+  "port_checks": [
+    {
+      "ip": "44.228.249.3",
+      "port": 80,
+      "status": "timeout",
+      "attempts": 1,
+      "evidence_id": "connect-464b5ffaf0e48c23ca4b28f8"
+    },
+    {
+      "ip": "44.228.249.3",
+      "port": 443,
+      "status": "timeout",
+      "attempts": 1,
+      "evidence_id": "connect-c022f4bcccf8dbcc865a5ff9"
+    }
+  ],
+  "summary": "No approved TCP port completed a connection; application findings cannot be inferred.",
+  "next_step": "Confirm target availability with its owner; rerun this bounded check later under a current scope."
+}

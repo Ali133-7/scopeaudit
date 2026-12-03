@@ -1,0 +1,23 @@
+{
+  "id": "ec2d46fa4f244c94",
+  "status": "paused",
+  "created": "2026-12-03T22:50:13+00:00",
+  "reason": "Approved live web origin temporarily unreachable. Check target connectivity before resuming.",
+  "stop_requested": false,
+  "units": 1,
+  "checkpointed": 0,
+  "events": [
+    {
+      "at": "2026-12-03T22:50:13+00:00",
+      "message": "Job created."
+    },
+    {
+      "at": "2026-12-03T22:50:13+00:00",
+      "message": "Approved live web review started."
+    },
+    {
+      "at": "2026-12-03T22:50:23+00:00",
+      "message": "Approved live web origin temporarily unreachable. Check target connectivity before resuming."
+    }
+  ]
+}
