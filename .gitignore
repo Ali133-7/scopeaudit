@@ -16,6 +16,8 @@ service-demo/
 ci-service-demo/
 ci-workflow-demo/
 workflow-demo/
+ci-hunt-demo/
+hunt-demo/
 example-results-services/state/
 example-results-services/scope.json
 example-results-services/synthetic-import.xml

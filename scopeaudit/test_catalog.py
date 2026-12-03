@@ -5,6 +5,10 @@ MANUAL = {
                        "Record a reproducible role-specific outcome and the intended authentication rule."),
     "authorization": ("Review object, function and property permissions across owned test roles.",
                       "Record denied and allowed responses for the same owned fixture."),
+    "object_property_authorization": ("Compare allowed response fields and permitted updates across owned test roles.",
+                                      "Record the exact property-level rule and an owned fixture response or update."),
+    "function_authorization": ("Review each sensitive function with approved low- and high-privilege test roles.",
+                               "Record a denied low-privilege action and an allowed owner action on disposable state."),
     "session_management": ("Review token issuance, rotation, expiry, logout and session binding on owned accounts.",
                            "Record that expired or revoked test sessions cannot access the owned fixture."),
     "csrf": ("Review state-changing browser requests and their CSRF defenses in an approved fixture.",
@@ -13,6 +17,8 @@ MANUAL = {
                 "Record the sink and browser result without exposing another user's data."),
     "input_validation": ("Review untrusted fields at query, command, template and deserialization boundaries using synthetic inputs.",
                          "Record the validation boundary and safe handling of the approved fixture."),
+    "injection_variants": ("Review command, template, NoSQL, path and deserialization boundaries in approved source and isolated fixtures.",
+                           "Record the exact input sink and a bounded safe test or code-level control."),
     "ssrf": ("Review server-side URL fetching only with a controlled callback and approved destination.",
              "Record the callback evidence and confirm no unintended destination was contacted."),
     "file_upload": ("Review an owned disposable upload, validation and retrieval lifecycle.",
@@ -37,6 +43,10 @@ MANUAL = {
                        "Record a redacted error and the intended response policy."),
     "sensitive_data": ("Trace approved personal or secret data through response, storage, cache and log boundaries.",
                        "Record that the owned fixture is absent from unintended outputs and retained only as intended."),
+    "cookie_security": ("Inspect explicitly named session cookies and their Secure, HttpOnly and SameSite policy.",
+                        "Record the intended cookie role and verify the applicable attributes without storing its value."),
+    "cache_behavior": ("Review cache policy on responses known to carry owned sensitive data.",
+                       "Record that the sensitive response is not stored by unintended browser or shared caches."),
     "logging": ("Review security event capture and redaction for an owned test action.",
                 "Record a traceable event without tokens or sensitive response content."),
     "third_party": ("Review externally supplied data and service trust boundaries.",
@@ -48,7 +58,7 @@ OWASP_API = "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
 
 AUTOMATED = {
     "access": 2, "anonymous_access": 2, "sqli": 3,
-    "stored_xss": 3, "html_reflection": 1, "headers": 1,
+    "stored_xss": 3, "html_reflection": 1, "headers": 1, "cookie_flags": 1,
 }
 
 

@@ -17,7 +17,7 @@ from .scope import AuditError, authorized, load_scope, redact, require
 NAME = re.compile(r"[a-z][a-z0-9_-]{0,39}")
 ENV = re.compile(r"[A-Z][A-Z0-9_]{1,80}")
 PATH = re.compile(r"/[A-Za-z0-9._~!$&'()*+,;=:@/{\}-]{0,250}")
-TYPES = {"access", "anonymous_access", "sqli", "stored_xss", "html_reflection", "headers", "manual"}
+TYPES = {"access", "anonymous_access", "sqli", "stored_xss", "html_reflection", "headers", "cookie_flags", "manual"}
 SAFE_HEADERS = {"strict-transport-security", "content-security-policy", "x-content-type-options",
                 "referrer-policy", "cache-control"}
 METHODS = {"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
@@ -94,6 +94,15 @@ def validate_config(policy):
                     len(set(required)) == len(required) and set(required) <= SAFE_HEADERS,
                     "Invalid required-header case.")
             path(case["path"])
+        elif case["type"] == "cookie_flags":
+            require(set(case) == {"id", "type", "path", "account", "cookie", "same_site"} and
+                    isinstance(case["account"], str) and case["account"] in accounts and
+                    isinstance(case["cookie"], str) and
+                    re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]{0,79}", case["cookie"]) and
+                    isinstance(case["same_site"], str) and
+                    case["same_site"] in {"Strict", "Lax", "None"},
+                    "Invalid named session-cookie case.")
+            path(case["path"])
         elif case["type"] == "manual":
             selected = case.get("accounts")
             require(set(case) == {"id", "type", "path", "method", "category", "accounts"} and
@@ -128,6 +137,12 @@ def execute(scope, policy):
     checks, findings = [], []
     last_request = None
 
+    def cookie_headers(headers):
+        if hasattr(headers, "get_all"):
+            return headers.get_all("Set-Cookie", [])
+        value = headers.get("Set-Cookie", "")
+        return [value] if value else []
+
     def call(account, method, endpoint, query=None, body=None, allow_denied=False):
         nonlocal budget, last_request
         authorized(scope)
@@ -154,15 +169,17 @@ def execute(scope, policy):
         last_request = time.monotonic()
         try:
             with opener.open(request, timeout=10) as response:
+                cookies = cookie_headers(response.headers)
                 result = (response.status, response.headers.get("Content-Type", ""), response.read(65537),
-                          {key.lower(): value for key, value in response.headers.items()})
+                          {key.lower(): value for key, value in response.headers.items()}, cookies)
         except urllib.error.HTTPError as error:
+            cookies = cookie_headers(error.headers)
             result = (error.code, error.headers.get("Content-Type", ""), error.read(65537),
-                      {key.lower(): value for key, value in error.headers.items()})
+                      {key.lower(): value for key, value in error.headers.items()}, cookies)
         except OSError:
             raise AuditError("Approved test API unreachable.") from None
         require(len(result[2]) <= 65536, "Test response exceeds limit.")
-        status, _, data, response_headers = result
+        status, _, data, response_headers, _ = result
         challenge = (response_headers.get("cf-mitigated", "").lower() == "challenge" or
                      b"captcha" in data[:2048].lower() or
                      b"verify you are human" in data[:2048].lower())
@@ -239,6 +256,31 @@ def execute(scope, policy):
                 status = "failed" if missing else "passed"
                 reason = ("Declared response headers are missing." if missing else
                           "Declared response headers are present.")
+        elif typ == "cookie_flags":
+            response = call(case["account"], "GET", case["path"])
+            matching = []
+            for header in response[4]:
+                pieces = [part.strip() for part in header.split(";")]
+                if not pieces or pieces[0].split("=", 1)[0] != case["cookie"]:
+                    continue
+                flags = {part.lower() for part in pieces[1:]}
+                missing = []
+                if "secure" not in flags:
+                    missing.append("Secure")
+                if "httponly" not in flags:
+                    missing.append("HttpOnly")
+                if "samesite=" + case["same_site"].lower() not in flags:
+                    missing.append("SameSite=" + case["same_site"])
+                matching.append(missing)
+            facts = {"response_status": response[0], "cookie_name": case["cookie"],
+                     "matching_cookies": len(matching),
+                     "missing_attributes": sorted({flag for row in matching for flag in row})}
+            if response[0] == 200 and matching:
+                status = "failed" if facts["missing_attributes"] else "passed"
+                reason = ("Named session cookie lacks declared protection attributes." if
+                          status == "failed" else "Named session cookie has the declared attributes.")
+            elif response[0] == 200:
+                reason = "Named session cookie was not issued on this response; review its issuance route."
         elif typ == "manual":
             step, criterion = test_catalog.MANUAL[case["category"]]
             facts = {"category": case["category"], "method": case["method"], "path": case["path"],
@@ -276,25 +318,30 @@ def execute(scope, policy):
         if status == "failed":
             rule = {"access": "API-ACCESS", "anonymous_access": "API-ANONYMOUS-ACCESS",
                     "sqli": "API-SQLI", "stored_xss": "API-STORED-XSS",
-                    "html_reflection": "API-HTML-REFLECTION", "headers": "API-REQUIRED-HEADERS"}[typ]
+                    "html_reflection": "API-HTML-REFLECTION", "headers": "API-REQUIRED-HEADERS",
+                    "cookie_flags": "API-COOKIE-FLAGS"}[typ]
             control = {"access": "8.2.2", "anonymous_access": "8.2.2", "sqli": "1.2.4",
                        "stored_xss": "1.2.1", "html_reflection": "1.2.1"}.get(typ)
             finding = {"repo": "dynamic", "path": "api/" + case["id"], "line": None, "rule": rule,
                        "detail": "", "severity": "low" if typ == "headers" else
-                       "medium" if typ == "html_reflection" else "high",
+                       "medium" if typ in {"html_reflection", "cookie_flags"} else "high",
                        "confidence": "medium", "reason": reason,
                        "fix": {"access": "Enforce object ownership on reads.",
                                "anonymous_access": "Require authentication before returning an owned object.",
                                "sqli": "Bind query parameters.",
                                "stored_xss": "Encode stored data for the HTML output context.",
                                "html_reflection": "Encode untrusted text for the HTML output context.",
-                               "headers": "Configure the headers required by this approved test policy."}[typ],
+                               "headers": "Configure the headers required by this approved test policy.",
+                               "cookie_flags": "Apply Secure, HttpOnly and the declared SameSite policy to this session cookie."}[typ],
                        "asvs": ["v5.0.0-" + control] if control else [],
                        "tools": ["ScopeAudit API"], "model": None,
                        "anchor": evidence.key(typ, case["id"]), "references": ([{
                            "id": "ASVS-5.0.0-" + control, "source": "OWASP ASVS 5.0.0 mapping",
                            "url": research.ASVS, "retrieved": None, "affected": [], "fixed": []}]
-                           if control else []),
+                           if control else [{"id": "OWASP-SESSION-COOKIE", "source": "OWASP Session Management Cheat Sheet",
+                                             "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+                                             "retrieved": None, "affected": [], "fixed": []}]
+                           if typ == "cookie_flags" else []),
                        "evidence": [{"id": ref, "tool": "ScopeAudit API", "rule_id": rule,
                                      "file": case.get("path", case.get("read_path")), "line": None,
                                      "source_file": "api/" + case["id"], "source_sha256": None,
@@ -328,7 +375,7 @@ def run(db, state, scope_path, jid=None, resume=False):
                     raise jobs.Paused("Job stopped by operator. Resume repeats the API cases.")
             checks, findings, count = jobs.bounded(execute, (cfg, cfg["dynamic"]), guard,
                                                    cfg["limits"]["job_seconds"])
-            report = {"version": "1.7.0", "job": jid, "authorization": redact(cfg["authorization"]["reference"]),
+            report = {"version": "2.3.0", "job": jid, "authorization": redact(cfg["authorization"]["reference"]),
                       "started": jobs.job(db, jid)["created"], "finished": datetime.now(timezone.utc).isoformat(),
                       "policy": jobs.digest(json.dumps(cfg["dynamic"], sort_keys=True).encode()),
                       "scope_sha256": signature, "scanners": {"api": "1.2.0"}, "files": 0,

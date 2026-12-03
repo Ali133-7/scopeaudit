@@ -1,0 +1,888 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "ScopeAudit",
+          "semanticVersion": "2.3.0"
+        }
+      },
+      "properties": {
+        "version": "2.3.0",
+        "job": "4c6e6ee045384132",
+        "authorization": "LOCAL-API-WORKFLOW-DEMO",
+        "started": "2026-12-03T16:12:28+00:00",
+        "finished": "2026-12-03T16:12:31+00:00",
+        "policy": "4c9f81f65569fb385d62fbb58186d76629c4797565fb031ad73458c96fde36a4",
+        "scope_sha256": "72b392974004b5d1357707c629f19a1826775a22286588d46ab74844e44e83ca",
+        "scanners": {
+          "nmap": "7.94",
+          "api": "1.7.0-auto"
+        },
+        "files": 2,
+        "inventory": {
+          "scanned": [
+            {
+              "repo": "network",
+              "path": "127.0.0.1",
+              "sha256": "efcecbce923bb30a137d41db8de5e5a2e24c8465e4deee9a62adb48dfa771620",
+              "ports": [
+                33455
+              ]
+            },
+            {
+              "repo": "fixture-api",
+              "path": "openapi.yaml",
+              "sha256": "92d6ffdf8cfc41533061526c8600b64b36be4a3998a27cdbd1a16491b5f4ad46",
+              "kind": "openapi"
+            }
+          ],
+          "skipped": [
+            {
+              "repo": "fixture-api",
+              "path": "/fixtures/item1",
+              "method": "GET",
+              "reason": "Handled by an explicit approved fixture case."
+            },
+            {
+              "repo": "fixture-api",
+              "path": "/fixtures/manual-review",
+              "method": "GET",
+              "reason": "Declared manual review; no automatic request."
+            },
+            {
+              "repo": "fixture-api",
+              "path": "/fixtures/notes",
+              "method": "POST",
+              "reason": "Handled by an explicit approved fixture case."
+            },
+            {
+              "repo": "fixture-api",
+              "path": "/fixtures/notes/{id}",
+              "method": "DELETE",
+              "reason": "Handled by an explicit approved fixture case."
+            },
+            {
+              "repo": "fixture-api",
+              "path": "/fixtures/notes/{id}",
+              "method": "GET",
+              "reason": "Handled by an explicit approved fixture case."
+            },
+            {
+              "repo": "fixture-api",
+              "path": "/fixtures/public-leak",
+              "method": "GET",
+              "reason": "Handled by an explicit approved fixture case."
+            },
+            {
+              "repo": "fixture-api",
+              "path": "/fixtures/reflect",
+              "method": "GET",
+              "reason": "Handled by an explicit approved fixture case."
+            },
+            {
+              "repo": "fixture-api",
+              "path": "/fixtures/search",
+              "method": "GET",
+              "reason": "Handled by an explicit approved fixture case."
+            },
+            {
+              "repo": "fixture-api",
+              "path": "/fixtures/search-json",
+              "method": "POST",
+              "reason": "Handled by an explicit approved fixture case."
+            },
+            {
+              "repo": "workflow",
+              "path": "service_research",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "repo": "workflow",
+              "path": "static",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "repo": "workflow",
+              "path": "api_test",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "repo": "workflow",
+              "path": "web_discover",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "repo": "workflow",
+              "path": "web_check",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "repo": "workflow",
+              "path": "web_import",
+              "reason": "Stage omitted from the approved workflow policy."
+            }
+          ]
+        },
+        "notes": [
+          "service_scan: Exact IPv4 and TCP port allowlists; no user-selected NSE or OS fingerprinting requested. Light version detection may invoke Nmap version-category scripts.",
+          "service_scan: An open port or service banner is inventory, not proof of vulnerability.",
+          "api_auto: Automatic selection is limited to approved concrete GET paths. Other operations need explicit fixture cases or human review."
+        ],
+        "source_counts": {
+          "stage_findings": {
+            "service_scan": 0,
+            "api_auto": 0
+          },
+          "stage_inputs": {
+            "service_scan": {
+              "network_port_states": {
+                "open": 1,
+                "closed": 0,
+                "filtered": 0,
+                "open|filtered": 0,
+                "unknown": 0
+              }
+            },
+            "api_auto": {}
+          }
+        },
+        "requests": 15,
+        "checks": [
+          {
+            "id": "owned_object",
+            "type": "access",
+            "status": "passed",
+            "reason": "The owner reads the fixture and the other account is denied.",
+            "evidence_id": "http-e03b212678a8d3ce5485be59",
+            "facts": {
+              "owner_status": 200,
+              "other_status": 403,
+              "owner_fixture_visible": true,
+              "other_fixture_visible": false
+            }
+          },
+          {
+            "id": "anonymous_object",
+            "type": "anonymous_access",
+            "status": "passed",
+            "reason": "Owner reads the fixture and the anonymous request is denied.",
+            "evidence_id": "http-99c4430ddfee3732982421ce",
+            "facts": {
+              "owner_status": 200,
+              "anonymous_status": 401,
+              "owner_fixture_visible": true,
+              "anonymous_fixture_visible": false
+            }
+          },
+          {
+            "id": "search_fixture",
+            "type": "sqli",
+            "status": "passed",
+            "reason": "All probes returned the same fixture visibility.",
+            "evidence_id": "http-d16f44a1d9931fd2b5afa77a",
+            "facts": {
+              "statuses": [
+                200,
+                200,
+                200
+              ],
+              "location": "query",
+              "fixture_visible": [
+                true,
+                true,
+                true
+              ]
+            }
+          },
+          {
+            "id": "search_json_fixture",
+            "type": "sqli",
+            "status": "passed",
+            "reason": "All probes returned the same fixture visibility.",
+            "evidence_id": "http-66e50f718fee0e381ca5b46f",
+            "facts": {
+              "statuses": [
+                200,
+                200,
+                200
+              ],
+              "location": "json",
+              "fixture_visible": [
+                true,
+                true,
+                true
+              ]
+            }
+          },
+          {
+            "id": "reflected_markup",
+            "type": "html_reflection",
+            "status": "passed",
+            "reason": "Inert marker was HTML encoded in the response.",
+            "evidence_id": "http-b05c3dd2f18189fcae09b228",
+            "facts": {
+              "response_status": 200,
+              "html_content_type": true,
+              "raw_markup": false,
+              "encoded_markup": true
+            }
+          },
+          {
+            "id": "stored_note",
+            "type": "stored_xss",
+            "status": "passed",
+            "reason": "The stored fixture is HTML encoded.",
+            "evidence_id": "http-eb9a2c3ef075786737885a0d",
+            "facts": {
+              "create_status": 201,
+              "view_status": 200,
+              "raw_script_element": false,
+              "html_encoded": true,
+              "cleanup_status": 204
+            }
+          },
+          {
+            "id": "browser_review",
+            "type": "manual",
+            "status": "needs_review",
+            "reason": "This category requires application-specific human evidence.",
+            "evidence_id": null,
+            "facts": {
+              "category": "dom_xss",
+              "method": "GET",
+              "path": "/fixtures/manual-review",
+              "review_step": "Trace a controlled marker from a browser input to DOM sinks in an isolated test browser.",
+              "success_criterion": "Record the sink and browser result without exposing another user's data."
+            }
+          },
+          {
+            "id": "auto_d7fef361c354f71b",
+            "type": "headers",
+            "status": "passed",
+            "reason": "Declared response headers are present.",
+            "evidence_id": "http-6aa7c9478034b33da5a4d6ed",
+            "facts": {
+              "response_status": 200,
+              "required_headers": [
+                "referrer-policy",
+                "x-content-type-options"
+              ],
+              "missing_headers": []
+            }
+          }
+        ],
+        "workflow_plan": {
+          "target": "127.0.0.1",
+          "selected": [
+            {
+              "id": "service_scan",
+              "tool": "Nmap",
+              "limits": {
+                "targets": [
+                  {
+                    "ip": "127.0.0.1",
+                    "ports": [
+                      33455
+                    ],
+                    "connect_cost": 1,
+                    "version_ceiling": 0
+                  }
+                ],
+                "methods": [
+                  "connect"
+                ],
+                "max_rate": 5,
+                "scan_delay_ms": 200,
+                "host_timeout_seconds": 30,
+                "max_retries": 0,
+                "nmap_version": "7.94",
+                "notes": [
+                  "TCP connect only; no CIDR, DNS expansion, OS guessing, or user-selected NSE scripts. Nmap may run version-category scripts with -sV.",
+                  "Light version probes can send multiple service-specific requests; the packet-rate cap is not a strict version-probe cap."
+                ]
+              }
+            },
+            {
+              "id": "api_auto",
+              "tool": "ScopeAudit OpenAPI review",
+              "request_cost": 15,
+              "selected_checks": [
+                {
+                  "id": "owned_object",
+                  "type": "access",
+                  "path": "/fixtures/item1",
+                  "requests": 2
+                },
+                {
+                  "id": "anonymous_object",
+                  "type": "anonymous_access",
+                  "path": "/fixtures/public-leak",
+                  "requests": 2
+                },
+                {
+                  "id": "search_fixture",
+                  "type": "sqli",
+                  "path": "/fixtures/search",
+                  "requests": 3
+                },
+                {
+                  "id": "search_json_fixture",
+                  "type": "sqli",
+                  "path": "/fixtures/search-json",
+                  "requests": 3
+                },
+                {
+                  "id": "reflected_markup",
+                  "type": "html_reflection",
+                  "path": "/fixtures/reflect",
+                  "requests": 1
+                },
+                {
+                  "id": "stored_note",
+                  "type": "stored_xss",
+                  "path": "/fixtures/notes",
+                  "requests": 3
+                },
+                {
+                  "id": "browser_review",
+                  "type": "manual",
+                  "path": "/fixtures/manual-review",
+                  "requests": 0
+                },
+                {
+                  "id": "auto_d7fef361c354f71b",
+                  "type": "headers",
+                  "path": "/fixtures/headers",
+                  "requests": 1
+                }
+              ],
+              "skipped_operations": [
+                {
+                  "repo": "fixture-api",
+                  "path": "/fixtures/item1",
+                  "method": "GET",
+                  "reason": "Handled by an explicit approved fixture case."
+                },
+                {
+                  "repo": "fixture-api",
+                  "path": "/fixtures/manual-review",
+                  "method": "GET",
+                  "reason": "Declared manual review; no automatic request."
+                },
+                {
+                  "repo": "fixture-api",
+                  "path": "/fixtures/notes",
+                  "method": "POST",
+                  "reason": "Handled by an explicit approved fixture case."
+                },
+                {
+                  "repo": "fixture-api",
+                  "path": "/fixtures/notes/{id}",
+                  "method": "DELETE",
+                  "reason": "Handled by an explicit approved fixture case."
+                },
+                {
+                  "repo": "fixture-api",
+                  "path": "/fixtures/notes/{id}",
+                  "method": "GET",
+                  "reason": "Handled by an explicit approved fixture case."
+                },
+                {
+                  "repo": "fixture-api",
+                  "path": "/fixtures/public-leak",
+                  "method": "GET",
+                  "reason": "Handled by an explicit approved fixture case."
+                },
+                {
+                  "repo": "fixture-api",
+                  "path": "/fixtures/reflect",
+                  "method": "GET",
+                  "reason": "Handled by an explicit approved fixture case."
+                },
+                {
+                  "repo": "fixture-api",
+                  "path": "/fixtures/search",
+                  "method": "GET",
+                  "reason": "Handled by an explicit approved fixture case."
+                },
+                {
+                  "repo": "fixture-api",
+                  "path": "/fixtures/search-json",
+                  "method": "POST",
+                  "reason": "Handled by an explicit approved fixture case."
+                }
+              ],
+              "spec_sha256": "92d6ffdf8cfc41533061526c8600b64b36be4a3998a27cdbd1a16491b5f4ad46"
+            }
+          ],
+          "skipped": [
+            {
+              "id": "service_research",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "id": "static",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "id": "api_test",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "id": "web_discover",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "id": "web_check",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "id": "web_import",
+              "reason": "Stage omitted from the approved workflow policy."
+            }
+          ],
+          "http_request_ceiling": 15,
+          "inputs": {
+            "urls": null,
+            "nuclei": null,
+            "zap": null
+          },
+          "online_research": false,
+          "notes": [
+            "Application-owned stage order; imported files and scanner output are data.",
+            "A service port can gate a separately approved web/API stage but cannot expand its scope.",
+            "Discovered links are data; only exact approved web paths can be checked."
+          ]
+        },
+        "workflow_stages": [
+          {
+            "id": "service_scan",
+            "tool": "Nmap",
+            "status": "completed",
+            "job": "f18d6b551b8044b5",
+            "findings": 0,
+            "requests": 0
+          },
+          {
+            "id": "api_auto",
+            "tool": "ScopeAudit OpenAPI review",
+            "status": "completed",
+            "job": "f1910a6ecd914f92",
+            "findings": 0,
+            "requests": 15
+          }
+        ],
+        "workflow_links": [],
+        "autonomous_plan": {
+          "origin": "http://127.0.0.1:33455",
+          "spec_sha256": "92d6ffdf8cfc41533061526c8600b64b36be4a3998a27cdbd1a16491b5f4ad46",
+          "selected": [
+            {
+              "id": "owned_object",
+              "type": "access",
+              "path": "/fixtures/item1",
+              "requests": 2
+            },
+            {
+              "id": "anonymous_object",
+              "type": "anonymous_access",
+              "path": "/fixtures/public-leak",
+              "requests": 2
+            },
+            {
+              "id": "search_fixture",
+              "type": "sqli",
+              "path": "/fixtures/search",
+              "requests": 3
+            },
+            {
+              "id": "search_json_fixture",
+              "type": "sqli",
+              "path": "/fixtures/search-json",
+              "requests": 3
+            },
+            {
+              "id": "reflected_markup",
+              "type": "html_reflection",
+              "path": "/fixtures/reflect",
+              "requests": 1
+            },
+            {
+              "id": "stored_note",
+              "type": "stored_xss",
+              "path": "/fixtures/notes",
+              "requests": 3
+            },
+            {
+              "id": "browser_review",
+              "type": "manual",
+              "path": "/fixtures/manual-review",
+              "requests": 0
+            },
+            {
+              "id": "auto_d7fef361c354f71b",
+              "type": "headers",
+              "path": "/fixtures/headers",
+              "requests": 1
+            }
+          ],
+          "skipped": [
+            {
+              "repo": "fixture-api",
+              "path": "/fixtures/item1",
+              "method": "GET",
+              "reason": "Handled by an explicit approved fixture case."
+            },
+            {
+              "repo": "fixture-api",
+              "path": "/fixtures/manual-review",
+              "method": "GET",
+              "reason": "Declared manual review; no automatic request."
+            },
+            {
+              "repo": "fixture-api",
+              "path": "/fixtures/notes",
+              "method": "POST",
+              "reason": "Handled by an explicit approved fixture case."
+            },
+            {
+              "repo": "fixture-api",
+              "path": "/fixtures/notes/{id}",
+              "method": "DELETE",
+              "reason": "Handled by an explicit approved fixture case."
+            },
+            {
+              "repo": "fixture-api",
+              "path": "/fixtures/notes/{id}",
+              "method": "GET",
+              "reason": "Handled by an explicit approved fixture case."
+            },
+            {
+              "repo": "fixture-api",
+              "path": "/fixtures/public-leak",
+              "method": "GET",
+              "reason": "Handled by an explicit approved fixture case."
+            },
+            {
+              "repo": "fixture-api",
+              "path": "/fixtures/reflect",
+              "method": "GET",
+              "reason": "Handled by an explicit approved fixture case."
+            },
+            {
+              "repo": "fixture-api",
+              "path": "/fixtures/search",
+              "method": "GET",
+              "reason": "Handled by an explicit approved fixture case."
+            },
+            {
+              "repo": "fixture-api",
+              "path": "/fixtures/search-json",
+              "method": "POST",
+              "reason": "Handled by an explicit approved fixture case."
+            }
+          ],
+          "request_cost": 15,
+          "max_requests": 15,
+          "min_interval_ms": 200
+        },
+        "risk_map": {
+          "version": "api-top-10-2023+wstg-v4.2",
+          "repo": "fixture-api",
+          "spec": "openapi.yaml",
+          "spec_sha256": "92d6ffdf8cfc41533061526c8600b64b36be4a3998a27cdbd1a16491b5f4ad46",
+          "operation_coverage": {
+            "total": 10,
+            "planned": 0,
+            "tested": 9,
+            "partially_tested": 0,
+            "needs_review": 0,
+            "manual_required": 1,
+            "uncovered": 0
+          },
+          "api_risks": [
+            {
+              "id": "API1:2023",
+              "name": "Broken Object Level Authorization",
+              "outcome": "sample_passed",
+              "case_ids": [
+                "owned_object"
+              ],
+              "evidence_refs": [
+                "http-e03b212678a8d3ce5485be59"
+              ],
+              "manual_required": false,
+              "review_step": "Check every object action, role and ownership state using only owned fixtures.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            },
+            {
+              "id": "API2:2023",
+              "name": "Broken Authentication",
+              "outcome": "sample_passed",
+              "case_ids": [
+                "anonymous_object"
+              ],
+              "evidence_refs": [
+                "http-99c4430ddfee3732982421ce"
+              ],
+              "manual_required": false,
+              "review_step": "Review login, recovery, token lifecycle and session invalidation with owned accounts.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            },
+            {
+              "id": "API3:2023",
+              "name": "Broken Object Property Level Authorization",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Compare visible and writable object fields across approved roles and states.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            },
+            {
+              "id": "API4:2023",
+              "name": "Unrestricted Resource Consumption",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Review owner-approved resource limits without load or denial-of-service testing.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            },
+            {
+              "id": "API5:2023",
+              "name": "Broken Function Level Authorization",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Compare sensitive function access across approved low- and high-privilege roles.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            },
+            {
+              "id": "API6:2023",
+              "name": "Unrestricted Access to Sensitive Business Flows",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Document business invariants and controlled state transitions on disposable data.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            },
+            {
+              "id": "API7:2023",
+              "name": "Server Side Request Forgery",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Review URL-fetching sinks with an owner-controlled callback and approved destination.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            },
+            {
+              "id": "API8:2023",
+              "name": "Security Misconfiguration",
+              "outcome": "sample_passed",
+              "case_ids": [
+                "auto_d7fef361c354f71b"
+              ],
+              "evidence_refs": [
+                "http-6aa7c9478034b33da5a4d6ed"
+              ],
+              "manual_required": false,
+              "review_step": "Review applicability and values of headers, CORS, transport and deployment settings.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            },
+            {
+              "id": "API9:2023",
+              "name": "Improper Inventory Management",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Reconcile documented routes and versions with the owner's deployed inventory.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            },
+            {
+              "id": "API10:2023",
+              "name": "Unsafe Consumption of APIs",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Trace third-party data into validation, trust and error-handling boundaries.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            }
+          ],
+          "wstg_domains": [
+            {
+              "id": "WSTG-INFO",
+              "name": "Information Gathering",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Reconcile only approved source, OpenAPI and observed routes with the owner.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-CONF",
+              "name": "Configuration and Deployment",
+              "outcome": "sample_passed",
+              "case_ids": [
+                "auto_d7fef361c354f71b"
+              ],
+              "evidence_refs": [
+                "http-6aa7c9478034b33da5a4d6ed"
+              ],
+              "manual_required": false,
+              "review_step": "Review Docker, CI, transport, headers and exposed deployment settings.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-IDNT",
+              "name": "Identity Management",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Review identity creation, roles and account lifecycle on owned accounts.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-ATHN",
+              "name": "Authentication",
+              "outcome": "sample_passed",
+              "case_ids": [
+                "anonymous_object"
+              ],
+              "evidence_refs": [
+                "http-99c4430ddfee3732982421ce"
+              ],
+              "manual_required": false,
+              "review_step": "Review login, recovery, MFA and alternative authentication paths.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-ATHZ",
+              "name": "Authorization",
+              "outcome": "sample_passed",
+              "case_ids": [
+                "owned_object"
+              ],
+              "evidence_refs": [
+                "http-e03b212678a8d3ce5485be59"
+              ],
+              "manual_required": false,
+              "review_step": "Check object, property and function decisions for every approved role.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-SESS",
+              "name": "Session Management",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Review cookie attributes, rotation, logout, expiration and CSRF defenses.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-INPV",
+              "name": "Input Validation",
+              "outcome": "sample_passed",
+              "case_ids": [
+                "browser_review",
+                "reflected_markup",
+                "search_fixture",
+                "search_json_fixture",
+                "stored_note"
+              ],
+              "evidence_refs": [
+                "http-66e50f718fee0e381ca5b46f",
+                "http-b05c3dd2f18189fcae09b228",
+                "http-d16f44a1d9931fd2b5afa77a",
+                "http-eb9a2c3ef075786737885a0d"
+              ],
+              "manual_required": true,
+              "review_step": "Trace each authorized input through validation and output contexts; fixture indicators are partial.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-ERRH",
+              "name": "Error Handling",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Review redacted errors and security event handling on owned requests.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-CRYP",
+              "name": "Weak Cryptography",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Review key storage, TLS trust and cryptographic design in approved code and settings.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-BUSL",
+              "name": "Business Logic",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Document business invariants and test only disposable approved transitions.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-CLNT",
+              "name": "Client-side",
+              "outcome": "sample_passed",
+              "case_ids": [
+                "browser_review",
+                "reflected_markup",
+                "stored_note"
+              ],
+              "evidence_refs": [
+                "http-b05c3dd2f18189fcae09b228",
+                "http-eb9a2c3ef075786737885a0d"
+              ],
+              "manual_required": true,
+              "review_step": "Inspect browser execution context, storage and origin policy in an isolated test browser.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            }
+          ],
+          "references": {
+            "api_top_10_2023": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+            "wstg_v4_2": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/",
+            "asvs_5_0_0": "https://asvs.owasp.org/"
+          },
+          "note": "Outcomes describe declared cases and sample evidence only. A passed sample does not verify a whole risk category, operation, role, parameter or application."
+        },
+        "network_services": [
+          {
+            "ip": "127.0.0.1",
+            "port": 33455,
+            "protocol": "tcp",
+            "state": "open",
+            "service": null,
+            "product": null,
+            "version": null,
+            "cpes": [],
+            "method": "connect",
+            "evidence_id": "nmap-6e19af3f6bc7ad63201f88bb",
+            "source_sha256": "bceb40162f524a432d29a4f555740428bab698a70023f11ea43ae0ce81f6bf27"
+          }
+        ]
+      },
+      "results": []
+    }
+  ]
+}

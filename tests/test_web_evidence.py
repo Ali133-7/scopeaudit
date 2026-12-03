@@ -102,6 +102,33 @@ class WebEvidence(unittest.TestCase):
         for fmt in ("md", "json", "sarif"):
             reports.render(result, fmt)
 
+    def test_correlates_only_same_origin_issue_and_parameter(self):
+        self.scope["dynamic"] = {"base_url": "https://app.example.test", "cases": [
+            {"id": "reflect_q", "type": "html_reflection", "path": "/api/search", "parameter": "q"},
+            {"id": "sql_q", "type": "sqli", "path": "/api/search", "parameter": "q"},
+            {"id": "sql_id", "type": "sqli", "path": "/api/search", "parameter": "id"}]}
+        lines = [
+            {"template-id": "xss-test", "type": "http", "info": {"severity": "high", "tags": ["xss"]},
+             "matched-at": "https://app.example.test/api/search?q=private"},
+            {"template-id": "sql-test", "type": "http", "info": {"severity": "high", "tags": ["sqli"]},
+             "matched-at": "https://app.example.test/api/search?q=private"},
+            {"template-id": "xss-test", "type": "http", "info": {"severity": "high", "tags": ["xss"]},
+             "matched-at": "http://app.example.test/api/search?q=private"},
+        ]
+        source = self.folder / "mixed.jsonl"
+        source.write_text("\n".join(json.dumps(row) for row in lines))
+        api = {"checks": [{"id": case, "status": "failed", "evidence_id": "api-" + case}
+                          for case in ("reflect_q", "sql_q", "sql_id")]}
+        result = web_evidence.build_report(self.scope, "fixture-scope",
+                                           [("nuclei-jsonl", source)], "fixture-job", api)
+        self.assertEqual(len(result["findings"]), 3)
+        linked = {(g["origin"], g["category"]): [c["case_id"] for c in g["api_checks"]]
+                  for g in result["correlations"]}
+        self.assertEqual(linked[("https://app.example.test:443", "xss")], ["reflect_q"])
+        self.assertEqual(linked[("https://app.example.test:443", "sqli")], ["sql_q"])
+        self.assertEqual(linked[("http://app.example.test:80", "xss")], [])
+        self.assertNotIn("private", json.dumps(result))
+
 
 if __name__ == "__main__":
     unittest.main()

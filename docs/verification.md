@@ -1,5 +1,11 @@
 # ScopeAudit verification
 
+## 2.3.0 methodology and cookie review · 2026-12-03
+
+The Ubuntu 24.04 VPS candidate passed **90 unit tests** in 87.541 seconds with the pinned Python environment. New cases cover missing and corrected attributes on a named session cookie, an absent-cookie `needs_review` result, cookie-value exclusion from reports, bad scope fields, before/after comparison, all ten API risk categories and eleven WSTG domains, sample evidence, unassessed and manual gaps, disabled fixture cases, wrong-policy/scope rejection and rejection of autonomous evidence for another OpenAPI file with identical contents. Existing tests for rate-limit and protection stops also passed after the cookie-header adapter was made compatible with both live HTTP headers and test doubles.
+
+The loopback-only Nmap → OpenAPI workflow demo produced **7 weak-fixture findings**, **0 after the simulated fix** and **7 resolved** comparison entries within **15 approved HTTP requests per run**. Its methodology map recorded **10 API risks and 11 WSTG domains**, with unsupported categories explicitly `unassessed`; OpenAPI operation coverage was **9 tested, 1 manual required**. The generator exported Markdown, JSON, SARIF and a separate JSON/Markdown risk map, then checked those files for demonstration bearer tokens. This is sample evidence from local fixtures, not proof of complete API or application security. [Map](../example-results-api-workflow/risk-map.md) · [Weak unified report](../example-results-api-workflow/before.md) · [Fixed report](../example-results-api-workflow/after.md) · [Comparison](../example-results-api-workflow/comparison.json).
+
 ## 1.7.0 autonomous assistant · 2026-12-02
 
 Before edits, the unchanged 1.6.0 checkout passed **44 tests** on the Ubuntu 24.04 VPS. The final staged 1.7.0 archive passed **52 tests** in 56.582 seconds with the pinned Python environment, Semgrep 1.187.0 and OSV-Scanner 2.7.1. Eight focused autonomous tests also passed after the scheduling refinements. They cover exact OpenAPI selection, absent and templated path rejection, request-budget refusal before traffic, weak/fixed behavior, exported Markdown/JSON/SARIF, token redaction, model outage, changed OpenAPI input, halt and persisted pause on 429 and 403/challenge, resumed interruption and no same-day scheduled repeat.

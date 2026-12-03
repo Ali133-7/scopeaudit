@@ -1,6 +1,7 @@
 """Bounded live web review on a disposable loopback fixture only."""
 import json
 import os
+import ssl
 import sys
 import tempfile
 import threading
@@ -10,6 +11,7 @@ from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import URLError
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -107,6 +109,56 @@ class WebCheck(unittest.TestCase):
         self.scope.write_text(json.dumps(self.cfg))
         with self.assertRaisesRegex(AuditError, "budget"):
             web_check.plan(load_scope(self.scope)[0], self.urls)
+
+    def test_foreign_origin_route_is_not_replayed_to_live_origin(self):
+        cfg, _ = load_scope(self.scope)
+        source = self.root / "other-origin.txt"
+        source.write_text("https://127.0.0.1/fixtures/reflect?q=secret\n" +
+                          self.cfg["web_live"]["origin"] + "/fixtures/headers\n")
+        planned = web_check.plan(cfg, source)
+        self.assertEqual([row["path"] for row in planned["selected"]], ["/fixtures/headers"])
+        self.assertEqual(len(planned["skipped"]), 1)
+
+    def test_public_http_requires_opt_in_and_forbids_credentials(self):
+        self.cfg["web"]["hosts"] = ["lab.example.test"]
+        self.cfg["web_live"]["origin"] = "http://lab.example.test"
+        self.cfg["web_live"].pop("token_env")
+        self.scope.write_text(json.dumps(self.cfg))
+        with self.assertRaises(AuditError):
+            load_scope(self.scope)
+        self.cfg["web_live"]["allow_http"] = True
+        self.scope.write_text(json.dumps(self.cfg))
+        self.assertEqual(load_scope(self.scope)[0]["web_live"]["origin"],
+                         "http://lab.example.test")
+        self.cfg["web_live"]["origin"] = "http://lab.example.test:8080"
+        self.scope.write_text(json.dumps(self.cfg))
+        with self.assertRaises(AuditError):
+            load_scope(self.scope)
+        self.cfg["web_live"]["origin"] = "http://lab.example.test"
+        self.cfg["web_live"]["token_env"] = "WEB_TEST_TOKEN"
+        self.scope.write_text(json.dumps(self.cfg))
+        with self.assertRaises(AuditError):
+            load_scope(self.scope)
+
+    def test_connection_error_pauses_then_resumes(self):
+        with patch("scopeaudit.web_check.urllib.request.build_opener") as builder:
+            builder.return_value.open.side_effect = URLError("fixture unreachable")
+            with self.assertRaisesRegex(AuditError, "temporarily unreachable"):
+                web_check.run(self.db, self.root / "state", self.scope, self.urls)
+        row = self.db.execute("SELECT id,status FROM jobs ORDER BY rowid DESC LIMIT 1").fetchone()
+        self.assertEqual(row["status"], "paused")
+        self.assertEqual(Fixture.received, [])
+        web_check.run(self.db, self.root / "state", self.scope, jid=row["id"], resume=True)
+        self.assertEqual(jobs.job(self.db, row["id"])["status"], "completed")
+
+    def test_tls_certificate_error_is_not_treated_as_temporary(self):
+        with patch("scopeaudit.web_check.urllib.request.build_opener") as builder:
+            builder.return_value.open.side_effect = URLError(
+                ssl.SSLCertVerificationError("fixture certificate invalid"))
+            with self.assertRaisesRegex(AuditError, "TLS certificate"):
+                web_check.run(self.db, self.root / "state", self.scope, self.urls)
+        row = self.db.execute("SELECT status FROM jobs ORDER BY rowid DESC LIMIT 1").fetchone()
+        self.assertEqual(row["status"], "failed")
 
     def test_weak_fixed_reports_and_comparison(self):
         before = web_check.run(self.db, self.root / "state", self.scope, self.urls)

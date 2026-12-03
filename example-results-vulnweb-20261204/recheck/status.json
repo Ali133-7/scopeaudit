@@ -1,0 +1,27 @@
+{
+  "id": "84bc9f61b82f49b0",
+  "status": "completed",
+  "created": "2026-12-03T22:24:53+00:00",
+  "reason": null,
+  "stop_requested": false,
+  "units": 1,
+  "checkpointed": 1,
+  "events": [
+    {
+      "at": "2026-12-03T22:24:53+00:00",
+      "message": "Job created."
+    },
+    {
+      "at": "2026-12-03T22:24:53+00:00",
+      "message": "Exact-address TCP inventory started."
+    },
+    {
+      "at": "2026-12-03T22:24:56+00:00",
+      "message": "One approved target checkpointed."
+    },
+    {
+      "at": "2026-12-03T22:24:56+00:00",
+      "message": "Scoped TCP service inventory completed."
+    }
+  ]
+}

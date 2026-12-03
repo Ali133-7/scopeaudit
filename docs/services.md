@@ -12,6 +12,8 @@ The configured `max_rate` (1–20 packets/second) and `scan_delay_ms` (100–200
 
 The report proposes next checks from observed services: an opt-in NVD lookup when a versioned CPE exists, a manual build review when it does not, and a web review for HTTP services. A web review is marked `policy_ready` only when an exact `web_live.origin` already matches the observed IP and port. It still needs an approved URL list and exact paths; Nmap never expands the web scope or triggers `web-check` itself.
 
+For one approved hostname and one exact IPv4 target, `audit target-check ./scope.json --output ./connectivity.json` resolves current DNS A records and probes at most four declared TCP ports. It connects only to the configured IP when DNS includes it. DNS failure or mismatch sends no TCP traffic. Each port gets one attempt plus at most the single retry declared by `network.max_retries`; only a timeout is retried. The JSON result distinguishes DNS mismatch, TCP timeout, refusal and open connection, and gives a concrete next step. This diagnostic is separate from Nmap's service-version inventory and does not infer vulnerabilities.
+
 ```bash
 python3 -B deploy/install_nmap.py   # optional separate NPSL package installation on Ubuntu 24.04 x86-64
 audit validate ./service-scope.json

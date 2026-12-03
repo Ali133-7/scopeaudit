@@ -1,8 +1,12 @@
-# ScopeAudit 2.0.0
+# ScopeAudit 2.3.2
 
 A Linux CLI for authorized security reviews of source trees, exact Python dependencies, deployment configuration and existing scan evidence. The separate `api-test` command performs bounded checks against an approved test service. A run produces a ranked Markdown report, machine-readable JSON and SARIF 2.1.0. The default static profile works offline after installation.
 
-[الدليل العربي](README.ar.md) · [Workflow engine](docs/workflow.md) · [TCP service inventory](docs/services.md) · [Live web review](docs/web-live.md) · [Autonomous review guide](docs/autonomous.md) · [Tool selection and ASVS mappings](docs/tools.md) · [Verification](docs/verification.md) · [Changes](CHANGELOG.md)
+[الدليل العربي](README.ar.md) · [Evidence-led methodology](docs/methodology.md) · [Scoped link discovery](docs/web-discovery.md) · [Workflow engine](docs/workflow.md) · [TCP service inventory](docs/services.md) · [Live web review](docs/web-live.md) · [Autonomous review guide](docs/autonomous.md) · [Tool selection and ASVS mappings](docs/tools.md) · [Verification](docs/verification.md) · [Changes](CHANGELOG.md)
+
+The [2026-12-04 authorized `testphp.vulnweb.com` VPS trial](example-results-vulnweb-20261204/RESULTS.md) records the actual scope, two filtered TCP ports, an offline URL plan and JSON/Markdown/SARIF exports. The target did not respond from the VPS, so this trial established no live vulnerability finding.
+
+Use `audit target-check ./scope.json --output ./connectivity.json` to compare one approved host's current DNS A records with its exact IPv4 network target and make at most two bounded TCP attempts per approved port. A mismatch sends no TCP traffic. Timeouts, refusals and open connections are recorded as connectivity evidence, never vulnerability findings. Temporary web connection errors now pause the job for manual review and `audit resume JOB_ID`; protection responses still stop without retry. For a publicly authorized, credential-free HTTP test site, `web_live.allow_http: true` explicitly permits port 80. Bearer tokens are forbidden in that mode. [Connection example](example-results-vulnweb-20261204/connection-scope.json) · [Live web limits](docs/web-live.md).
 
 ## Quick start on Ubuntu 24.04
 
@@ -17,10 +21,59 @@ python3.12 -m venv .venv
 python3 deploy/install_tools.py
 python3 deploy/install_nmap.py
 audit() { .venv/bin/python -I ./auditctl --state "$PWD/audit-state" "$@"; }
-.venv/bin/python -B examples/run_workflow_demo.py ./workflow-demo
+.venv/bin/python -B examples/run_hunt_demo.py ./hunt-demo
 ```
 
-The demo uses only a disposable loopback service and a synthetic local repository. Its [plan](example-results-workflow/plan.json) and [report](example-results-workflow/report.md) show three stages and an excluded out-of-scope URL. For your own review, create a private copy of [the workflow scope template](examples/workflow-scope.json), replace its expired grant and exact target, then run `audit validate`, `audit workflow-plan`, and `audit workflow-run`. Read [authorization and stage limits](docs/workflow.md) before using a live target. Keep real credentials outside the scope file.
+The demo uses only a disposable loopback service. Its [plan](example-results-hunt/plan.json), [weak report](example-results-hunt/before.md) and [comparison](example-results-hunt/comparison.json) show three stages, three resolved leads and a linked route withheld from live testing. For your own review, create a private copy of [the hunt scope template](examples/hunt-scope.json), replace its expired grant and exact target, then run `audit validate`, `audit workflow-plan`, and `audit workflow-run`. Read [authorization and stage limits](docs/workflow.md) before using a live target. Keep real credentials outside the scope file.
+
+## Methodology coverage and named session-cookie checks (2.3)
+
+The offline `api-risk-map` command maps an approved local OpenAPI inventory and declared cases to all ten OWASP API Top 10 (2023) risks and eleven stable WSTG v4.2 testing domains. It reports `unassessed`, `manual_required`, `planned`, `lead`, `inconclusive` or `sample_passed`, with evidence IDs and concrete review steps. The unified `api_auto` report includes the map in Markdown, JSON and SARIF. A passing sample covers only its declared route, role, parameter and state; no risk category is certified secure.
+
+An optional `cookie_flags` case checks one explicitly named session cookie on an exact approved GET route for `Secure`, `HttpOnly` and the operator's required `SameSite` value. It makes one request, never stores the cookie value, and marks an absent cookie `needs_review`. The expanded manual catalog covers property and function authorization, injection variants, cache and cookie behavior. Browser, business-logic, race, SSRF and other contextual reviews remain explicit human work. The [methodology guide](docs/methodology.md) records official sources and the review sequence.
+
+```bash
+audit api-risk-map ./scope.json --repo fixture-api --file openapi.yaml --format md > risk-map.md
+audit workflow-run ./scope.json
+audit api-risk-map ./scope.json --repo fixture-api --file openapi.yaml \
+  --job API_CHILD_ID --format json > risk-map-with-evidence.json
+```
+
+[Example methodology map](example-results-api-workflow/risk-map.md) · [Unified report](example-results-api-workflow/before.md).
+
+## OpenAPI review in the unified workflow (2.2)
+
+Add `api_auto` to `workflow.stages` to run the existing deterministic OpenAPI review after an optional approved Nmap service scan. The plan shows the document hash, selected exact GET paths, explicit fixture cases, skipped operations and total request cost. A closed observed port skips API traffic. The unified report retains child job IDs, evidence, skipped reasons, model interpretation if enabled, and Markdown/JSON/SARIF exports. Use `api_auto` or `api_test` in one workflow; they cannot both run because that would duplicate requests. OpenAPI does not authorize new live paths. SQL, XSS and access-control checks run only for the disposable cases already listed in `dynamic.cases`.
+
+```bash
+cp examples/api-workflow-scope.json ./my-api-workflow.json
+# Replace the expired grant, approved OpenAPI root, exact target/port and fixture cases.
+export SCOPEAUDIT_OWNER_TOKEN='disposable-owner-token'
+export SCOPEAUDIT_PEER_TOKEN='disposable-peer-token'
+audit validate ./my-api-workflow.json
+audit workflow-plan ./my-api-workflow.json
+audit workflow-run ./my-api-workflow.json
+audit export JOB_ID --format md --output ./review.md
+audit export JOB_ID --format json --output ./review.json
+audit export JOB_ID --format sarif --output ./review.sarif
+```
+
+The [loopback acceptance run](examples/run_api_workflow_demo.py) uses a disposable service and before/after fixture. Its [weak report](example-results-api-workflow/before.md), [fixed report](example-results-api-workflow/after.md), [plan](example-results-api-workflow/plan.json) and [comparison](example-results-api-workflow/comparison.json) show seven leads resolved by the same approved checks. These findings are test fixtures, not public target findings. See the [workflow policy](docs/workflow.md) and [autonomous review limits](docs/autonomous.md).
+
+## Scoped link discovery in 2.1
+
+The new `web_discover` workflow stage makes one bounded GET request per **exact, approved seed path**. It extracts link paths and query parameter names from HTML, discards query values and response bodies, and writes a hashed URL snapshot. `web_check` consumes only routes that also appear in the exact `web_live.paths` allowlist. Links outside the host/prefix and routes needing exact path approval are counted in the report but never visited. The planner shows the seed request cost and a ceiling for the later checks; the final report shows actual requests and skipped reasons. No subdomain guessing, general crawling, login automation, SQL exploitation or WAF bypass is performed. [Design and limits](docs/web-discovery.md).
+
+```bash
+cp examples/hunt-scope.json ./my-hunt.json  # replace the expired example grant
+audit validate ./my-hunt.json
+audit workflow-plan ./my-hunt.json
+audit workflow-run ./my-hunt.json
+audit status JOB_ID
+audit export JOB_ID --format md --output ./hunt-report.md
+```
+
+You can run `web-discover-plan` and `web-discover` separately. A complete demonstration of Nmap → link discovery → scoped web review is `.venv/bin/python -B examples/run_hunt_demo.py ./hunt-demo`. Existing source and API checks can be added as separate approved workflow stages.
 
 ## Authorized workflow in 2.0
 
@@ -136,7 +189,7 @@ The offline `web-plan` command coordinates operator-supplied URL lists from tool
 
 ## Correlate external scanner results in 1.4
 
-With a current `web` scope, import operator-supplied Nuclei JSONL and/or ZAP Traditional JSON. Both formats may contain credentials, requests, responses and test payloads; keep originals in private storage. ScopeAudit reads at most 1 MiB per file, accepts only exact approved hosts and paths, and retains rule ID, severity, confidence, route, optional parameter and source SHA-256. Matching observations are correlated without merging away separate tool evidence. The resulting job exports Markdown, JSON and SARIF. A matching completed `api-test` job can be attached using `--api-job` when both use the same scope hash.
+With a current `web` scope, import operator-supplied Nuclei JSONL and/or ZAP Traditional JSON. Both formats may contain credentials, requests, responses and test payloads; keep originals in private storage. ScopeAudit reads at most 1 MiB per file, accepts only exact approved hosts and paths, and retains rule ID, severity, confidence, route, optional parameter and source SHA-256. Matching observations are correlated without merging away separate tool evidence. The resulting job exports Markdown, JSON and SARIF. A completed API child job can be attached using `--api-job` only when its scope and test policy match. Links require the same scheme, host, port, issue class, route and relevant parameter; a correlation remains `needs_review`.
 
 ```bash
 audit web-import ./web-scope.json --nuclei ./examples/nuclei-results.jsonl --zap ./examples/zap-results.json
@@ -279,7 +332,7 @@ The systemd unit runs as `scopeaudit`, with a private temporary directory, read-
 sudo apt-get install -y python3.12-venv
 sudo useradd --system --user-group --home-dir /var/lib/scopeaudit --shell /usr/sbin/nologin scopeaudit
 sudo install -d /opt/scopeaudit /etc/scopeaudit
-sudo tar xzf scopeaudit-2.0.0.tar.gz -C /opt/scopeaudit --strip-components=1
+sudo tar xzf scopeaudit-2.3.2.tar.gz -C /opt/scopeaudit --strip-components=1
 sudo python3.12 -m venv /opt/scopeaudit/.venv
 sudo /opt/scopeaudit/.venv/bin/python -m pip install --only-binary=:all: --require-hashes -r /opt/scopeaudit/requirements.lock
 sudo python3 /opt/scopeaudit/deploy/install_tools.py
@@ -317,7 +370,7 @@ A completed audit, including one with findings, exits with code 0. Configuration
 
 ## GitHub publication
 
-The repository includes [Apache-2.0 licensing](LICENSE), [contribution guidance](CONTRIBUTING.md), a [private vulnerability reporting policy](SECURITY.md), a pull request template, `.gitignore`, and an Ubuntu 24.04 [CI workflow](.github/workflows/ci.yml). CI installs the hash-locked Python packages and pinned scanner binaries, runs the regression suite, and exercises the bundled API, autonomous, web, service and workflow loopback fixtures. It asserts weak/fixed outcomes, explicit scope skips and token redaction. No production target or account is part of CI.
+The repository includes [Apache-2.0 licensing](LICENSE), [contribution guidance](CONTRIBUTING.md), a [private vulnerability reporting policy](SECURITY.md), a pull request template, `.gitignore`, and an Ubuntu 24.04 [CI workflow](.github/workflows/ci.yml). CI installs the hash-locked Python packages and pinned scanner binaries, runs the regression suite, and exercises the bundled API, autonomous, web, service, workflow and link discovery loopback fixtures. It asserts weak/fixed outcomes, explicit scope skips and token redaction. No production target or account is part of CI.
 
 The public source repository is [Ali133-7/scopeaudit](https://github.com/Ali133-7/scopeaudit). The example outputs are synthetic and are not live target findings. Report suspected project vulnerabilities through [SECURITY.md](SECURITY.md).
 

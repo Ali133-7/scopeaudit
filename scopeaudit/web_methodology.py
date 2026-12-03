@@ -14,6 +14,11 @@ PARAM = re.compile(r"[A-Za-z_][A-Za-z0-9_.-]{0,63}")
 ROUTE = re.compile(r"/[A-Za-z0-9._~!$&'()*+,;=:@/-]{0,250}")
 
 
+def origin_key(value):
+    uri = urlsplit(value.strip())
+    return uri.scheme, uri.hostname, uri.port or (443 if uri.scheme == "https" else 80)
+
+
 def validate_config(policy):
     require(isinstance(policy, dict) and set(policy) == {"hosts", "path_prefixes", "max_urls"},
             "Invalid web methodology policy.")
@@ -84,7 +89,7 @@ def inventory(cfg, source_path, source="manual", report=None):
     routes, seen = [], set()
     counts = {"accepted": 0, "duplicate": 0, "out_of_scope": 0, "invalid": 0}
     dynamic = cfg.get("dynamic", {})
-    dynamic_host = urlsplit(dynamic.get("base_url", "")).hostname
+    dynamic_origin = origin_key(dynamic["base_url"]) if dynamic.get("base_url") else None
     checked = {check["id"]: check for check in report.get("checks", [])} if report else {}
     findings = {f["path"].removeprefix("api/"): f["finding_id"]
                 for f in report.get("findings", []) if f.get("repo") == "dynamic"} if report else {}
@@ -95,14 +100,16 @@ def inventory(cfg, source_path, source="manual", report=None):
             counts[rejection] += 1
             continue
         hostname, route, params = key
-        if key in seen:
+        origin = origin_key(value)
+        if (origin, key) in seen:
             counts["duplicate"] += 1
             continue
-        seen.add(key)
+        seen.add((origin, key))
         linked = [case["id"] for case in dynamic.get("cases", [])
-                  if hostname == dynamic_host and case.get("path") == route
+                  if origin == dynamic_origin and case.get("path") == route
                   and (case["type"] not in {"sqli", "html_reflection"} or case["parameter"] in params)]
-        routes.append({"host": hostname, "path": route, "parameters": list(params),
+        routes.append({"origin": origin[0] + "://" + hostname + ":" + str(origin[2]),
+                       "host": hostname, "path": route, "parameters": list(params),
                        "source_sha256": digest, "source": source,
                        "candidate": "query-review" if params else "route-review",
                        "approved_cases": linked,

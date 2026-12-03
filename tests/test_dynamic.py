@@ -67,6 +67,10 @@ class FixtureOpener:
         if uri.path == "/headers":
             headers = {} if self.weak else {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin"}
             return FixtureResponse(200, '{"ok":true}', headers=headers)
+        if uri.path == "/session":
+            attributes = "HttpOnly" if self.weak else "Secure; HttpOnly; SameSite=Lax"
+            return FixtureResponse(200, '{"ok":true}', headers={
+                "Set-Cookie": "session=private-cookie-value; " + attributes})
         if uri.path == "/notes" and request.get_method() == "POST":
             self.notes["fixture1"] = json.loads(request.data)["body"]
             return FixtureResponse(201, '{"id":"fixture1"}')
@@ -195,6 +199,48 @@ class DynamicAcceptance(unittest.TestCase):
         checks, findings, count = dynamic.execute(cfg, cfg["dynamic"])
         self.assertEqual((count, [c["status"] for c in checks], findings),
                          (3, ["passed", "passed", "needs_review"], []))
+
+    def test_named_cookie_flags_detect_fix_and_never_report_value(self):
+        cfg, _ = load_scope(self.scope)
+        case = {"id": "session_cookie", "type": "cookie_flags", "path": "/session",
+                "account": "owner", "cookie": "session", "same_site": "Lax"}
+        cfg["dynamic"]["cases"] = [case]
+        cfg["dynamic"]["max_requests"] = 1
+        checks, findings, count = dynamic.execute(cfg, cfg["dynamic"])
+        self.assertEqual((count, checks[0]["status"], findings[0]["rule"]),
+                         (1, "failed", "API-COOKIE-FLAGS"))
+        self.assertEqual(checks[0]["facts"]["missing_attributes"],
+                         ["SameSite=Lax", "Secure"])
+        self.assertNotIn("private-cookie-value", json.dumps([checks, findings]))
+        self.scope.write_text(json.dumps(cfg))
+        db = jobs.database(self.folder / "cookie-state")
+        self.addCleanup(db.close)
+        before = jobs.report_for(db, dynamic.run(db, self.folder / "cookie-state", self.scope))
+        self.api.weak = False
+        checks, findings, count = dynamic.execute(cfg, cfg["dynamic"])
+        self.assertEqual((count, checks[0]["status"], findings), (1, "passed", []))
+        after = jobs.report_for(db, dynamic.run(db, self.folder / "cookie-state", self.scope))
+        self.assertEqual(len(reports.compare(before, after)["resolved"]), 1)
+        for output in (self.folder / "cookie-state/reports").rglob("*"):
+            if output.is_file():
+                self.assertNotIn("private-cookie-value", output.read_text())
+        cfg["dynamic"]["cases"][0]["cookie"] = "not-issued"
+        checks, findings, _ = dynamic.execute(cfg, cfg["dynamic"])
+        self.assertEqual((checks[0]["status"], findings), ("needs_review", []))
+
+    def test_cookie_case_rejects_unbounded_or_invalid_policy(self):
+        cfg = json.loads(self.scope.read_text())
+        cfg["dynamic"]["cases"] = [{"id": "cookie", "type": "cookie_flags",
+                                     "path": "/session", "account": "owner",
+                                     "cookie": "session", "same_site": "Lax"}]
+        cfg["dynamic"]["max_requests"] = 1
+        for field, value in (("path", "//other.example/session"),
+                             ("same_site", "Unrestricted"), ("cookie", "token=value")):
+            changed = json.loads(json.dumps(cfg))
+            changed["dynamic"]["cases"][0][field] = value
+            self.scope.write_text(json.dumps(changed))
+            with self.assertRaises(AuditError):
+                load_scope(self.scope)
 
     def test_new_case_scope_and_budget_rejection(self):
         cfg = json.loads(self.scope.read_text())
@@ -343,7 +389,8 @@ class DynamicAcceptance(unittest.TestCase):
         automated = {case["type"]: case["requests"] for case in catalog["automated_fixture_cases"]}
         self.assertEqual(automated["anonymous_access"], 2)
         self.assertEqual(automated["headers"], 1)
-        self.assertEqual(len(catalog["manual_categories"]), 20)
+        self.assertEqual(automated["cookie_flags"], 1)
+        self.assertEqual(len(catalog["manual_categories"]), 25)
         self.assertIn("dom_xss", {case["id"] for case in catalog["manual_categories"]})
         self.assertNotIn("owner-secret", result.stdout)
 

@@ -1,0 +1,368 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "ScopeAudit",
+          "semanticVersion": "2.1.0"
+        }
+      },
+      "properties": {
+        "version": "2.1.0",
+        "job": "aedfc694e88448cd",
+        "authorization": "LOCAL-HUNT-DEMO",
+        "started": "2026-12-03T09:24:18+00:00",
+        "finished": "2026-12-03T09:24:20+00:00",
+        "policy": "401eb776468f0cfd168acd522806f69d5bce171f337a130862d3cda6b736742c",
+        "scope_sha256": "9ba63cd3cb830bd9a0daf749162681aee8b7fa232d81afb5ef3433881f760070",
+        "scanners": {
+          "nmap": "7.94",
+          "web-discovery": "2.1.0-web-discovery",
+          "web": "1.8.0-web-check"
+        },
+        "files": 3,
+        "inventory": {
+          "scanned": [
+            {
+              "repo": "network",
+              "path": "127.0.0.1",
+              "sha256": "ed49639aba1a5d2caf2ec14608833fa212f6c2804400cabd9fe4ccb9bb0a666e",
+              "ports": [
+                45383
+              ]
+            },
+            {
+              "repo": "web-discovery",
+              "path": "/demo/start",
+              "sha256": "537578ef9dd4773f49e6a73e9f27bd78d586184e088c9e0c9d5e2d9125bf6ca6",
+              "evidence_id": "web-discovery-b203cb24e6a69aa663e4d5b9"
+            },
+            {
+              "repo": "web-live",
+              "path": "approved URL list",
+              "sha256": "dfb26d304ab2c448917de1a3b0741c0d7e29593f98dcbeb4f742793ff18283cf"
+            }
+          ],
+          "skipped": [
+            {
+              "repo": "web-discovery",
+              "path": "127.0.0.1/demo/needs-approval",
+              "reason": "Linked route needs an exact live path approval before HTTP checks."
+            },
+            {
+              "repo": "web-discovery",
+              "path": "links/other_origin",
+              "reason": "1 link(s) excluded: other origin."
+            },
+            {
+              "repo": "workflow",
+              "path": "service_research",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "repo": "workflow",
+              "path": "static",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "repo": "workflow",
+              "path": "api_test",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "repo": "workflow",
+              "path": "web_import",
+              "reason": "Stage omitted from the approved workflow policy."
+            }
+          ]
+        },
+        "notes": [
+          "service_scan: Exact IPv4 and TCP port allowlists; no user-selected NSE or OS fingerprinting requested. Light version detection may invoke Nmap version-category scripts.",
+          "service_scan: An open port or service banner is inventory, not proof of vulnerability.",
+          "web_discover: Only exact seeds were fetched; links outside exact live approval were not requested.",
+          "web_discover: Query values and raw response bodies were discarded.",
+          "web_check: Findings are leads on approved read-only requests; browser and business context require review."
+        ],
+        "source_counts": {
+          "stage_findings": {
+            "service_scan": 0,
+            "web_discover": 0,
+            "web_check": 0
+          },
+          "stage_inputs": {
+            "service_scan": {
+              "network_port_states": {
+                "open": 1,
+                "closed": 0,
+                "filtered": 0,
+                "open|filtered": 0,
+                "unknown": 0
+              }
+            },
+            "web_discover": {
+              "approved": 1,
+              "needs_approval": 1,
+              "other_origin": 1,
+              "out_of_scope": 0,
+              "invalid": 0,
+              "sensitive_parameters_omitted": 1,
+              "selected_unique_urls": 2
+            },
+            "web_check": {
+              "accepted": 2,
+              "duplicate": 0,
+              "out_of_scope": 0,
+              "invalid": 0
+            }
+          }
+        },
+        "requests": 4,
+        "checks": [
+          {
+            "id": "discover_9e09daf9ec6c876a",
+            "status": "passed",
+            "reason": "Approved seed fetched; links treated as data.",
+            "evidence_id": "web-discovery-b203cb24e6a69aa663e4d5b9",
+            "facts": {
+              "response_status": 200,
+              "content_type": "text/html",
+              "links_seen": 3,
+              "links_truncated": false
+            }
+          },
+          {
+            "id": "web_e036b05529d4d731",
+            "type": "web_baseline",
+            "status": "passed",
+            "reason": "Route observed; check response status and policy applicability.",
+            "evidence_id": "web-http-564949309ce16d66d2fa073f",
+            "facts": {
+              "response_status": 200,
+              "content_type": "text/html",
+              "required_headers": [
+                "x-content-type-options"
+              ],
+              "missing_headers": []
+            }
+          },
+          {
+            "id": "web_e036b05529d4d731_q",
+            "type": "web_reflection",
+            "status": "passed",
+            "reason": "Inert markup was encoded.",
+            "evidence_id": "web-http-13f56ee803783bf5ba346af4",
+            "facts": {
+              "response_status": 200,
+              "html_content_type": true,
+              "parameter": "q",
+              "raw_markup": false,
+              "encoded_markup": true
+            }
+          },
+          {
+            "id": "web_f7084b79cce600cd",
+            "type": "web_baseline",
+            "status": "passed",
+            "reason": "Route observed; check response status and policy applicability.",
+            "evidence_id": "web-http-64bc2a3eecf5cfdc8bf852c8",
+            "facts": {
+              "response_status": 200,
+              "content_type": "text/html",
+              "required_headers": [
+                "x-content-type-options"
+              ],
+              "missing_headers": []
+            }
+          }
+        ],
+        "workflow_plan": {
+          "target": "127.0.0.1",
+          "selected": [
+            {
+              "id": "service_scan",
+              "tool": "Nmap",
+              "limits": {
+                "targets": [
+                  {
+                    "ip": "127.0.0.1",
+                    "ports": [
+                      45383
+                    ],
+                    "connect_cost": 1,
+                    "version_ceiling": 0
+                  }
+                ],
+                "methods": [
+                  "connect"
+                ],
+                "max_rate": 5,
+                "scan_delay_ms": 200,
+                "host_timeout_seconds": 30,
+                "max_retries": 0,
+                "nmap_version": "7.94",
+                "notes": [
+                  "TCP connect only; no CIDR, DNS expansion, OS guessing, or user-selected NSE scripts. Nmap may run version-category scripts with -sV.",
+                  "Light version probes can send multiple service-specific requests; the packet-rate cap is not a strict version-probe cap."
+                ]
+              }
+            },
+            {
+              "id": "web_discover",
+              "tool": "ScopeAudit link discovery",
+              "limits": {
+                "origin": "http://127.0.0.1:45383",
+                "seeds": [
+                  "/demo/start"
+                ],
+                "request_cost": 1,
+                "max_requests": 1,
+                "max_links_per_seed": 10,
+                "min_interval_ms": 500,
+                "rule": "Only exact seed paths are fetched. Linked routes require a separate exact live allowlist."
+              }
+            },
+            {
+              "id": "web_check",
+              "tool": "ScopeAudit web",
+              "input_from": "web_discover",
+              "request_ceiling": 3,
+              "selection": "Deferred until exact-seed link discovery completes."
+            }
+          ],
+          "skipped": [
+            {
+              "id": "service_research",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "id": "static",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "id": "api_test",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "id": "web_import",
+              "reason": "Stage omitted from the approved workflow policy."
+            }
+          ],
+          "inputs": {
+            "urls": null,
+            "nuclei": null,
+            "zap": null
+          },
+          "online_research": false,
+          "notes": [
+            "Application-owned stage order; imported files and scanner output are data.",
+            "A service port can gate a separately approved web/API stage but cannot expand its scope.",
+            "Discovered links are data; only exact approved web paths can be checked."
+          ]
+        },
+        "workflow_stages": [
+          {
+            "id": "service_scan",
+            "tool": "Nmap",
+            "status": "completed",
+            "job": "b827a0f6a6a74ce8",
+            "findings": 0,
+            "requests": 0
+          },
+          {
+            "id": "web_discover",
+            "tool": "ScopeAudit link discovery",
+            "status": "completed",
+            "job": "ebedf712d5d14cc9",
+            "findings": 0,
+            "requests": 1
+          },
+          {
+            "id": "web_check",
+            "tool": "ScopeAudit web",
+            "status": "completed",
+            "job": "c58205fa65264cc4",
+            "findings": 0,
+            "requests": 3
+          }
+        ],
+        "workflow_links": [],
+        "discovered_routes": [
+          {
+            "host": "127.0.0.1",
+            "path": "/demo/reflect",
+            "parameters": [
+              "q"
+            ],
+            "source_seed": "/demo/start",
+            "sensitive_parameters_omitted": 1
+          },
+          {
+            "host": "127.0.0.1",
+            "path": "/demo/start",
+            "parameters": [],
+            "source_seed": "/demo/start"
+          }
+        ],
+        "discovery_candidates": [
+          {
+            "host": "127.0.0.1",
+            "path": "/demo/needs-approval",
+            "parameters": [],
+            "source_seed": "/demo/start",
+            "sensitive_parameters_omitted": 0
+          }
+        ],
+        "web_plan": {
+          "skipped": [],
+          "source_counts": {
+            "accepted": 2,
+            "duplicate": 0,
+            "out_of_scope": 0,
+            "invalid": 0
+          },
+          "source_sha256": "dfb26d304ab2c448917de1a3b0741c0d7e29593f98dcbeb4f742793ff18283cf",
+          "request_cost": 3,
+          "max_requests": 3,
+          "min_interval_ms": 500,
+          "origin": "http://127.0.0.1:45383",
+          "selected": [
+            {
+              "id": "web_e036b05529d4d731",
+              "host": "127.0.0.1",
+              "path": "/demo/reflect",
+              "parameters": [
+                "q"
+              ],
+              "request_cost": 2
+            },
+            {
+              "id": "web_f7084b79cce600cd",
+              "host": "127.0.0.1",
+              "path": "/demo/start",
+              "parameters": [],
+              "request_cost": 1
+            }
+          ]
+        },
+        "network_services": [
+          {
+            "ip": "127.0.0.1",
+            "port": 45383,
+            "protocol": "tcp",
+            "state": "open",
+            "service": null,
+            "product": null,
+            "version": null,
+            "cpes": [],
+            "method": "connect",
+            "evidence_id": "nmap-b84673b1017f7bb621815112",
+            "source_sha256": "0da49a161464fd78bee51fd837430d0f0245b3c05cdc755729c6f0417e9cf073"
+          }
+        ]
+      },
+      "results": []
+    }
+  ]
+}

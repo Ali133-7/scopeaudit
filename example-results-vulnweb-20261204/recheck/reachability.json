@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-03T22:26:18.272807+00:00",
+  "host": "testphp.vulnweb.com",
+  "resolved_ipv4": [
+    "44.228.249.3"
+  ],
+  "checks": [
+    {
+      "scheme": "http",
+      "port": 80,
+      "exit_code": 28,
+      "summary": "000  5.003076",
+      "timeout": true
+    },
+    {
+      "scheme": "https",
+      "port": 443,
+      "exit_code": 28,
+      "summary": "000  5.003334",
+      "timeout": true
+    }
+  ]
+}

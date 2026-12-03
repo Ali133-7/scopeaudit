@@ -86,11 +86,15 @@ def render(report, fmt):
         return json.dumps(report if fmt == "json" else sarif(report), indent=2, ensure_ascii=False) + "\n"
     finding_count = len(report["findings"])
     file_count = report["files"]
-    unit = "target" if "network_services" in report else "file"
+    unit = ("input" if report.get("workflow_plan") or report.get("discovery_plan") else
+            "target" if "network_services" in report else "file")
     lines = ["# ScopeAudit review", "", f"Job **{report['job']}** · {finding_count} finding{'s' if finding_count != 1 else ''} · {file_count} {unit}{'s' if file_count != 1 else ''}",
              "", "Authorization " + md(report["authorization"]) + " · Completed " + md(report["finished"]), ""]
     if report.get("workflow_plan"):
         lines.extend(["## Approved workflow", "", "Exact target: " + md(report["workflow_plan"]["target"]), ""])
+        if "http_request_ceiling" in report["workflow_plan"]:
+            lines.extend(["Planned HTTP request ceiling: " +
+                          md(report["workflow_plan"]["http_request_ceiling"]), ""])
         for stage in report["workflow_stages"]:
             lines.append("- " + md(stage["id"] + " · " + stage["tool"] + " · " +
                                      stage["status"] + " · job " + (stage["job"] or "none") +
@@ -105,6 +109,16 @@ def render(report, fmt):
                 lines.append("- " + md(link["route"] + " · " +
                                          ", ".join(link["finding_ids"])))
             lines.append("")
+    if report.get("discovery_plan") or report.get("discovered_routes"):
+        lines.extend(["## Scoped link discovery", "",
+                      "Only declared seed paths were fetched. Linked routes were treated as data.", ""])
+        for row in report.get("discovered_routes", []):
+            lines.append("- Approved: " + md(row["host"] + row["path"]) +
+                         " · query names " + md(", ".join(row.get("parameters", [])) or "none") +
+                         " · from " + md(row["source_seed"]))
+        for row in report.get("discovery_candidates", []):
+            lines.append("- Needs path approval: " + md(row["host"] + row["path"]))
+        lines.append("")
     if report.get("checks"):
         lines.extend(["## Web and API check results", ""])
         for check in report["checks"]:
@@ -124,6 +138,16 @@ def render(report, fmt):
             lines.append("- " + md(case["id"] + " · " + case["type"] + " · " +
                                      case["path"] + " · " + str(count) +
                                      (" request" if count == 1 else " requests")))
+        lines.append("")
+    if report.get("risk_map"):
+        mapped = report["risk_map"]
+        lines.extend(["## Methodology coverage and gaps", "", md(mapped["note"]), "",
+                      "OpenAPI operations: " + md(mapped["operation_coverage"]["total"]), ""])
+        for row in mapped["api_risks"]:
+            lines.append("- " + md(row["id"] + " · " + row["name"] + " · " + row["outcome"]))
+            lines.append("  - " + md(row["review_step"]))
+            if row["evidence_refs"]:
+                lines.append("  - Evidence: " + md(", ".join(row["evidence_refs"])))
         lines.append("")
     if report.get("web_plan"):
         planned = report["web_plan"]
@@ -167,7 +191,7 @@ def render(report, fmt):
     if report.get("correlations"):
         lines.extend(["## Correlated web observations", ""])
         for group in report["correlations"]:
-            lines.append("- " + md(group["host"] + group["path"]) + " · " +
+            lines.append("- " + md(group.get("origin", group["host"]) + group["path"]) + " · " +
                          md(group["category"]) + " · " + md(group.get("parameter") or "path") +
                          " · " + md(group["status"]) + " · " +
                          md(", ".join(group["evidence_refs"])))
@@ -178,7 +202,8 @@ def render(report, fmt):
     for label, items in report.get("inventory", {}).items():
         if not items and (report.get("checks") or "network_services" in report):
             continue
-        heading = ("Skipped operations" if label == "skipped" and report.get("autonomous_plan") else
+        heading = ("Reviewed inputs" if label == "scanned" else "Skipped inputs") if report.get("workflow_plan") else (
+                   "Skipped operations" if label == "skipped" and report.get("autonomous_plan") else
                    "Skipped routes or parameters" if label == "skipped" and report.get("web_plan") else
                    "Reviewed input" if label == "scanned" and report.get("web_plan") else
                    "Scanned targets" if label == "scanned" and "network_services" in report and

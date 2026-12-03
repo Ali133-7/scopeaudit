@@ -1,5 +1,25 @@
 # Changes
 
+## 2.3.2 · 2026-12-04
+
+Added `target-check` for a bounded, exact-scope DNS and TCP diagnosis. It reports DNS mismatch or failure without contacting an unapproved IP, and records one or two attempts per declared port according to the network retry policy. Temporary web and discovery connection failures now pause jobs for operator-controlled resume; HTTP protection responses still stop without retries. Added explicit, credential-free `web_live.allow_http` for authorized public test sites on port 80, with exact path and request ceilings unchanged. Added positive and negative policy tests, connection-pause/resume tests and a current test-site diagnostic example.
+
+## 2.3.1 · 2026-12-04
+
+Correlate imported Nuclei/ZAP observations with API checks only when the exact scheme, host, port, vulnerability class, route and relevant parameter match. Validate the completed API child report's scope and policy digest before attaching it to web plans or imports. Keep HTTP and HTTPS URL inventory entries separate and prevent a route listed for another origin from being replayed to a live origin. Added regression tests for mixed origins, classes and parameters. An authorized, bounded `testphp.vulnweb.com` VPS trial is archived in `example-results-vulnweb-20261204`; TCP ports 80 and 443 were filtered from that VPS, so the trial produced no live vulnerability finding.
+
+## 2.3.0 · 2026-12-03
+
+Added an offline, evidence-led API risk map for all ten OWASP API Top 10 (2023) categories and eleven stable WSTG v4.2 domains. It binds declared OpenAPI operations and approved cases to actual API check evidence while displaying unassessed and manual gaps without claiming complete security. The map is available through `api-risk-map` and embedded in autonomous and unified workflow reports. Added a one-request `cookie_flags` check for an explicitly named session cookie's Secure, HttpOnly and declared SameSite policy; cookie values are discarded. Expanded manual review categories for property/function authorization, injection variants, cookie and cache behavior. Added official-source methodology guidance, weak/fixed and hostile-policy tests, and updated bilingual docs and CI.
+
+## 2.2.0 · 2026-12-03
+
+Integrated the existing deterministic OpenAPI review into the authorized workflow as `api_auto`. The planner shows exact selected checks, skipped operations, spec hash, per-stage request cost and a total HTTP request ceiling. A completed Nmap inventory can gate the separately approved API origin, while the unified report preserves API evidence, the automatic plan and same-route correlation. `api_auto` and `api_test` are mutually exclusive to avoid duplicate requests. Fixed correlation for stored-fixture cases that use `write_path`. Added exact-scope policy tests, a weak/fixed Nmap → OpenAPI loopback acceptance run, and bilingual operating documentation. No new targets or exploit techniques are inferred from the API description.
+
+## 2.1.0 · 2026-12-03
+
+Added an exact-seed, read-only `web_discover` stage to the authorized workflow. It extracts same-origin paths and query names from bounded HTML responses, discards values and bodies, and passes a hashed, budgeted URL snapshot to the existing web checks. Linked routes not on the exact live path allowlist remain candidates and are never visited. Added per-seed checkpoints, protection-stop behavior, snapshot integrity on resume, weak/fixed loopback acceptance tests, Markdown/JSON/SARIF examples, and bilingual operating documentation. The unified report now retains the actual web check plan so comparisons can attribute a passing rerun to the correct lead.
+
 ## 2.0.0 · 2026-12-03
 
 Added `workflow-plan` and `workflow-run` for an exact, authorized target and fixed-order stage selection. The engine checkpoints child jobs, resumes completed stages, gates approved web/API checks on observed open TCP ports, passes Nmap service evidence to opt-in public NVD research and approved API evidence to external result intake, and exports one Markdown/JSON/SARIF report with stage status, skipped reasons and related route observations. Added loopback end-to-end and policy/checkpoint tests. External Nuclei/ZAP tools remain operator-run; no arbitrary crawling or exploit execution was added.

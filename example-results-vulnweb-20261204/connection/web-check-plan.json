@@ -1,0 +1,33 @@
+{
+  "scope_sha256": "56fef53dc8192e33e280d7e2306295b34b69086103aa8dec548684fdbee62890",
+  "selected": [
+    {
+      "id": "web_f3e4ae4eab82b296",
+      "host": "testphp.vulnweb.com",
+      "path": "/",
+      "parameters": [],
+      "request_cost": 1
+    },
+    {
+      "id": "web_ec10711966b6db93",
+      "host": "testphp.vulnweb.com",
+      "path": "/listproducts.php",
+      "parameters": [
+        "article"
+      ],
+      "request_cost": 2
+    }
+  ],
+  "skipped": [],
+  "source_counts": {
+    "accepted": 2,
+    "duplicate": 0,
+    "out_of_scope": 0,
+    "invalid": 0
+  },
+  "source_sha256": "15336198105b1b36bd463ff3f1738d5fbca074c2e8b38bb809c388aaab1548b0",
+  "request_cost": 3,
+  "max_requests": 3,
+  "min_interval_ms": 1000,
+  "origin": "http://testphp.vulnweb.com"
+}

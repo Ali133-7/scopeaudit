@@ -1,8 +1,12 @@
-# منصة ScopeAudit 2.0.0
+# منصة ScopeAudit 2.3.2
 
-تراجع المنصة المستودعات المصرّح بها من سطر أوامر Linux. تفحص كود Python، وتبحث عن مؤشرات أسرار في عدة لغات، وتراجع التبعيات وإعدادات Docker وCI ووثائق OpenAPI. ينتج كل تشغيل مكتمل تقارير Markdown وJSON وSARIF 2.1.0. بعد التثبيت، يعمل الإعداد الافتراضي محليًا دون مفتاح API أو اتصال بالشبكة.
+تراجع المنصة المستودعات المصرّح بها من سطر أوامر Linux. تفحص كود Python وJavaScript وTypeScript، وتبحث عن مؤشرات أسرار في عدة لغات، وتراجع التبعيات وإعدادات Docker وCI ووثائق OpenAPI. ينتج كل تشغيل مكتمل تقارير Markdown وJSON وSARIF 2.1.0. بعد التثبيت، يعمل الإعداد الافتراضي محليًا دون مفتاح API أو اتصال بالشبكة.
 
-[English](README.md) · [دليل محرك التشغيل](docs/workflow.md) · [دليل جرد خدمات TCP](docs/services.md) · [دليل فحص الويب المباشر](docs/web-live.md) · [دليل المساعد التلقائي](docs/autonomous.md) · [اختيار الأدوات وتراخيصها وضوابط ASVS](docs/tools.md) · [سجل التحقق](docs/verification.md) · [سجل التغييرات](CHANGELOG.md)
+[English](README.md) · [منهجية الفحص والأدلة](docs/methodology.md) · [دليل اكتشاف الروابط](docs/web-discovery.md) · [دليل محرك التشغيل](docs/workflow.md) · [دليل جرد خدمات TCP](docs/services.md) · [دليل فحص الويب المباشر](docs/web-live.md) · [دليل المساعد التلقائي](docs/autonomous.md) · [اختيار الأدوات وتراخيصها وضوابط ASVS](docs/tools.md) · [سجل التحقق](docs/verification.md) · [سجل التغييرات](CHANGELOG.md)
+
+[تجربة VPS الفعلية على `testphp.vulnweb.com` بتاريخ 2026-12-04](example-results-vulnweb-20261204/RESULTS.md) تحفظ النطاق وخطة مسارين وتقارير JSON وMarkdown وSARIF. ظهر المنفذان 80 و443 بحالة `filtered`، ولم تستجب الخدمة من VPS؛ لذا لم يثبت هذا التشغيل وجود ثغرة حية.
+
+يفحص `audit target-check ./scope.json --output ./connectivity.json` تطابق عنوان DNS الحالي مع عنوان IPv4 المصرّح به، ويجرّب الاتصال على المنافذ المعتمدة فقط بمحاولات محدودة. عند عدم تطابق العنوان لا يرسل طلب TCP. تُسجَّل المهلة ورفض الاتصال ونجاحه كأدلة اتصال، لا كثغرات. تتوقف مهمة الويب مؤقتًا عند انقطاع الاتصال ويمكن مراجعتها ثم استئنافها بأمر `audit resume JOB_ID`. للموقع التجريبي العام الذي يعمل عبر HTTP، يتيح `web_live.allow_http: true` المنفذ 80 صراحةً من دون إرسال أي رمز دخول. [مثال النطاق](example-results-vulnweb-20261204/connection-scope.json) · [حدود فحص الويب](docs/web-live.md).
 
 ## بدء سريع على Ubuntu 24.04
 
@@ -17,10 +21,59 @@ python3.12 -m venv .venv
 python3 deploy/install_tools.py
 python3 deploy/install_nmap.py
 audit() { .venv/bin/python -I ./auditctl --state "$PWD/audit-state" "$@"; }
-.venv/bin/python -B examples/run_workflow_demo.py ./workflow-demo
+.venv/bin/python -B examples/run_hunt_demo.py ./hunt-demo
 ```
 
-يعمل المثال على خدمة محلية مؤقتة ومستودع اصطناعي فقط. تعرض [الخطة](example-results-workflow/plan.json) و[التقرير](example-results-workflow/report.md) ثلاث مراحل وعنوان URL خارج النطاق جرى استبعاده. لفحص مشروعك، أنشئ نسخة خاصة من [ملف النطاق المثال](examples/workflow-scope.json)، واستبدل التفويض المنتهي والهدف الدقيق، ثم نفّذ `audit validate` و`audit workflow-plan` و`audit workflow-run`. اقرأ [حدود النطاق والمراحل](docs/workflow.md) قبل فحص هدف حي. لا تضع بيانات دخول حقيقية في ملف النطاق.
+يعمل المثال على خدمة محلية مؤقتة فقط. تعرض [الخطة](example-results-hunt/plan.json) و[تقرير النسخة الضعيفة](example-results-hunt/before.md) و[المقارنة](example-results-hunt/comparison.json) ثلاث مراحل وثلاث نتائج عولجت ومسارًا لم يُفحص لأنه يحتاج موافقة دقيقة. لفحص مشروعك، أنشئ نسخة خاصة من [ملف نطاق الصيد المثال](examples/hunt-scope.json)، واستبدل التفويض المنتهي والهدف الدقيق، ثم نفّذ `audit validate` و`audit workflow-plan` و`audit workflow-run`. اقرأ [حدود النطاق والمراحل](docs/workflow.md) قبل فحص هدف حي. لا تضع بيانات دخول حقيقية في ملف النطاق.
+
+## تغطية المنهجيات وفحص ملف ارتباط الجلسة في 2.3
+
+يربط أمر `api-risk-map` وثيقة OpenAPI المحلية المعتمدة والحالات المعلنة بفئات OWASP API Top 10 العشر لعام 2023، وبمجالات WSTG v4.2 الأحد عشر. يعمل الأمر دون اتصال بالهدف، ويعرض حالة كل مجال: غير مفحوص، أو مراجعة يدوية، أو مخطط، أو تنبيه، أو نتيجة غير حاسمة، أو نجاح عيّنة. يرفق معرّفات الأدلة وخطوة مراجعة محددة. يظهر الجدول أيضًا في تقرير `api_auto` بصيغ Markdown وJSON وSARIF. نجاح عيّنة لا يثبت أمان الفئة كلها.
+
+تتحقق حالة `cookie_flags` الاختيارية من `Secure` و`HttpOnly` وقيمة `SameSite` المطلوبة لملف ارتباط جلسة يُذكر اسمه في النطاق وعلى مسار GET دقيق. ترسل طلبًا واحدًا ولا تحفظ قيمة ملف الارتباط، وتترك النتيجة للمراجعة إذا لم يُصدره المسار. أضفت فئات مراجعة يدوية لصلاحيات الحقول والوظائف وأنواع الحقن الأخرى وسلوك التخزين المؤقت. فحوص المتصفح ومنطق العمل والتزامن وSSRF وغيرها تحتاج أدلة وسياقًا خاصًا بالتطبيق. يشرح [دليل المنهجية](docs/methodology.md) المصادر الرسمية وتسلسل العمل.
+
+```bash
+audit api-risk-map ./scope.json --repo fixture-api --file openapi.yaml --format md > risk-map.md
+audit workflow-run ./scope.json
+audit api-risk-map ./scope.json --repo fixture-api --file openapi.yaml \
+  --job API_CHILD_ID --format json > risk-map-with-evidence.json
+```
+
+[خريطة التغطية التجريبية](example-results-api-workflow/risk-map.md) · [التقرير الموحد](example-results-api-workflow/before.md).
+
+## مراجعة OpenAPI ضمن محرك التشغيل الموحد في 2.2
+
+أضف `api_auto` إلى `workflow.stages` لربط مراجعة OpenAPI المحدودة بجرد Nmap المصرّح به وبالتقرير الموحد. تعرض الخطة بصمة الوثيقة، ومسارات GET الدقيقة، والحالات التجريبية المعلنة، والعمليات المتجاوزة، وعدد الطلبات. إذا لم يظهر منفذ الخدمة مفتوحًا، تُتجاوز مرحلة API بلا طلبات. يحتفظ التقرير بمعرّفات المهام والأدلة وأسباب التخطي والتفسير الاختياري للنموذج، ويصدر بصيغ Markdown وJSON وSARIF. اختر `api_auto` أو `api_test` في سير العمل الواحد لتجنب تكرار الطلبات. وثيقة OpenAPI لا تمنح إذنًا لمسارات جديدة. لا تُنفّذ فحوص SQL وXSS والصلاحيات إلا للحالات التجريبية المملوكة والمحددة مسبقًا في `dynamic.cases`.
+
+```bash
+cp examples/api-workflow-scope.json ./my-api-workflow.json
+# استبدل التفويض المنتهي، وجذر وثيقة OpenAPI، والهدف والمنفذ والحالات التجريبية المعتمدة.
+export SCOPEAUDIT_OWNER_TOKEN='disposable-owner-token'
+export SCOPEAUDIT_PEER_TOKEN='disposable-peer-token'
+audit validate ./my-api-workflow.json
+audit workflow-plan ./my-api-workflow.json
+audit workflow-run ./my-api-workflow.json
+audit export JOB_ID --format md --output ./review.md
+audit export JOB_ID --format json --output ./review.json
+audit export JOB_ID --format sarif --output ./review.sarif
+```
+
+تستخدم [التجربة المحلية](examples/run_api_workflow_demo.py) خدمة مؤقتة وحالتين قبل الإصلاح وبعده. تعرض [النتائج قبل الإصلاح](example-results-api-workflow/before.md) و[بعده](example-results-api-workflow/after.md) و[الخطة](example-results-api-workflow/plan.json) و[المقارنة](example-results-api-workflow/comparison.json) معالجة سبعة تنبيهات بالفحوص المعتمدة نفسها. هذه نتائج عينات محلية وليست نتائج لهدف عام. راجع [سياسة المراحل](docs/workflow.md) و[حدود المساعد التلقائي](docs/autonomous.md).
+
+## اكتشاف روابط ضمن النطاق في 2.1
+
+تجلب مرحلة `web_discover` صفحات بذور محددة مسبقًا بطلب GET محدود لكل صفحة. تستخرج مسارات الروابط وأسماء معاملات الاستعلام من HTML، وتحذف قيم الاستعلام ومحتوى الاستجابة قبل الحفظ. تنتقل إلى `web_check` فقط المسارات الموجودة أيضًا في قائمة `web_live.paths` الدقيقة. يسجل التقرير الروابط المستبعدة والمسارات التي تحتاج موافقة، ولا يزورها. تعرض الخطة تكلفة طلبات البذور والحد الأعلى للفحوص التالية، ويعرض التقرير عدد الطلبات الفعلي وأسباب التخطي. لا تنفذ المرحلة تخمين نطاقات فرعية أو زحفًا عامًا أو استغلال SQL أو تجاوزًا للحماية. [المنهجية والحدود](docs/web-discovery.md).
+
+```bash
+cp examples/hunt-scope.json ./my-hunt.json  # استبدل التفويض المنتهي
+audit validate ./my-hunt.json
+audit workflow-plan ./my-hunt.json
+audit workflow-run ./my-hunt.json
+audit status JOB_ID
+audit export JOB_ID --format md --output ./hunt-report.md
+```
+
+يمكن تشغيل `web-discover-plan` و`web-discover` منفصلين. التجربة الكاملة Nmap ← اكتشاف الروابط ← فحص الويب هي `.venv/bin/python -B examples/run_hunt_demo.py ./hunt-demo`. يمكن إضافة فحوص الكود وAPI كمراحل أخرى بتفويض مستقل داخل ملف النطاق.
 
 ## محرك التشغيل المصرّح به في 2.0
 
@@ -136,7 +189,7 @@ audit export JOB_ID --format md --output ./api-review.md
 
 ## ربط نتائج الأدوات في 1.4
 
-يستورد `web-import` نتائج Nuclei بصيغة JSONL وتقرير ZAP Traditional JSON، منفردين أو معًا، بعد التحقق من النطاق. قد تحتوي الملفات الأصلية طلبات ورموز دخول وحمولات؛ احفظها في مكان خاص. يحتفظ ScopeAudit فقط بمعرّف القاعدة والخطورة والثقة والمسار والمعامل إن وُجد وبصمة ملف المصدر. يجمع الملاحظات المتشابهة في ارتباط واحد مع إبقاء دليل كل أداة مستقلًا، ويصدر Markdown وJSON وSARIF. يمكن ربط مهمة `api-test` مكتملة عبر `--api-job` إذا استُخدم ملف النطاق نفسه.
+يستورد `web-import` نتائج Nuclei بصيغة JSONL وتقرير ZAP Traditional JSON، منفردين أو معًا، بعد التحقق من النطاق. قد تحتوي الملفات الأصلية طلبات ورموز دخول وحمولات؛ احفظها في مكان خاص. يحتفظ ScopeAudit فقط بمعرّف القاعدة والخطورة والثقة والمسار والمعامل إن وُجد وبصمة ملف المصدر. يجمع الملاحظات المتشابهة في ارتباط واحد مع إبقاء دليل كل أداة مستقلًا، ويصدر Markdown وJSON وSARIF. يمكن ربط مهمة API مكتملة عبر `--api-job` إذا تطابق ملف النطاق وسياسة الفحص؛ ويتطلب الربط تطابق البروتوكول والمضيف والمنفذ ونوع المشكلة والمسار والمعامل المعني. يبقى الارتباط `needs_review`.
 
 ```bash
 audit web-import ./web-scope.json --nuclei ./examples/nuclei-results.jsonl --zap ./examples/zap-results.json
@@ -279,7 +332,7 @@ audit verify BEFORE_JOB FIXED_JOB --output-dir ./verified
 sudo apt-get install -y python3.12-venv
 sudo useradd --system --user-group --home-dir /var/lib/scopeaudit --shell /usr/sbin/nologin scopeaudit
 sudo install -d /opt/scopeaudit /etc/scopeaudit
-sudo tar xzf scopeaudit-2.0.0.tar.gz -C /opt/scopeaudit --strip-components=1
+sudo tar xzf scopeaudit-2.3.2.tar.gz -C /opt/scopeaudit --strip-components=1
 sudo python3.12 -m venv /opt/scopeaudit/.venv
 sudo /opt/scopeaudit/.venv/bin/python -m pip install --only-binary=:all: --require-hashes -r /opt/scopeaudit/requirements.lock
 sudo python3 /opt/scopeaudit/deploy/install_tools.py
@@ -317,7 +370,7 @@ sudo -u scopeaudit /opt/scopeaudit/.venv/bin/python -I /opt/scopeaudit/auditctl 
 
 ## النشر على GitHub
 
-يتضمن المشروع [ترخيص Apache-2.0](LICENSE)، و[دليل المساهمة](CONTRIBUTING.md)، و[سياسة الإبلاغ الأمني](SECURITY.md)، وقالب Pull Request و`.gitignore` و[سير CI](.github/workflows/ci.yml) على Ubuntu 24.04. يثبت CI حزم Python ببصماتها والأدوات بإصداراتها المثبتة، ثم يشغّل الاختبارات وأمثلة API والمساعد التلقائي والويب والخدمات ومحرك التشغيل على loopback، ويتحقق من النتائج وتجاوز المسارات غير المعتمدة وحجب الرموز. لا يتصل بهدف خارجي.
+يتضمن المشروع [ترخيص Apache-2.0](LICENSE)، و[دليل المساهمة](CONTRIBUTING.md)، و[سياسة الإبلاغ الأمني](SECURITY.md)، وقالب Pull Request و`.gitignore` و[سير CI](.github/workflows/ci.yml) على Ubuntu 24.04. يثبت CI حزم Python ببصماتها والأدوات بإصداراتها المثبتة، ثم يشغّل الاختبارات وأمثلة API والمساعد التلقائي والويب والخدمات ومحرك التشغيل واكتشاف الروابط على loopback، ويتحقق من النتائج وتجاوز المسارات غير المعتمدة وحجب الرموز. لا يتصل بهدف خارجي.
 
 المصدر منشور في المستودع العام [Ali133-7/scopeaudit](https://github.com/Ali133-7/scopeaudit). مخرجات الأمثلة اصطناعية وليست نتائج فحص هدف حي. للإبلاغ عن مشكلة أمنية في المشروع، اتبع [SECURITY.md](SECURITY.md).
 

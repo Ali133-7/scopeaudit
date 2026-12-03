@@ -1,0 +1,70 @@
+{
+  "version": "1.9.0",
+  "job": "cbf44facf207487e",
+  "authorization": "https://www.acunetix.com/blog/web-security-zone/how-to-verify-a-cross-site-scripting-vulnerability/",
+  "started": "2026-12-03T22:10:17+00:00",
+  "finished": "2026-12-03T22:10:20.515073+00:00",
+  "policy": "6213019b0ef5d77e68708fc6ff7f3ca6edbf800c1ee57a4cad3741b72ef311cd",
+  "scope_sha256": "7e2b2ac3ad49f942187fd48f171a3e8bb7ea6be04460828368be32e75ac436d1",
+  "scanners": {
+    "nmap": "7.94"
+  },
+  "files": 1,
+  "inventory": {
+    "scanned": [
+      {
+        "repo": "network",
+        "path": "44.228.249.3",
+        "sha256": "a6deff4f6f3b2a3163cb0cd75d50c4b79c1efa69b32460ac685e2b8114c45a30",
+        "ports": [
+          80,
+          443
+        ]
+      }
+    ],
+    "skipped": []
+  },
+  "notes": [
+    "Exact IPv4 and TCP port allowlists; no user-selected NSE or OS fingerprinting requested. Light version detection may invoke Nmap version-category scripts.",
+    "An open port or service banner is inventory, not proof of vulnerability."
+  ],
+  "source_counts": {
+    "network_port_states": {
+      "open": 0,
+      "closed": 0,
+      "filtered": 2,
+      "open|filtered": 0,
+      "unknown": 0
+    }
+  },
+  "network_services": [
+    {
+      "ip": "44.228.249.3",
+      "port": 80,
+      "protocol": "tcp",
+      "state": "filtered",
+      "service": "http",
+      "product": null,
+      "version": null,
+      "cpes": [],
+      "method": "connect",
+      "evidence_id": "nmap-cea1be66657bace2ad557e06",
+      "source_sha256": "4ea8f7ae790aa03a73029c91e8ae6d6b17efecbc3bd0bdb1d1f0aa48106800ef"
+    },
+    {
+      "ip": "44.228.249.3",
+      "port": 443,
+      "protocol": "tcp",
+      "state": "filtered",
+      "service": "https",
+      "product": null,
+      "version": null,
+      "cpes": [],
+      "method": "connect",
+      "evidence_id": "nmap-c6bd47d1ad7053a69eb36eeb",
+      "source_sha256": "4ea8f7ae790aa03a73029c91e8ae6d6b17efecbc3bd0bdb1d1f0aa48106800ef"
+    }
+  ],
+  "next_checks": [],
+  "findings": []
+}

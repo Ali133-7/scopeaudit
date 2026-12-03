@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "authorization": {
+    "reference": "REPLACE-WITH-WRITTEN-APPROVAL",
+    "from": "2025-01-01T00:00:00+00:00",
+    "until": "2025-01-02T00:00:00+00:00"
+  },
+  "repos": [],
+  "provider": {"name": "none"},
+  "network": {
+    "targets": [{"ip": "127.0.0.1", "ports": [8080]}],
+    "methods": ["connect"],
+    "max_rate": 5,
+    "scan_delay_ms": 200,
+    "host_timeout_seconds": 30,
+    "max_retries": 0
+  },
+  "web": {"hosts": ["127.0.0.1"], "path_prefixes": ["/approved"], "max_urls": 10},
+  "web_live": {
+    "origin": "http://127.0.0.1:8080",
+    "paths": ["/approved/start", "/approved/reflect"],
+    "required_headers": ["x-content-type-options"],
+    "max_requests": 3,
+    "min_interval_ms": 500,
+    "reflect_queries": true
+  },
+  "discovery": {
+    "seed_paths": ["/approved/start"],
+    "max_requests": 1,
+    "max_links": 10,
+    "min_interval_ms": 500
+  },
+  "workflow": {
+    "target": "127.0.0.1",
+    "stages": ["service_scan", "web_discover", "web_check"],
+    "online_research": false
+  },
+  "limits": {"job_seconds": 120, "task_seconds": 80, "retries": 0}
+}

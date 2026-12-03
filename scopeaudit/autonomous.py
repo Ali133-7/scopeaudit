@@ -5,7 +5,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import api_coverage, dynamic, jobs, network, reports, test_catalog, triage
+from . import api_coverage, dynamic, jobs, network, reports, risk_map, test_catalog, triage
 from .scope import AuditError, authorized, inside, kind, load_scope, redact, rel, require
 
 ENGINE = "1.7.0-auto"
@@ -127,7 +127,7 @@ def run(db, state, scope_path, jid=None, resume=False):
             current_spec = api_coverage.coverage(cfg, policy["repo"], policy["openapi_file"])
             require(current_spec["spec_sha256"] == planned["spec_sha256"],
                     "Approved OpenAPI input changed during autonomous review.")
-            report = {"version": "1.7.0", "job": jid,
+            report = {"version": "2.3.0", "job": jid,
                       "authorization": redact(cfg["authorization"]["reference"]),
                       "started": row["created"], "finished": datetime.now(timezone.utc).isoformat(),
                       "policy": jobs.digest(json.dumps([policy, cfg["dynamic"],
@@ -140,6 +140,8 @@ def run(db, state, scope_path, jid=None, resume=False):
                                 "Other operations need explicit fixture cases or human review."],
                       "requests": count, "checks": checks, "findings": findings,
                       "autonomous_plan": {k: v for k, v in planned.items() if k != "execution"}}
+            report["risk_map"] = risk_map.build(cfg, policy["repo"], policy["openapi_file"],
+                                                report, signature)
             llm = cfg.get("provider", {"name": "none"})
             for finding in report["findings"]:
                 if llm["name"] == "none":
