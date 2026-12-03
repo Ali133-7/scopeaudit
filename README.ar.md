@@ -1,8 +1,8 @@
-# منصة ScopeAudit 2.2.0
+# منصة ScopeAudit 2.3.0
 
-تراجع المنصة المستودعات المصرّح بها من سطر أوامر Linux. تفحص كود Python، وتبحث عن مؤشرات أسرار في عدة لغات، وتراجع التبعيات وإعدادات Docker وCI ووثائق OpenAPI. ينتج كل تشغيل مكتمل تقارير Markdown وJSON وSARIF 2.1.0. بعد التثبيت، يعمل الإعداد الافتراضي محليًا دون مفتاح API أو اتصال بالشبكة.
+تراجع المنصة المستودعات المصرّح بها من سطر أوامر Linux. تفحص كود Python وJavaScript وTypeScript، وتبحث عن مؤشرات أسرار في عدة لغات، وتراجع التبعيات وإعدادات Docker وCI ووثائق OpenAPI. ينتج كل تشغيل مكتمل تقارير Markdown وJSON وSARIF 2.1.0. بعد التثبيت، يعمل الإعداد الافتراضي محليًا دون مفتاح API أو اتصال بالشبكة.
 
-[English](README.md) · [دليل اكتشاف الروابط](docs/web-discovery.md) · [دليل محرك التشغيل](docs/workflow.md) · [دليل جرد خدمات TCP](docs/services.md) · [دليل فحص الويب المباشر](docs/web-live.md) · [دليل المساعد التلقائي](docs/autonomous.md) · [اختيار الأدوات وتراخيصها وضوابط ASVS](docs/tools.md) · [سجل التحقق](docs/verification.md) · [سجل التغييرات](CHANGELOG.md)
+[English](README.md) · [منهجية الفحص والأدلة](docs/methodology.md) · [دليل اكتشاف الروابط](docs/web-discovery.md) · [دليل محرك التشغيل](docs/workflow.md) · [دليل جرد خدمات TCP](docs/services.md) · [دليل فحص الويب المباشر](docs/web-live.md) · [دليل المساعد التلقائي](docs/autonomous.md) · [اختيار الأدوات وتراخيصها وضوابط ASVS](docs/tools.md) · [سجل التحقق](docs/verification.md) · [سجل التغييرات](CHANGELOG.md)
 
 ## بدء سريع على Ubuntu 24.04
 
@@ -21,6 +21,21 @@ audit() { .venv/bin/python -I ./auditctl --state "$PWD/audit-state" "$@"; }
 ```
 
 يعمل المثال على خدمة محلية مؤقتة فقط. تعرض [الخطة](example-results-hunt/plan.json) و[تقرير النسخة الضعيفة](example-results-hunt/before.md) و[المقارنة](example-results-hunt/comparison.json) ثلاث مراحل وثلاث نتائج عولجت ومسارًا لم يُفحص لأنه يحتاج موافقة دقيقة. لفحص مشروعك، أنشئ نسخة خاصة من [ملف نطاق الصيد المثال](examples/hunt-scope.json)، واستبدل التفويض المنتهي والهدف الدقيق، ثم نفّذ `audit validate` و`audit workflow-plan` و`audit workflow-run`. اقرأ [حدود النطاق والمراحل](docs/workflow.md) قبل فحص هدف حي. لا تضع بيانات دخول حقيقية في ملف النطاق.
+
+## تغطية المنهجيات وفحص ملف ارتباط الجلسة في 2.3
+
+يربط أمر `api-risk-map` وثيقة OpenAPI المحلية المعتمدة والحالات المعلنة بفئات OWASP API Top 10 العشر لعام 2023، وبمجالات WSTG v4.2 الأحد عشر. يعمل الأمر دون اتصال بالهدف، ويعرض حالة كل مجال: غير مفحوص، أو مراجعة يدوية، أو مخطط، أو تنبيه، أو نتيجة غير حاسمة، أو نجاح عيّنة. يرفق معرّفات الأدلة وخطوة مراجعة محددة. يظهر الجدول أيضًا في تقرير `api_auto` بصيغ Markdown وJSON وSARIF. نجاح عيّنة لا يثبت أمان الفئة كلها.
+
+تتحقق حالة `cookie_flags` الاختيارية من `Secure` و`HttpOnly` وقيمة `SameSite` المطلوبة لملف ارتباط جلسة يُذكر اسمه في النطاق وعلى مسار GET دقيق. ترسل طلبًا واحدًا ولا تحفظ قيمة ملف الارتباط، وتترك النتيجة للمراجعة إذا لم يُصدره المسار. أضفت فئات مراجعة يدوية لصلاحيات الحقول والوظائف وأنواع الحقن الأخرى وسلوك التخزين المؤقت. فحوص المتصفح ومنطق العمل والتزامن وSSRF وغيرها تحتاج أدلة وسياقًا خاصًا بالتطبيق. يشرح [دليل المنهجية](docs/methodology.md) المصادر الرسمية وتسلسل العمل.
+
+```bash
+audit api-risk-map ./scope.json --repo fixture-api --file openapi.yaml --format md > risk-map.md
+audit workflow-run ./scope.json
+audit api-risk-map ./scope.json --repo fixture-api --file openapi.yaml \
+  --job API_CHILD_ID --format json > risk-map-with-evidence.json
+```
+
+[خريطة التغطية التجريبية](example-results-api-workflow/risk-map.md) · [التقرير الموحد](example-results-api-workflow/before.md).
 
 ## مراجعة OpenAPI ضمن محرك التشغيل الموحد في 2.2
 
@@ -313,7 +328,7 @@ audit verify BEFORE_JOB FIXED_JOB --output-dir ./verified
 sudo apt-get install -y python3.12-venv
 sudo useradd --system --user-group --home-dir /var/lib/scopeaudit --shell /usr/sbin/nologin scopeaudit
 sudo install -d /opt/scopeaudit /etc/scopeaudit
-sudo tar xzf scopeaudit-2.2.0.tar.gz -C /opt/scopeaudit --strip-components=1
+sudo tar xzf scopeaudit-2.3.0.tar.gz -C /opt/scopeaudit --strip-components=1
 sudo python3.12 -m venv /opt/scopeaudit/.venv
 sudo /opt/scopeaudit/.venv/bin/python -m pip install --only-binary=:all: --require-hashes -r /opt/scopeaudit/requirements.lock
 sudo python3 /opt/scopeaudit/deploy/install_tools.py

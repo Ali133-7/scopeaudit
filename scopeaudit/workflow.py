@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import (autonomous, dynamic, jobs, network_inventory, reports, service_advisories,
+from . import (autonomous, dynamic, jobs, network_inventory, reports, risk_map, service_advisories,
                test_catalog, web_check, web_discovery, web_evidence, web_methodology)
 from .scope import AuditError, authorized, load_scope, redact, require
 
@@ -211,7 +211,7 @@ def _aggregate(db, cfg, signature, jid, planned):
     completed = _completed(db, jid)
     findings, inventory, notes, stages = {}, {"scanned": [], "skipped": []}, [], []
     scanners, services, counts, input_counts, checks = {}, [], {}, {}, []
-    discovered, candidates, web_plan, auto_plan = [], [], None, None
+    discovered, candidates, web_plan, auto_plan, auto_report = [], [], None, None, None
     requests = files = 0
     for entry in planned["selected"]:
         stage, result = entry["id"], completed[entry["id"]]
@@ -239,6 +239,7 @@ def _aggregate(db, cfg, signature, jid, planned):
             web_plan = child.get("web_plan")
         if stage == "api_auto":
             auto_plan = child.get("autonomous_plan")
+            auto_report = child
         checks.extend(child.get("checks", []))
         counts[stage] = len(child["findings"])
         input_counts[stage] = child.get("source_counts", {})
@@ -257,7 +258,7 @@ def _aggregate(db, cfg, signature, jid, planned):
         inventory["skipped"].append({"repo": "workflow", "path": item["id"],
                                       "reason": item["reason"]})
     row = jobs.job(db, jid)
-    report = {"version": "2.2.0", "job": jid,
+    report = {"version": "2.3.0", "job": jid,
               "authorization": redact(cfg["authorization"]["reference"]),
               "started": row["created"], "finished": jobs.now(),
               "policy": jobs.digest(json.dumps([cfg["workflow"], planned], sort_keys=True).encode()),
@@ -276,6 +277,9 @@ def _aggregate(db, cfg, signature, jid, planned):
         report["web_plan"] = web_plan
     if auto_plan:
         report["autonomous_plan"] = auto_plan
+        policy = cfg["autonomous"]
+        report["risk_map"] = risk_map.build(cfg, policy["repo"], policy["openapi_file"],
+                                            auto_report, signature)
     if "service_scan" in completed and completed["service_scan"]["status"] == "completed":
         report["network_services"] = services
     return report

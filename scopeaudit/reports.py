@@ -139,6 +139,16 @@ def render(report, fmt):
                                      case["path"] + " · " + str(count) +
                                      (" request" if count == 1 else " requests")))
         lines.append("")
+    if report.get("risk_map"):
+        mapped = report["risk_map"]
+        lines.extend(["## Methodology coverage and gaps", "", md(mapped["note"]), "",
+                      "OpenAPI operations: " + md(mapped["operation_coverage"]["total"]), ""])
+        for row in mapped["api_risks"]:
+            lines.append("- " + md(row["id"] + " · " + row["name"] + " · " + row["outcome"]))
+            lines.append("  - " + md(row["review_step"]))
+            if row["evidence_refs"]:
+                lines.append("  - Evidence: " + md(", ".join(row["evidence_refs"])))
+        lines.append("")
     if report.get("web_plan"):
         planned = report["web_plan"]
         lines.extend(["## Approved live web review", "",

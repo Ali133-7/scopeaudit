@@ -25,6 +25,8 @@ The workflow validates the current grant and scope hash between stages, and hash
 
 The report includes each child's job ID, the scanned/skipped inventory and reason, normalized findings, evidence IDs, public references, suggested fixes and optional model interpretation. `workflow_links` connects observations only when they share a declared route; it never merges them into a confirmed exploit. Static findings can use the existing local `verify` command after a fixed snapshot is supplied. Live findings require a separate approved rerun or manual validation. Models cannot choose tools, change state or execute commands.
 
+From 2.3, a completed `api_auto` stage adds an offline [OWASP methodology map](methodology.md) to the unified report. Its `lead` and `sample_passed` states refer to exact completed cases; unassessed categories remain explicit. No further requests are sent for this mapping. The CLI `api-risk-map` can also read the API child job directly.
+
 Run a reproducible local demonstration on Ubuntu after installing the locked dependencies and Nmap:
 
 ```bash

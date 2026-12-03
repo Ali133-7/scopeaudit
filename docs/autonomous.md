@@ -36,6 +36,8 @@ Without `--with-static`, `auto-audit` returns one API job ID. With it, the appli
 
 From ScopeAudit 2.2, the same policy can be selected as `api_auto` in `workflow.stages`. This places it after an optional exact TCP inventory and before approved web stages, with a single parent report and resumable child jobs. It is mutually exclusive with `api_test` in that workflow. The existing `auto-plan` and `auto-audit` commands remain available for a standalone run. See the [integrated workflow](workflow.md) and [loopback example](../examples/api-workflow-scope.json).
 
+From 2.3, standalone and unified autonomous reports also include the offline [methodology map](methodology.md). The map ties sample check evidence to OWASP API Top 10 and WSTG areas and leaves application-specific gaps unassessed or for manual review. It does not expand the live plan.
+
 ## Optional VPS schedule
 
 After installing ScopeAudit and creating a real, time-limited grant, install the separate systemd timer. It is not enabled by default. The example scope needs its repository root, origin, paths and authorization replaced before enabling it.

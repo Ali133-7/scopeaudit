@@ -39,7 +39,7 @@ def case_operations(case):
         return [("post" if case.get("location") == "json" else "get", case["path"], [case["account"]])]
     if typ == "html_reflection":
         return [("get", case["path"], [case["account"]])]
-    if typ == "headers":
+    if typ in {"headers", "cookie_flags"}:
         return [("get", case["path"], [case["account"]])]
     if typ == "manual":
         return [(case["method"].lower(), case["path"], case["accounts"])]

@@ -58,6 +58,14 @@ def main():
         before = audit("workflow-run", str(scope))
         for fmt in ("md", "json", "sarif"):
             audit("export", before, "--format", fmt, "--output", str(dest / ("before." + fmt)))
+        before_report = json.loads((dest / "before.json").read_text(encoding="utf-8"))
+        api_job = next(stage["job"] for stage in before_report["workflow_stages"]
+                       if stage["id"] == "api_auto")
+        for fmt in ("md", "json"):
+            (dest / ("risk-map." + fmt)).write_text(
+                audit("api-risk-map", str(scope), "--repo", "fixture-api", "--file",
+                      "openapi.yaml", "--job", api_job, "--format", fmt) + "\n",
+                encoding="utf-8")
         server.RequestHandlerClass = handler(True)
         after = audit("workflow-run", str(scope))
         for fmt in ("md", "json", "sarif"):
@@ -76,6 +84,8 @@ def main():
     assert (weak["requests"], fixed["requests"]) == (15, 15)
     assert len(comparison["resolved"]) == 7
     assert weak["autonomous_plan"]["request_cost"] == 15
+    assert len(weak["risk_map"]["api_risks"]) == 10
+    assert any(row["outcome"] == "unassessed" for row in weak["risk_map"]["api_risks"])
     assert any(row["reason"].startswith("Declared manual review")
                for row in weak["inventory"]["skipped"])
     for path in dest.iterdir():

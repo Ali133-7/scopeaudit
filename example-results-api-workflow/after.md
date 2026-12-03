@@ -1,8 +1,8 @@
 # ScopeAudit review
 
-Job **dff77176f3844844** · 0 findings · 2 inputs
+Job **4c6e6ee045384132** · 0 findings · 2 inputs
 
-Authorization LOCAL-API-WORKFLOW-DEMO · Completed 2026-12-03T15:41:53+00:00
+Authorization LOCAL-API-WORKFLOW-DEMO · Completed 2026-12-03T16:12:31+00:00
 
 ## Approved workflow
 
@@ -10,8 +10,8 @@ Exact target: 127.0.0.1
 
 Planned HTTP request ceiling: 15
 
-- service\_scan · Nmap · completed · job bc3510e25ea14a4c · 0 findings
-- api\_auto · ScopeAudit OpenAPI review · completed · job eb81a27a5f7c49ed · 0 findings
+- service\_scan · Nmap · completed · job f18d6b551b8044b5 · 0 findings
+- api\_auto · ScopeAudit OpenAPI review · completed · job f1910a6ecd914f92 · 0 findings
 
 ## Web and API check results
 
@@ -45,11 +45,41 @@ Approved requests: 15 / 15 · Minimum interval: 200 ms
 - browser\_review · manual · /fixtures/manual-review · 0 requests
 - auto\_d7fef361c354f71b · headers · /fixtures/headers · 1 request
 
+## Methodology coverage and gaps
+
+Outcomes describe declared cases and sample evidence only. A passed sample does not verify a whole risk category, operation, role, parameter or application.
+
+OpenAPI operations: 10
+
+- API1:2023 · Broken Object Level Authorization · sample\_passed
+  - Check every object action, role and ownership state using only owned fixtures.
+  - Evidence: http-e03b212678a8d3ce5485be59
+- API2:2023 · Broken Authentication · sample\_passed
+  - Review login, recovery, token lifecycle and session invalidation with owned accounts.
+  - Evidence: http-99c4430ddfee3732982421ce
+- API3:2023 · Broken Object Property Level Authorization · unassessed
+  - Compare visible and writable object fields across approved roles and states.
+- API4:2023 · Unrestricted Resource Consumption · unassessed
+  - Review owner-approved resource limits without load or denial-of-service testing.
+- API5:2023 · Broken Function Level Authorization · unassessed
+  - Compare sensitive function access across approved low- and high-privilege roles.
+- API6:2023 · Unrestricted Access to Sensitive Business Flows · unassessed
+  - Document business invariants and controlled state transitions on disposable data.
+- API7:2023 · Server Side Request Forgery · unassessed
+  - Review URL-fetching sinks with an owner-controlled callback and approved destination.
+- API8:2023 · Security Misconfiguration · sample\_passed
+  - Review applicability and values of headers, CORS, transport and deployment settings.
+  - Evidence: http-6aa7c9478034b33da5a4d6ed
+- API9:2023 · Improper Inventory Management · unassessed
+  - Reconcile documented routes and versions with the owner&\#x27;s deployed inventory.
+- API10:2023 · Unsafe Consumption of APIs · unassessed
+  - Trace third-party data into validation, trust and error-handling boundaries.
+
 ## TCP service inventory
 
 Open services and version strings are observations, not confirmed vulnerabilities.
 
-- 127.0.0.1:40013/tcp · open · nmap-1d93779841abcacff5a9d4bd
+- 127.0.0.1:33455/tcp · open · nmap-6e19af3f6bc7ad63201f88bb
 
 ## Network inventory coverage
 
@@ -57,7 +87,7 @@ Open services and version strings are observations, not confirmed vulnerabilitie
 
 ## Reviewed inputs
 
-- network/127.0.0.1 · ed9a64a8215527283894436fc34041d4e8f9ffd3762f8f6c089e557a3d75d5bd
+- network/127.0.0.1 · efcecbce923bb30a137d41db8de5e5a2e24c8465e4deee9a62adb48dfa771620
 - fixture-api/openapi.yaml · 92d6ffdf8cfc41533061526c8600b64b36be4a3998a27cdbd1a16491b5f4ad46
 
 ## Skipped inputs

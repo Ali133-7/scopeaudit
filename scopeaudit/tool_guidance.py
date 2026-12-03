@@ -70,6 +70,9 @@ STEPS = {
     "headers": [
         ("scopeaudit-api", "Read only the declared path and compare response header names with the operator policy."),
     ],
+    "cookie_flags": [
+        ("scopeaudit-api", "Read one approved response, inspect only the named session cookie's attributes, and discard its value."),
+    ],
     "manual": [
         ("human-review", "Collect application-specific evidence for the declared category; ScopeAudit sends no request."),
     ],

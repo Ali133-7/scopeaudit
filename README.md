@@ -1,8 +1,8 @@
-# ScopeAudit 2.2.0
+# ScopeAudit 2.3.0
 
 A Linux CLI for authorized security reviews of source trees, exact Python dependencies, deployment configuration and existing scan evidence. The separate `api-test` command performs bounded checks against an approved test service. A run produces a ranked Markdown report, machine-readable JSON and SARIF 2.1.0. The default static profile works offline after installation.
 
-[الدليل العربي](README.ar.md) · [Scoped link discovery](docs/web-discovery.md) · [Workflow engine](docs/workflow.md) · [TCP service inventory](docs/services.md) · [Live web review](docs/web-live.md) · [Autonomous review guide](docs/autonomous.md) · [Tool selection and ASVS mappings](docs/tools.md) · [Verification](docs/verification.md) · [Changes](CHANGELOG.md)
+[الدليل العربي](README.ar.md) · [Evidence-led methodology](docs/methodology.md) · [Scoped link discovery](docs/web-discovery.md) · [Workflow engine](docs/workflow.md) · [TCP service inventory](docs/services.md) · [Live web review](docs/web-live.md) · [Autonomous review guide](docs/autonomous.md) · [Tool selection and ASVS mappings](docs/tools.md) · [Verification](docs/verification.md) · [Changes](CHANGELOG.md)
 
 ## Quick start on Ubuntu 24.04
 
@@ -21,6 +21,21 @@ audit() { .venv/bin/python -I ./auditctl --state "$PWD/audit-state" "$@"; }
 ```
 
 The demo uses only a disposable loopback service. Its [plan](example-results-hunt/plan.json), [weak report](example-results-hunt/before.md) and [comparison](example-results-hunt/comparison.json) show three stages, three resolved leads and a linked route withheld from live testing. For your own review, create a private copy of [the hunt scope template](examples/hunt-scope.json), replace its expired grant and exact target, then run `audit validate`, `audit workflow-plan`, and `audit workflow-run`. Read [authorization and stage limits](docs/workflow.md) before using a live target. Keep real credentials outside the scope file.
+
+## Methodology coverage and named session-cookie checks (2.3)
+
+The offline `api-risk-map` command maps an approved local OpenAPI inventory and declared cases to all ten OWASP API Top 10 (2023) risks and eleven stable WSTG v4.2 testing domains. It reports `unassessed`, `manual_required`, `planned`, `lead`, `inconclusive` or `sample_passed`, with evidence IDs and concrete review steps. The unified `api_auto` report includes the map in Markdown, JSON and SARIF. A passing sample covers only its declared route, role, parameter and state; no risk category is certified secure.
+
+An optional `cookie_flags` case checks one explicitly named session cookie on an exact approved GET route for `Secure`, `HttpOnly` and the operator's required `SameSite` value. It makes one request, never stores the cookie value, and marks an absent cookie `needs_review`. The expanded manual catalog covers property and function authorization, injection variants, cache and cookie behavior. Browser, business-logic, race, SSRF and other contextual reviews remain explicit human work. The [methodology guide](docs/methodology.md) records official sources and the review sequence.
+
+```bash
+audit api-risk-map ./scope.json --repo fixture-api --file openapi.yaml --format md > risk-map.md
+audit workflow-run ./scope.json
+audit api-risk-map ./scope.json --repo fixture-api --file openapi.yaml \
+  --job API_CHILD_ID --format json > risk-map-with-evidence.json
+```
+
+[Example methodology map](example-results-api-workflow/risk-map.md) · [Unified report](example-results-api-workflow/before.md).
 
 ## OpenAPI review in the unified workflow (2.2)
 
@@ -313,7 +328,7 @@ The systemd unit runs as `scopeaudit`, with a private temporary directory, read-
 sudo apt-get install -y python3.12-venv
 sudo useradd --system --user-group --home-dir /var/lib/scopeaudit --shell /usr/sbin/nologin scopeaudit
 sudo install -d /opt/scopeaudit /etc/scopeaudit
-sudo tar xzf scopeaudit-2.2.0.tar.gz -C /opt/scopeaudit --strip-components=1
+sudo tar xzf scopeaudit-2.3.0.tar.gz -C /opt/scopeaudit --strip-components=1
 sudo python3.12 -m venv /opt/scopeaudit/.venv
 sudo /opt/scopeaudit/.venv/bin/python -m pip install --only-binary=:all: --require-hashes -r /opt/scopeaudit/requirements.lock
 sudo python3 /opt/scopeaudit/deploy/install_tools.py

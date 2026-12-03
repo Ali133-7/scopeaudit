@@ -1,5 +1,9 @@
 # Changes
 
+## 2.3.0 · 2026-12-03
+
+Added an offline, evidence-led API risk map for all ten OWASP API Top 10 (2023) categories and eleven stable WSTG v4.2 domains. It binds declared OpenAPI operations and approved cases to actual API check evidence while displaying unassessed and manual gaps without claiming complete security. The map is available through `api-risk-map` and embedded in autonomous and unified workflow reports. Added a one-request `cookie_flags` check for an explicitly named session cookie's Secure, HttpOnly and declared SameSite policy; cookie values are discarded. Expanded manual review categories for property/function authorization, injection variants, cookie and cache behavior. Added official-source methodology guidance, weak/fixed and hostile-policy tests, and updated bilingual docs and CI.
+
 ## 2.2.0 · 2026-12-03
 
 Integrated the existing deterministic OpenAPI review into the authorized workflow as `api_auto`. The planner shows exact selected checks, skipped operations, spec hash, per-stage request cost and a total HTTP request ceiling. A completed Nmap inventory can gate the separately approved API origin, while the unified report preserves API evidence, the automatic plan and same-route correlation. `api_auto` and `api_test` are mutually exclusive to avoid duplicate requests. Fixed correlation for stored-fixture cases that use `write_path`. Added exact-scope policy tests, a weak/fixed Nmap → OpenAPI loopback acceptance run, and bilingual operating documentation. No new targets or exploit techniques are inferred from the API description.

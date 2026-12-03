@@ -6,17 +6,17 @@
       "tool": {
         "driver": {
           "name": "ScopeAudit",
-          "semanticVersion": "2.2.0"
+          "semanticVersion": "2.3.0"
         }
       },
       "properties": {
-        "version": "2.2.0",
-        "job": "1de83b9948ca4226",
+        "version": "2.3.0",
+        "job": "4585b7a8a4154f53",
         "authorization": "LOCAL-API-WORKFLOW-DEMO",
-        "started": "2026-12-03T15:41:44+00:00",
-        "finished": "2026-12-03T15:41:48+00:00",
-        "policy": "37b99473cc6c575c7dbb2523ca8ceeaff21e9c2f4942657c77423016cb2c925e",
-        "scope_sha256": "670297933e02044747153bea80d043444113d2daee79104f410609ec3374b81e",
+        "started": "2026-12-03T16:12:22+00:00",
+        "finished": "2026-12-03T16:12:25+00:00",
+        "policy": "4c9f81f65569fb385d62fbb58186d76629c4797565fb031ad73458c96fde36a4",
+        "scope_sha256": "72b392974004b5d1357707c629f19a1826775a22286588d46ab74844e44e83ca",
         "scanners": {
           "nmap": "7.94",
           "api": "1.7.0-auto"
@@ -27,9 +27,9 @@
             {
               "repo": "network",
               "path": "127.0.0.1",
-              "sha256": "6b3c378b08a8f1ef6b0bf23800295baa87a4755f97deca6fcc81f599ebbe9752",
+              "sha256": "349abda7aeb60a69d3e892f6ece6bbecbc54c473ce1179079b52a27ae0621154",
               "ports": [
-                40013
+                33455
               ]
             },
             {
@@ -288,7 +288,7 @@
                   {
                     "ip": "127.0.0.1",
                     "ports": [
-                      40013
+                      33455
                     ],
                     "connect_cost": 1,
                     "version_ceiling": 0
@@ -465,7 +465,7 @@
             "id": "service_scan",
             "tool": "Nmap",
             "status": "completed",
-            "job": "35e336a59be04ac5",
+            "job": "1127600d9d294b7a",
             "findings": 0,
             "requests": 0
           },
@@ -473,14 +473,14 @@
             "id": "api_auto",
             "tool": "ScopeAudit OpenAPI review",
             "status": "completed",
-            "job": "31ae7fa97e80425c",
+            "job": "73dde5e86051406d",
             "findings": 7,
             "requests": 15
           }
         ],
         "workflow_links": [],
         "autonomous_plan": {
-          "origin": "http://127.0.0.1:40013",
+          "origin": "http://127.0.0.1:33455",
           "spec_sha256": "92d6ffdf8cfc41533061526c8600b64b36be4a3998a27cdbd1a16491b5f4ad46",
           "selected": [
             {
@@ -592,10 +592,287 @@
           "max_requests": 15,
           "min_interval_ms": 200
         },
+        "risk_map": {
+          "version": "api-top-10-2023+wstg-v4.2",
+          "repo": "fixture-api",
+          "spec": "openapi.yaml",
+          "spec_sha256": "92d6ffdf8cfc41533061526c8600b64b36be4a3998a27cdbd1a16491b5f4ad46",
+          "operation_coverage": {
+            "total": 10,
+            "planned": 0,
+            "tested": 9,
+            "partially_tested": 0,
+            "needs_review": 0,
+            "manual_required": 1,
+            "uncovered": 0
+          },
+          "api_risks": [
+            {
+              "id": "API1:2023",
+              "name": "Broken Object Level Authorization",
+              "outcome": "lead",
+              "case_ids": [
+                "owned_object"
+              ],
+              "evidence_refs": [
+                "http-b191ff4cf5a8ba57a0686eed"
+              ],
+              "manual_required": false,
+              "review_step": "Check every object action, role and ownership state using only owned fixtures.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            },
+            {
+              "id": "API2:2023",
+              "name": "Broken Authentication",
+              "outcome": "lead",
+              "case_ids": [
+                "anonymous_object"
+              ],
+              "evidence_refs": [
+                "http-fcb355480acfccf1b42c6e79"
+              ],
+              "manual_required": false,
+              "review_step": "Review login, recovery, token lifecycle and session invalidation with owned accounts.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            },
+            {
+              "id": "API3:2023",
+              "name": "Broken Object Property Level Authorization",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Compare visible and writable object fields across approved roles and states.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            },
+            {
+              "id": "API4:2023",
+              "name": "Unrestricted Resource Consumption",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Review owner-approved resource limits without load or denial-of-service testing.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            },
+            {
+              "id": "API5:2023",
+              "name": "Broken Function Level Authorization",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Compare sensitive function access across approved low- and high-privilege roles.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            },
+            {
+              "id": "API6:2023",
+              "name": "Unrestricted Access to Sensitive Business Flows",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Document business invariants and controlled state transitions on disposable data.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            },
+            {
+              "id": "API7:2023",
+              "name": "Server Side Request Forgery",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Review URL-fetching sinks with an owner-controlled callback and approved destination.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            },
+            {
+              "id": "API8:2023",
+              "name": "Security Misconfiguration",
+              "outcome": "lead",
+              "case_ids": [
+                "auto_d7fef361c354f71b"
+              ],
+              "evidence_refs": [
+                "http-dd82ce8e906ac63e5a815af3"
+              ],
+              "manual_required": false,
+              "review_step": "Review applicability and values of headers, CORS, transport and deployment settings.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            },
+            {
+              "id": "API9:2023",
+              "name": "Improper Inventory Management",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Reconcile documented routes and versions with the owner's deployed inventory.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            },
+            {
+              "id": "API10:2023",
+              "name": "Unsafe Consumption of APIs",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Trace third-party data into validation, trust and error-handling boundaries.",
+              "reference": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+            }
+          ],
+          "wstg_domains": [
+            {
+              "id": "WSTG-INFO",
+              "name": "Information Gathering",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Reconcile only approved source, OpenAPI and observed routes with the owner.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-CONF",
+              "name": "Configuration and Deployment",
+              "outcome": "lead",
+              "case_ids": [
+                "auto_d7fef361c354f71b"
+              ],
+              "evidence_refs": [
+                "http-dd82ce8e906ac63e5a815af3"
+              ],
+              "manual_required": false,
+              "review_step": "Review Docker, CI, transport, headers and exposed deployment settings.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-IDNT",
+              "name": "Identity Management",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Review identity creation, roles and account lifecycle on owned accounts.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-ATHN",
+              "name": "Authentication",
+              "outcome": "lead",
+              "case_ids": [
+                "anonymous_object"
+              ],
+              "evidence_refs": [
+                "http-fcb355480acfccf1b42c6e79"
+              ],
+              "manual_required": false,
+              "review_step": "Review login, recovery, MFA and alternative authentication paths.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-ATHZ",
+              "name": "Authorization",
+              "outcome": "lead",
+              "case_ids": [
+                "owned_object"
+              ],
+              "evidence_refs": [
+                "http-b191ff4cf5a8ba57a0686eed"
+              ],
+              "manual_required": false,
+              "review_step": "Check object, property and function decisions for every approved role.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-SESS",
+              "name": "Session Management",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Review cookie attributes, rotation, logout, expiration and CSRF defenses.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-INPV",
+              "name": "Input Validation",
+              "outcome": "lead",
+              "case_ids": [
+                "browser_review",
+                "reflected_markup",
+                "search_fixture",
+                "search_json_fixture",
+                "stored_note"
+              ],
+              "evidence_refs": [
+                "http-0d0a22e8c82d0c97d07408b8",
+                "http-2ace7115fa9e3bda0885a0a2",
+                "http-9cfe26984fe3be908741dbe8",
+                "http-bd0c7e9c6c7a9ad8eab0fca9"
+              ],
+              "manual_required": true,
+              "review_step": "Trace each authorized input through validation and output contexts; fixture indicators are partial.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-ERRH",
+              "name": "Error Handling",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Review redacted errors and security event handling on owned requests.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-CRYP",
+              "name": "Weak Cryptography",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Review key storage, TLS trust and cryptographic design in approved code and settings.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-BUSL",
+              "name": "Business Logic",
+              "outcome": "unassessed",
+              "case_ids": [],
+              "evidence_refs": [],
+              "manual_required": false,
+              "review_step": "Document business invariants and test only disposable approved transitions.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            },
+            {
+              "id": "WSTG-CLNT",
+              "name": "Client-side",
+              "outcome": "lead",
+              "case_ids": [
+                "browser_review",
+                "reflected_markup",
+                "stored_note"
+              ],
+              "evidence_refs": [
+                "http-9cfe26984fe3be908741dbe8",
+                "http-bd0c7e9c6c7a9ad8eab0fca9"
+              ],
+              "manual_required": true,
+              "review_step": "Inspect browser execution context, storage and origin policy in an isolated test browser.",
+              "reference": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/"
+            }
+          ],
+          "references": {
+            "api_top_10_2023": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+            "wstg_v4_2": "https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/",
+            "asvs_5_0_0": "https://asvs.owasp.org/"
+          },
+          "note": "Outcomes describe declared cases and sample evidence only. A passed sample does not verify a whole risk category, operation, role, parameter or application."
+        },
         "network_services": [
           {
             "ip": "127.0.0.1",
-            "port": 40013,
+            "port": 33455,
             "protocol": "tcp",
             "state": "open",
             "service": null,
@@ -603,8 +880,8 @@
             "version": null,
             "cpes": [],
             "method": "connect",
-            "evidence_id": "nmap-72732aa78ebec8f32e6b2871",
-            "source_sha256": "c38e0270c2e6625a29c3498b44b7204615abf511892af2d2f8f8079ed8493809"
+            "evidence_id": "nmap-825f15a6fcbc893c90b2c79e",
+            "source_sha256": "290819692cb620b4a840b162c5d4731dd1790d697865abd4247870588f6e62f0"
           }
         ]
       },

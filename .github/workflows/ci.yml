@@ -90,6 +90,10 @@ jobs:
           assert len(comparison['resolved']) == 7
           assert any('manual review' in row['reason'] for row in before['inventory']['skipped'])
           assert 'Autonomous selection' in (p/'before.md').read_text()
+          assert len(before['risk_map']['api_risks']) == 10
+          assert len(before['risk_map']['wstg_domains']) == 11
+          assert any(r['outcome'] == 'unassessed' for r in before['risk_map']['api_risks'])
+          assert len(json.loads((p/'risk-map.json').read_text())['api_risks']) == 10
           assert all((p/('before.'+fmt)).is_file() for fmt in ('md','json','sarif'))
           for path in p.glob('*'):
               if path.is_file():
