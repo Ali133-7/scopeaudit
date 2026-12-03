@@ -1,5 +1,9 @@
 # Changes
 
+## 2.1.0 · 2026-12-03
+
+Added an exact-seed, read-only `web_discover` stage to the authorized workflow. It extracts same-origin paths and query names from bounded HTML responses, discards values and bodies, and passes a hashed, budgeted URL snapshot to the existing web checks. Linked routes not on the exact live path allowlist remain candidates and are never visited. Added per-seed checkpoints, protection-stop behavior, snapshot integrity on resume, weak/fixed loopback acceptance tests, Markdown/JSON/SARIF examples, and bilingual operating documentation. The unified report now retains the actual web check plan so comparisons can attribute a passing rerun to the correct lead.
+
 ## 2.0.0 · 2026-12-03
 
 Added `workflow-plan` and `workflow-run` for an exact, authorized target and fixed-order stage selection. The engine checkpoints child jobs, resumes completed stages, gates approved web/API checks on observed open TCP ports, passes Nmap service evidence to opt-in public NVD research and approved API evidence to external result intake, and exports one Markdown/JSON/SARIF report with stage status, skipped reasons and related route observations. Added loopback end-to-end and policy/checkpoint tests. External Nuclei/ZAP tools remain operator-run; no arbitrary crawling or exploit execution was added.

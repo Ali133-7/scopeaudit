@@ -110,7 +110,7 @@ def load_scope(path):
         raw = Path(path).read_bytes()
         require(len(raw) <= LIMIT, "Scope exceeds size limit.")
         cfg = json.loads(raw)
-        checked_keys(cfg, {"version", "authorization", "repos", "provider", "pypi", "limits", "scanners", "public_packages", "dynamic", "web", "autonomous", "web_live", "network", "workflow"})
+        checked_keys(cfg, {"version", "authorization", "repos", "provider", "pypi", "limits", "scanners", "public_packages", "dynamic", "web", "autonomous", "web_live", "network", "discovery", "workflow"})
         authorized(cfg)
         require(cfg["version"] == 1 and isinstance(cfg["repos"], list) and
                 (cfg["repos"] or "dynamic" in cfg or "web" in cfg or "network" in cfg),
@@ -176,6 +176,9 @@ def load_scope(path):
         if "network" in cfg:
             from .network_inventory import validate_config as validate_network
             validate_network(cfg["network"])
+        if "discovery" in cfg:
+            from .web_discovery import validate_config as validate_discovery
+            validate_discovery(cfg)
         if "workflow" in cfg:
             from .workflow import validate_config as validate_workflow
             validate_workflow(cfg)

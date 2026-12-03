@@ -124,4 +124,24 @@ jobs:
           assert 'private-demo-value' not in (p/'report.json').read_text()
           assert 'owner-demo-token' not in (p/'report.json').read_text()
           PY
+      - name: Run scoped link discovery loopback demo
+        run: |
+          python -B examples/run_hunt_demo.py ./ci-hunt-demo
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('ci-hunt-demo')
+          weak = json.loads((p/'before.json').read_text())
+          fixed = json.loads((p/'after.json').read_text())
+          comparison = json.loads((p/'comparison.json').read_text())
+          assert [s['status'] for s in weak['workflow_stages']] == ['completed'] * 3
+          assert len(weak['findings']) == len(comparison['resolved']) == 3
+          assert not fixed['findings']
+          assert any(x['path'].endswith('/demo/needs-approval')
+                     for x in weak['inventory']['skipped'])
+          for path in p.glob('*'):
+              if path.suffix in {'.md', '.json', '.sarif'}:
+                  assert 'private-demo-value' not in path.read_text()
+                  assert 'never-send' not in path.read_text()
+          PY
 

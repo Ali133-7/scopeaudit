@@ -10,13 +10,13 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from scopeaudit import api_coverage, autonomous, dynamic, jobs, network_inventory, reports, research, service_advisories, test_catalog, tool_guidance, verify, web_check, web_evidence, web_methodology, workflow
+from scopeaudit import api_coverage, autonomous, dynamic, jobs, network_inventory, reports, research, service_advisories, test_catalog, tool_guidance, verify, web_check, web_discovery, web_evidence, web_methodology, workflow
 from scopeaudit.scope import AuditError, load_scope, require
 
 
 def main():
     os.umask(0o077)
-    cli = argparse.ArgumentParser(description="ScopeAudit 2.0.0 · authorized security review")
+    cli = argparse.ArgumentParser(description="ScopeAudit 2.1.0 · authorized security review")
     cli.add_argument("--state", default=os.environ.get("SCOPEAUDIT_STATE", "./audit-state"))
     cmds = cli.add_subparsers(dest="cmd", required=True)
     for name in ("validate", "run", "cycle", "auto-cycle"):
@@ -72,6 +72,9 @@ def main():
         p = cmds.add_parser(name)
         p.add_argument("scope")
         p.add_argument("--urls", required=True)
+    for name in ("web-discover-plan", "web-discover"):
+        p = cmds.add_parser(name)
+        p.add_argument("scope")
     for name in ("service-plan", "service-scan"):
         p = cmds.add_parser(name)
         p.add_argument("scope")
@@ -168,6 +171,11 @@ def main():
                               **web_check.plan(cfg, args.urls)}, indent=2))
         elif args.cmd == "web-check":
             print(web_check.run(db, state, args.scope, args.urls))
+        elif args.cmd == "web-discover-plan":
+            cfg, signature = load_scope(args.scope)
+            print(json.dumps({"scope_sha256": signature, **web_discovery.plan(cfg)}, indent=2))
+        elif args.cmd == "web-discover":
+            print(web_discovery.run(db, state, args.scope))
         elif args.cmd == "service-plan":
             cfg, signature = load_scope(args.scope)
             print(json.dumps({"scope_sha256": signature, **network_inventory.plan(cfg)}, indent=2))
@@ -239,6 +247,8 @@ def main():
                 autonomous.run(db, state, jobs.job(db, args.job)["scope"], jid=args.job, resume=True)
             elif engine and engine[0] == web_check.ENGINE:
                 web_check.run(db, state, jobs.job(db, args.job)["scope"], jid=args.job, resume=True)
+            elif engine and engine[0] == web_discovery.ENGINE:
+                web_discovery.run(db, state, jobs.job(db, args.job)["scope"], jid=args.job, resume=True)
             elif engine and engine[0] == network_inventory.ENGINE:
                 network_inventory.run(db, state, jobs.job(db, args.job)["scope"], jid=args.job, resume=True)
             else:

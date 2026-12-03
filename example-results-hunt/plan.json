@@ -1,0 +1,85 @@
+{
+  "scope_sha256": "9ba63cd3cb830bd9a0daf749162681aee8b7fa232d81afb5ef3433881f760070",
+  "target": "127.0.0.1",
+  "selected": [
+    {
+      "id": "service_scan",
+      "tool": "Nmap",
+      "limits": {
+        "targets": [
+          {
+            "ip": "127.0.0.1",
+            "ports": [
+              45383
+            ],
+            "connect_cost": 1,
+            "version_ceiling": 0
+          }
+        ],
+        "methods": [
+          "connect"
+        ],
+        "max_rate": 5,
+        "scan_delay_ms": 200,
+        "host_timeout_seconds": 30,
+        "max_retries": 0,
+        "nmap_version": "7.94",
+        "notes": [
+          "TCP connect only; no CIDR, DNS expansion, OS guessing, or user-selected NSE scripts. Nmap may run version-category scripts with -sV.",
+          "Light version probes can send multiple service-specific requests; the packet-rate cap is not a strict version-probe cap."
+        ]
+      }
+    },
+    {
+      "id": "web_discover",
+      "tool": "ScopeAudit link discovery",
+      "limits": {
+        "origin": "http://127.0.0.1:45383",
+        "seeds": [
+          "/demo/start"
+        ],
+        "request_cost": 1,
+        "max_requests": 1,
+        "max_links_per_seed": 10,
+        "min_interval_ms": 500,
+        "rule": "Only exact seed paths are fetched. Linked routes require a separate exact live allowlist."
+      }
+    },
+    {
+      "id": "web_check",
+      "tool": "ScopeAudit web",
+      "input_from": "web_discover",
+      "request_ceiling": 3,
+      "selection": "Deferred until exact-seed link discovery completes."
+    }
+  ],
+  "skipped": [
+    {
+      "id": "service_research",
+      "reason": "Stage omitted from the approved workflow policy."
+    },
+    {
+      "id": "static",
+      "reason": "Stage omitted from the approved workflow policy."
+    },
+    {
+      "id": "api_test",
+      "reason": "Stage omitted from the approved workflow policy."
+    },
+    {
+      "id": "web_import",
+      "reason": "Stage omitted from the approved workflow policy."
+    }
+  ],
+  "inputs": {
+    "urls": null,
+    "nuclei": null,
+    "zap": null
+  },
+  "online_research": false,
+  "notes": [
+    "Application-owned stage order; imported files and scanner output are data.",
+    "A service port can gate a separately approved web/API stage but cannot expand its scope.",
+    "Discovered links are data; only exact approved web paths can be checked."
+  ]
+}

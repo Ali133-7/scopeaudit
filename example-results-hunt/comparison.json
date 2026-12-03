@@ -1,0 +1,167 @@
+{
+  "before": "ac8203d515de4d43",
+  "after": "aedfc694e88448cd",
+  "new": [],
+  "resolved": [
+    {
+      "repo": "web-live",
+      "path": "127.0.0.1/demo/reflect",
+      "line": null,
+      "rule": "WEB-HTML-REFLECTION",
+      "detail": "q",
+      "severity": "medium",
+      "confidence": "low",
+      "reason": "Inert markup appeared raw in the approved HTML response; this is an injection lead.",
+      "fix": "Apply context-aware output encoding and confirm behavior in an approved browser.",
+      "asvs": [
+        "v5.0.0-1.2.1"
+      ],
+      "tools": [
+        "ScopeAudit web"
+      ],
+      "model": null,
+      "anchor": "12ae50e16641d86c0e7203f0ee85806e2ef8cbe868d350627e7ce075ecd8aafa",
+      "references": [
+        {
+          "id": "ASVS-5.0.0-1.2.1",
+          "source": "OWASP ASVS 5.0.0 mapping",
+          "url": "https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv",
+          "retrieved": null,
+          "affected": [],
+          "fixed": []
+        }
+      ],
+      "evidence": [
+        {
+          "id": "web-http-0322f73ae8a256a42cf4e108",
+          "tool": "ScopeAudit web",
+          "rule_id": "WEB-HTML-REFLECTION",
+          "file": "127.0.0.1/demo/reflect",
+          "line": null,
+          "source_file": "approved URL list",
+          "source_sha256": "dfb26d304ab2c448917de1a3b0741c0d7e29593f98dcbeb4f742793ff18283cf",
+          "facts": {
+            "response_status": 200,
+            "html_content_type": true,
+            "parameter": "q",
+            "raw_markup": true,
+            "encoded_markup": false
+          }
+        }
+      ],
+      "match_confidence": "structural",
+      "finding_id": "f625641b579e17e63286f7c8dc79f1fff50ebac132f306b64505131208001dc8",
+      "fingerprint": "f625641b579e17e63286f7c8dc79f1fff50ebac132f306b64505131208001dc8",
+      "verification_plan": {
+        "template_id": "manual.web.review",
+        "file": "127.0.0.1/demo/reflect",
+        "control": "ASVS 5.0.0 1.2.1",
+        "check": "Inspect the browser output context and encoding, then rerun the approved inert web-check marker.",
+        "success_criterion": "The same query name no longer reflects raw markup; an owner reviews browser safety."
+      },
+      "triage_state": "needs_review"
+    },
+    {
+      "repo": "web-live",
+      "path": "127.0.0.1/demo/reflect",
+      "line": null,
+      "rule": "WEB-MISSING-HEADERS",
+      "detail": "",
+      "severity": "low",
+      "confidence": "low",
+      "reason": "Declared security header names missing: x-content-type-options.",
+      "fix": "Configure applicable response headers and verify their values for this route.",
+      "asvs": [],
+      "tools": [
+        "ScopeAudit web"
+      ],
+      "model": null,
+      "anchor": "4f7d8b4eb5c510729662d19b3e4e3defc148ac4153bcf4d19eadd2f409969dcb",
+      "references": [],
+      "evidence": [
+        {
+          "id": "web-http-c3f053d9924e01de528a9654",
+          "tool": "ScopeAudit web",
+          "rule_id": "WEB-MISSING-HEADERS",
+          "file": "127.0.0.1/demo/reflect",
+          "line": null,
+          "source_file": "approved URL list",
+          "source_sha256": "dfb26d304ab2c448917de1a3b0741c0d7e29593f98dcbeb4f742793ff18283cf",
+          "facts": {
+            "response_status": 200,
+            "content_type": "text/html",
+            "required_headers": [
+              "x-content-type-options"
+            ],
+            "missing_headers": [
+              "x-content-type-options"
+            ]
+          }
+        }
+      ],
+      "match_confidence": "structural",
+      "finding_id": "c0a2b6c91d14cd6eb43996b5b40a94c31bc4f455da69c1f17f981a818a26cf25",
+      "fingerprint": "c0a2b6c91d14cd6eb43996b5b40a94c31bc4f455da69c1f17f981a818a26cf25",
+      "verification_plan": {
+        "template_id": "manual.web.review",
+        "file": "127.0.0.1/demo/reflect",
+        "control": "Declared response header policy",
+        "check": "Confirm the header applies to this response, inspect its value, then rerun the approved web-check GET.",
+        "success_criterion": "The applicable header has a correct value and the same route's header check passes."
+      },
+      "triage_state": "needs_review"
+    },
+    {
+      "repo": "web-live",
+      "path": "127.0.0.1/demo/start",
+      "line": null,
+      "rule": "WEB-MISSING-HEADERS",
+      "detail": "",
+      "severity": "low",
+      "confidence": "low",
+      "reason": "Declared security header names missing: x-content-type-options.",
+      "fix": "Configure applicable response headers and verify their values for this route.",
+      "asvs": [],
+      "tools": [
+        "ScopeAudit web"
+      ],
+      "model": null,
+      "anchor": "a5b38f5a27815a2ea62bad75356262a9f84270124a7398d3becf2aca53f7bacf",
+      "references": [],
+      "evidence": [
+        {
+          "id": "web-http-a91e6d945d2bd7c1952a0539",
+          "tool": "ScopeAudit web",
+          "rule_id": "WEB-MISSING-HEADERS",
+          "file": "127.0.0.1/demo/start",
+          "line": null,
+          "source_file": "approved URL list",
+          "source_sha256": "dfb26d304ab2c448917de1a3b0741c0d7e29593f98dcbeb4f742793ff18283cf",
+          "facts": {
+            "response_status": 200,
+            "content_type": "text/html",
+            "required_headers": [
+              "x-content-type-options"
+            ],
+            "missing_headers": [
+              "x-content-type-options"
+            ]
+          }
+        }
+      ],
+      "match_confidence": "structural",
+      "finding_id": "411413a94ba6c6254d876134185d55f0af33814d9de315a830c72041317eb37b",
+      "fingerprint": "411413a94ba6c6254d876134185d55f0af33814d9de315a830c72041317eb37b",
+      "verification_plan": {
+        "template_id": "manual.web.review",
+        "file": "127.0.0.1/demo/start",
+        "control": "Declared response header policy",
+        "check": "Confirm the header applies to this response, inspect its value, then rerun the approved web-check GET.",
+        "success_criterion": "The applicable header has a correct value and the same route's header check passes."
+      },
+      "triage_state": "needs_review"
+    }
+  ],
+  "needs_review": [],
+  "unchanged": 0
+}

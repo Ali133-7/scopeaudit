@@ -1,8 +1,8 @@
-# ScopeAudit 2.0.0
+# ScopeAudit 2.1.0
 
 A Linux CLI for authorized security reviews of source trees, exact Python dependencies, deployment configuration and existing scan evidence. The separate `api-test` command performs bounded checks against an approved test service. A run produces a ranked Markdown report, machine-readable JSON and SARIF 2.1.0. The default static profile works offline after installation.
 
-[الدليل العربي](README.ar.md) · [Workflow engine](docs/workflow.md) · [TCP service inventory](docs/services.md) · [Live web review](docs/web-live.md) · [Autonomous review guide](docs/autonomous.md) · [Tool selection and ASVS mappings](docs/tools.md) · [Verification](docs/verification.md) · [Changes](CHANGELOG.md)
+[الدليل العربي](README.ar.md) · [Scoped link discovery](docs/web-discovery.md) · [Workflow engine](docs/workflow.md) · [TCP service inventory](docs/services.md) · [Live web review](docs/web-live.md) · [Autonomous review guide](docs/autonomous.md) · [Tool selection and ASVS mappings](docs/tools.md) · [Verification](docs/verification.md) · [Changes](CHANGELOG.md)
 
 ## Quick start on Ubuntu 24.04
 
@@ -17,10 +17,25 @@ python3.12 -m venv .venv
 python3 deploy/install_tools.py
 python3 deploy/install_nmap.py
 audit() { .venv/bin/python -I ./auditctl --state "$PWD/audit-state" "$@"; }
-.venv/bin/python -B examples/run_workflow_demo.py ./workflow-demo
+.venv/bin/python -B examples/run_hunt_demo.py ./hunt-demo
 ```
 
-The demo uses only a disposable loopback service and a synthetic local repository. Its [plan](example-results-workflow/plan.json) and [report](example-results-workflow/report.md) show three stages and an excluded out-of-scope URL. For your own review, create a private copy of [the workflow scope template](examples/workflow-scope.json), replace its expired grant and exact target, then run `audit validate`, `audit workflow-plan`, and `audit workflow-run`. Read [authorization and stage limits](docs/workflow.md) before using a live target. Keep real credentials outside the scope file.
+The demo uses only a disposable loopback service. Its [plan](example-results-hunt/plan.json), [weak report](example-results-hunt/before.md) and [comparison](example-results-hunt/comparison.json) show three stages, three resolved leads and a linked route withheld from live testing. For your own review, create a private copy of [the hunt scope template](examples/hunt-scope.json), replace its expired grant and exact target, then run `audit validate`, `audit workflow-plan`, and `audit workflow-run`. Read [authorization and stage limits](docs/workflow.md) before using a live target. Keep real credentials outside the scope file.
+
+## Scoped link discovery in 2.1
+
+The new `web_discover` workflow stage makes one bounded GET request per **exact, approved seed path**. It extracts link paths and query parameter names from HTML, discards query values and response bodies, and writes a hashed URL snapshot. `web_check` consumes only routes that also appear in the exact `web_live.paths` allowlist. Links outside the host/prefix and routes needing exact path approval are counted in the report but never visited. The planner shows the seed request cost and a ceiling for the later checks; the final report shows actual requests and skipped reasons. No subdomain guessing, general crawling, login automation, SQL exploitation or WAF bypass is performed. [Design and limits](docs/web-discovery.md).
+
+```bash
+cp examples/hunt-scope.json ./my-hunt.json  # replace the expired example grant
+audit validate ./my-hunt.json
+audit workflow-plan ./my-hunt.json
+audit workflow-run ./my-hunt.json
+audit status JOB_ID
+audit export JOB_ID --format md --output ./hunt-report.md
+```
+
+You can run `web-discover-plan` and `web-discover` separately. A complete demonstration of Nmap → link discovery → scoped web review is `.venv/bin/python -B examples/run_hunt_demo.py ./hunt-demo`. Existing source and API checks can be added as separate approved workflow stages.
 
 ## Authorized workflow in 2.0
 
@@ -279,7 +294,7 @@ The systemd unit runs as `scopeaudit`, with a private temporary directory, read-
 sudo apt-get install -y python3.12-venv
 sudo useradd --system --user-group --home-dir /var/lib/scopeaudit --shell /usr/sbin/nologin scopeaudit
 sudo install -d /opt/scopeaudit /etc/scopeaudit
-sudo tar xzf scopeaudit-2.0.0.tar.gz -C /opt/scopeaudit --strip-components=1
+sudo tar xzf scopeaudit-2.1.0.tar.gz -C /opt/scopeaudit --strip-components=1
 sudo python3.12 -m venv /opt/scopeaudit/.venv
 sudo /opt/scopeaudit/.venv/bin/python -m pip install --only-binary=:all: --require-hashes -r /opt/scopeaudit/requirements.lock
 sudo python3 /opt/scopeaudit/deploy/install_tools.py
@@ -317,7 +332,7 @@ A completed audit, including one with findings, exits with code 0. Configuration
 
 ## GitHub publication
 
-The repository includes [Apache-2.0 licensing](LICENSE), [contribution guidance](CONTRIBUTING.md), a [private vulnerability reporting policy](SECURITY.md), a pull request template, `.gitignore`, and an Ubuntu 24.04 [CI workflow](.github/workflows/ci.yml). CI installs the hash-locked Python packages and pinned scanner binaries, runs the regression suite, and exercises the bundled API, autonomous, web, service and workflow loopback fixtures. It asserts weak/fixed outcomes, explicit scope skips and token redaction. No production target or account is part of CI.
+The repository includes [Apache-2.0 licensing](LICENSE), [contribution guidance](CONTRIBUTING.md), a [private vulnerability reporting policy](SECURITY.md), a pull request template, `.gitignore`, and an Ubuntu 24.04 [CI workflow](.github/workflows/ci.yml). CI installs the hash-locked Python packages and pinned scanner binaries, runs the regression suite, and exercises the bundled API, autonomous, web, service, workflow and link discovery loopback fixtures. It asserts weak/fixed outcomes, explicit scope skips and token redaction. No production target or account is part of CI.
 
 The public source repository is [Ali133-7/scopeaudit](https://github.com/Ali133-7/scopeaudit). The example outputs are synthetic and are not live target findings. Report suspected project vulnerabilities through [SECURITY.md](SECURITY.md).
 
