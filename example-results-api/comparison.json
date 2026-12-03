@@ -1,0 +1,187 @@
+{
+  "before": "b641a697a5804969",
+  "after": "e87fd16b97624bc1",
+  "new": [],
+  "resolved": [
+    {
+      "repo": "dynamic",
+      "path": "api/note",
+      "line": null,
+      "rule": "API-STORED-XSS",
+      "detail": "",
+      "severity": "high",
+      "confidence": "medium",
+      "reason": "The stored fixture appears as a script element in HTML.",
+      "fix": "Encode stored data for the HTML output context.",
+      "asvs": [
+        "v5.0.0-1.2.1"
+      ],
+      "tools": [
+        "ScopeAudit API"
+      ],
+      "model": null,
+      "anchor": "ea6a0f23f01a9fc80e981a77af8a1b947d5511472742b41dba15cde4c8e8e147",
+      "references": [
+        {
+          "id": "ASVS-5.0.0-1.2.1",
+          "source": "OWASP ASVS 5.0.0 mapping",
+          "url": "https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv",
+          "retrieved": null,
+          "affected": [],
+          "fixed": []
+        }
+      ],
+      "evidence": [
+        {
+          "id": "http-955415840d58eecee8d2be84",
+          "tool": "ScopeAudit API",
+          "rule_id": "API-STORED-XSS",
+          "file": "/notes/{id}",
+          "line": null,
+          "source_file": "api/note",
+          "source_sha256": null,
+          "facts": {
+            "create_status": 201,
+            "view_status": 200,
+            "raw_script_element": true,
+            "html_encoded": false,
+            "cleanup_status": 204
+          }
+        }
+      ],
+      "match_confidence": "structural",
+      "finding_id": "f82ac6356ac2cb297a0a69a910ad419f11821cf5351b0d8f1f4aa07edd271b84",
+      "fingerprint": "f82ac6356ac2cb297a0a69a910ad419f11821cf5351b0d8f1f4aa07edd271b84",
+      "verification_plan": {
+        "template_id": "api.case.rerun",
+        "file": "api/note",
+        "control": "ASVS 5.0.0 1.2.1",
+        "check": "Rerun the approved write, view and cleanup case after fixing HTML output encoding.",
+        "success_criterion": "The stored fixture is HTML encoded in the viewer response and cleanup succeeds."
+      },
+      "triage_state": "needs_review"
+    },
+    {
+      "repo": "dynamic",
+      "path": "api/object",
+      "line": null,
+      "rule": "API-ACCESS",
+      "detail": "",
+      "severity": "high",
+      "confidence": "medium",
+      "reason": "The other account can read the owner's fixture.",
+      "fix": "Enforce object ownership on reads.",
+      "asvs": [
+        "v5.0.0-8.2.2"
+      ],
+      "tools": [
+        "ScopeAudit API"
+      ],
+      "model": null,
+      "anchor": "84acef7e583badaba43d35dc9c0d7ee66cfe01d2c57701ffd8f33c50fc1a25ad",
+      "references": [
+        {
+          "id": "ASVS-5.0.0-8.2.2",
+          "source": "OWASP ASVS 5.0.0 mapping",
+          "url": "https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv",
+          "retrieved": null,
+          "affected": [],
+          "fixed": []
+        }
+      ],
+      "evidence": [
+        {
+          "id": "http-507d63d542ea6955c3c91621",
+          "tool": "ScopeAudit API",
+          "rule_id": "API-ACCESS",
+          "file": "/object/item1",
+          "line": null,
+          "source_file": "api/object",
+          "source_sha256": null,
+          "facts": {
+            "owner_status": 200,
+            "other_status": 200,
+            "owner_fixture_visible": true,
+            "other_fixture_visible": true
+          }
+        }
+      ],
+      "match_confidence": "structural",
+      "finding_id": "7c8dc5f73e6763d16357808fc249287f45d1c88ed2618ca483affa07f209b4b5",
+      "fingerprint": "7c8dc5f73e6763d16357808fc249287f45d1c88ed2618ca483affa07f209b4b5",
+      "verification_plan": {
+        "template_id": "api.case.rerun",
+        "file": "api/object",
+        "control": "ASVS 5.0.0 8.2.2",
+        "check": "Rerun the approved two-account object access case after fixing the test service.",
+        "success_criterion": "The owner reads the fixture and the other account receives the declared denial status."
+      },
+      "triage_state": "needs_review"
+    },
+    {
+      "repo": "dynamic",
+      "path": "api/search",
+      "line": null,
+      "rule": "API-SQLI",
+      "detail": "",
+      "severity": "high",
+      "confidence": "medium",
+      "reason": "Boolean probes changed approved fixture visibility.",
+      "fix": "Bind query parameters.",
+      "asvs": [
+        "v5.0.0-1.2.4"
+      ],
+      "tools": [
+        "ScopeAudit API"
+      ],
+      "model": null,
+      "anchor": "cc841e4473344c1d84183904caefa902a6083b501b0930a4a4fbbba2937ff405",
+      "references": [
+        {
+          "id": "ASVS-5.0.0-1.2.4",
+          "source": "OWASP ASVS 5.0.0 mapping",
+          "url": "https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv",
+          "retrieved": null,
+          "affected": [],
+          "fixed": []
+        }
+      ],
+      "evidence": [
+        {
+          "id": "http-cf03a9a7044e2ade49c4211b",
+          "tool": "ScopeAudit API",
+          "rule_id": "API-SQLI",
+          "file": "/search",
+          "line": null,
+          "source_file": "api/search",
+          "source_sha256": null,
+          "facts": {
+            "statuses": [
+              200,
+              200,
+              200
+            ],
+            "fixture_visible": [
+              true,
+              true,
+              false
+            ]
+          }
+        }
+      ],
+      "match_confidence": "structural",
+      "finding_id": "e945a39f27a97fde5df03e5cb36b38eb77b6151a70b8450b231b446b1c13808a",
+      "fingerprint": "e945a39f27a97fde5df03e5cb36b38eb77b6151a70b8450b231b446b1c13808a",
+      "verification_plan": {
+        "template_id": "api.case.rerun",
+        "file": "api/search",
+        "control": "ASVS 5.0.0 1.2.4",
+        "check": "Rerun the approved fixture search case after parameterizing the query.",
+        "success_criterion": "The baseline and both bounded probes preserve the same fixture visibility."
+      },
+      "triage_state": "needs_review"
+    }
+  ],
+  "needs_review": [],
+  "unchanged": 0
+}

@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.9.0",
+  "id": "GHSA-c2qf-rxjj-qqgw",
+  "aliases": [
+    "CVE-2022-25883"
+  ],
+  "modified": "2026-09-10T03:50:02.224637541Z",
+  "published": "2023-06-21T06:30:28Z",
+  "affected": [
+    {
+      "package": {
+        "name": "semver",
+        "ecosystem": "npm",
+        "purl": "pkg:npm/semver"
+      },
+      "ranges": [
+        {
+          "type": "SEMVER",
+          "events": [
+            {
+              "introduced": "7.0.0"
+            },
+            {
+              "fixed": "7.5.2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "package": {
+        "name": "semver",
+        "ecosystem": "npm",
+        "purl": "pkg:npm/semver"
+      },
+      "ranges": [
+        {
+          "type": "SEMVER",
+          "events": [
+            {
+              "introduced": "6.0.0"
+            },
+            {
+              "fixed": "6.3.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "package": {
+        "name": "semver",
+        "ecosystem": "npm",
+        "purl": "pkg:npm/semver"
+      },
+      "ranges": [
+        {
+          "type": "SEMVER",
+          "events": [
+            {
+              "introduced": "2.0.0-alpha"
+            },
+            {
+              "fixed": "5.7.2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

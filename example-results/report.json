@@ -1,0 +1,557 @@
+{
+  "version": "1.1.0",
+  "job": "7caae82ea5a04c09",
+  "authorization": "LOCAL-GENERATED-FIXTURE",
+  "started": "2026-11-30T20:51:02+00:00",
+  "finished": "2026-11-30T20:51:13+00:00",
+  "policy": "3ddfb5b159d33fae5d119bdd05fffa911255ba20282c6e77f0afdfab936c6f0d",
+  "scope_sha256": "f9c808c452aaa9c8318c1571e0d536e7d969b98d2f5e11bfb99171a59229f97d",
+  "scanners": {
+    "bandit": "1.9.4",
+    "detect-secrets": "1.5.0",
+    "pip-audit": "2.10.1",
+    "PyYAML": "6.0.4",
+    "semgrep": "1.187.0",
+    "osv-scanner": "2.7.1"
+  },
+  "files": 4,
+  "inventory": {
+    "scanned": [
+      {
+        "repo": "demo",
+        "path": "review/.github/workflows/test.yml",
+        "sha256": "0f80fb067434206484293cabd8f4f06d3562d433cb8fc03fdcc072be7c8a087d",
+        "kind": "ci",
+        "proof": {}
+      },
+      {
+        "repo": "demo",
+        "path": "review/app.py",
+        "sha256": "c4b6ba1b52f79ea1e1e52a660bb31f01e11e41bfb2c23cc67d39ed93065871cb",
+        "kind": "source",
+        "proof": {}
+      },
+      {
+        "repo": "demo",
+        "path": "review/package-lock.json",
+        "sha256": "d6f9ac04c53c770fd2d2c96ec74431f5c99c8ab3ae05f2cde59aa9589ed35a04",
+        "kind": "dependencies",
+        "proof": {
+          "database_sha256": "ed17144177973d2541e6643a8b4c3baa6087840f3dda115c00eccb1c9d54d68c",
+          "scanned": [
+            [
+              "semver",
+              "7.5.1"
+            ]
+          ]
+        }
+      },
+      {
+        "repo": "demo",
+        "path": "review/requirements.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "kind": "dependencies",
+        "proof": {}
+      }
+    ],
+    "skipped": [
+      {
+        "repo": "demo",
+        "path": "review/compose.yaml",
+        "reason": "Unsupported or unauthorized source category"
+      },
+      {
+        "repo": "demo",
+        "path": "review/Dockerfile",
+        "reason": "Unsupported or unauthorized source category"
+      },
+      {
+        "repo": "demo",
+        "path": "review/openapi.yaml",
+        "reason": "Unsupported or unauthorized source category"
+      },
+      {
+        "repo": "demo",
+        "path": "review/scan.sarif",
+        "reason": "Unsupported or unauthorized source category"
+      }
+    ]
+  },
+  "notes": [],
+  "findings": [
+    {
+      "rule": "CI-WRITE",
+      "path": "review/.github/workflows/test.yml",
+      "line": 4,
+      "severity": "high",
+      "confidence": "high",
+      "reason": "The workflow or job grants write-all token permissions.",
+      "fix": "Set explicit read permissions and grant individual write scopes only to jobs that need them.",
+      "asvs": [],
+      "tools": [
+        "ScopeAudit"
+      ],
+      "detail": "",
+      "model": {
+        "provider": "ollama",
+        "model": "qwen2.5-coder:7b",
+        "analysis": {
+          "finding_id": "28170be29dd76a098821dbf3fd0e5dae089e951df5f32f3dea980636c882b82f",
+          "evidence_refs": [
+            "ev-5b0cc9aa7055522aa650c8c6662cc28e"
+          ],
+          "assessment": {
+            "text": "The workflow or job grants write-all token permissions, which is a high-risk practice as it allows the job to perform any action on the repository, potentially leading to unauthorized changes or data breaches.",
+            "evidence_refs": [
+              "ev-5b0cc9aa7055522aa650c8c6662cc28e"
+            ]
+          },
+          "missing_context": [],
+          "suggested_fix": {
+            "text": "Restrict job permissions to the minimum necessary for the job to perform its tasks. For example, if the job only needs to read and write to specific directories, set the permissions accordingly.",
+            "evidence_refs": [
+              "ev-5b0cc9aa7055522aa650c8c6662cc28e"
+            ]
+          },
+          "verification_plan": {
+            "template_id": "github.job.permissions",
+            "file": "review/.github/workflows/test.yml",
+            "control": "Least-privilege job token",
+            "check": "Parse effective job permissions and compare with the owner's exact map.",
+            "success_criterion": "Every targeted job matches its declared permission map."
+          }
+        }
+      },
+      "repo": "demo",
+      "permission_path": [
+        "jobs",
+        "build",
+        "permissions"
+      ],
+      "anchor": "9bf5ffaabe7f254d88ee49d1add0c52b84a4463d6c21cd227ff85b0c14d96a9f",
+      "evidence": [
+        {
+          "tool": "ScopeAudit",
+          "rule_id": "CI-WRITE",
+          "file": "review/.github/workflows/test.yml",
+          "line": 4,
+          "source_file": "review/.github/workflows/test.yml",
+          "source_sha256": "0f80fb067434206484293cabd8f4f06d3562d433cb8fc03fdcc072be7c8a087d",
+          "id": "ev-5b0cc9aa7055522aa650c8c6662cc28e"
+        }
+      ],
+      "references": [
+        {
+          "id": "github.workflow.permissions",
+          "source": "GitHub Actions workflow syntax",
+          "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions",
+          "retrieved": null,
+          "affected": [],
+          "fixed": []
+        }
+      ],
+      "match_confidence": "structural",
+      "finding_id": "28170be29dd76a098821dbf3fd0e5dae089e951df5f32f3dea980636c882b82f",
+      "fingerprint": "28170be29dd76a098821dbf3fd0e5dae089e951df5f32f3dea980636c882b82f",
+      "verification_plan": {
+        "template_id": "github.job.permissions",
+        "file": "review/.github/workflows/test.yml",
+        "control": "Least-privilege job token",
+        "check": "Parse effective job permissions and compare with the owner's exact map.",
+        "success_criterion": "Every targeted job matches its declared permission map."
+      },
+      "triage_state": "needs_review",
+      "triage_note": "Check the proposed remedy against the job token scopes declared by the owner.",
+      "verification": {
+        "status": "passed",
+        "reason": "Effective job permissions match the approved map.",
+        "job": "88aeb5c80ef44c4f",
+        "snapshot_sha256": "9194882ee43f2f1d7dce370283e84742d7956c820caa93bfbab47bbb290d255e",
+        "facts": {
+          "tool": "PyYAML",
+          "jobs": [
+            "build"
+          ],
+          "matches": true
+        },
+        "checked_at": "2026-11-30T20:59:10+00:00",
+        "evidence_id": "vr-90360bc20d46c461fc4cec84f22a4896"
+      }
+    },
+    {
+      "rule": "B501",
+      "path": "review/app.py",
+      "line": 4,
+      "severity": "high",
+      "confidence": "high",
+      "reason": "A request explicitly disables certificate verification.",
+      "fix": "Enable certificate verification and configure a trusted CA bundle.",
+      "asvs": [
+        "v5.0.0-12.3.2"
+      ],
+      "tools": [
+        "Bandit",
+        "Semgrep"
+      ],
+      "detail": "",
+      "model": {
+        "provider": "ollama",
+        "model": "qwen2.5-coder:7b",
+        "analysis": {
+          "finding_id": "8965157392ed11cf2896963c07631bd2e16dd5091625d824f25e99fa9a3b67a8",
+          "evidence_refs": [
+            "ev-ee0641e13fa9fa8c48e51929110fcb49",
+            "ev-2bbfa3e4f4e3b64341322b7adfd3ae55"
+          ],
+          "assessment": {
+            "text": "The request explicitly disables certificate verification, which is a high-risk security issue. This can lead to man-in-the-middle attacks.",
+            "evidence_refs": [
+              "ev-ee0641e13fa9fa8c48e51929110fcb49",
+              "ev-2bbfa3e4f4e3b64341322b7adfd3ae55"
+            ]
+          },
+          "missing_context": [],
+          "suggested_fix": {
+            "text": "Enable certificate verification by removing the `verify=False` parameter or providing a path to a CA bundle.",
+            "evidence_refs": [
+              "ev-ee0641e13fa9fa8c48e51929110fcb49",
+              "ev-2bbfa3e4f4e3b64341322b7adfd3ae55"
+            ]
+          },
+          "verification_plan": {
+            "template_id": "python.requests.tls",
+            "file": "review/app.py",
+            "control": "Server certificate validation",
+            "check": "Rescan and inspect the same Requests call in the fixed AST.",
+            "success_criterion": "A unique matching call uses certificate verification with a statically supported setting."
+          }
+        }
+      },
+      "repo": "demo",
+      "anchor": "93a98b048fe6a8d8f485664140e77cb263f1fae4950f2a03d16c6765d73cf5bd",
+      "evidence": [
+        {
+          "tool": "Bandit",
+          "rule_id": "B501",
+          "file": "review/app.py",
+          "line": 4,
+          "source_file": "review/app.py",
+          "source_sha256": "c4b6ba1b52f79ea1e1e52a660bb31f01e11e41bfb2c23cc67d39ed93065871cb",
+          "id": "ev-ee0641e13fa9fa8c48e51929110fcb49"
+        },
+        {
+          "tool": "Semgrep",
+          "rule_id": "py.requests.disable-verify",
+          "file": "review/app.py",
+          "line": 4,
+          "source_file": "review/app.py",
+          "source_sha256": "c4b6ba1b52f79ea1e1e52a660bb31f01e11e41bfb2c23cc67d39ed93065871cb",
+          "id": "ev-2bbfa3e4f4e3b64341322b7adfd3ae55"
+        }
+      ],
+      "references": [
+        {
+          "id": "ASVS-5.0.0-12.3.2",
+          "source": "OWASP ASVS",
+          "url": "https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv",
+          "retrieved": "2026-11-30T20:50:56+00:00",
+          "control": "Verify that TLS clients validate certificates received before communicating with a TLS server.",
+          "affected": [],
+          "fixed": []
+        }
+      ],
+      "match_confidence": "structural",
+      "finding_id": "8965157392ed11cf2896963c07631bd2e16dd5091625d824f25e99fa9a3b67a8",
+      "fingerprint": "8965157392ed11cf2896963c07631bd2e16dd5091625d824f25e99fa9a3b67a8",
+      "verification_plan": {
+        "template_id": "python.requests.tls",
+        "file": "review/app.py",
+        "control": "Server certificate validation",
+        "check": "Rescan and inspect the same Requests call in the fixed AST.",
+        "success_criterion": "A unique matching call uses certificate verification with a statically supported setting."
+      },
+      "triage_state": "assessed",
+      "triage_note": "The structured response cites the finding's evidence. Verification is recorded independently.",
+      "verification": {
+        "status": "passed",
+        "reason": "The matching Requests call uses certificate validation and both static scans passed at that site.",
+        "job": "88aeb5c80ef44c4f",
+        "snapshot_sha256": "6997eab4fd02c060e8148bb494519d46bcd37a6642718a1c8cedf0d783ae7154",
+        "facts": {
+          "tools": [
+            "Bandit",
+            "Semgrep",
+            "Python AST"
+          ],
+          "line": 4,
+          "verify": true,
+          "tls_alert": false
+        },
+        "checked_at": "2026-11-30T20:59:15+00:00",
+        "evidence_id": "vr-d93ed7311c14eecad043ed6f63a731ec"
+      }
+    },
+    {
+      "rule": "OSV-LOCK",
+      "path": "review/package-lock.json",
+      "line": null,
+      "severity": "medium",
+      "confidence": "high",
+      "reason": "semver 7.5.1 matches GHSA-c2qf-rxjj-qqgw in the lockfile.",
+      "fix": "Update the dependency, regenerate the lock and test a compatible release. Documented fixes: 5.7.2, 6.3.1, 7.5.2.",
+      "asvs": [
+        "v5.0.0-15.2.1"
+      ],
+      "tools": [
+        "OSV-Scanner"
+      ],
+      "detail": "semver/GHSA-c2qf-rxjj-qqgw",
+      "model": {
+        "provider": "ollama",
+        "model": "qwen2.5-coder:7b",
+        "analysis": {
+          "finding_id": "ef3e8ce5890ea133e1d70d65b602c6fb7013733ad6a69be98eb943a28422dfba",
+          "evidence_refs": [
+            "ev-b123d34ca6acf19e7f157007eec56a7e"
+          ],
+          "assessment": {
+            "text": "The semver package version 7.5.1 is affected by GHSA-c2qf-rxjj-qqgw, which has been fixed in versions 7.5.2 and later. The current lockfile specifies a locked version of semver that is outside the affected ranges, indicating that the vulnerability has been patched.",
+            "evidence_refs": [
+              "ev-b123d34ca6acf19e7f157007eec56a7e"
+            ]
+          },
+          "missing_context": [],
+          "suggested_fix": {
+            "text": "No action is required as the semver package version 7.5.1 is outside the affected ranges and is patched. The lockfile should be rescaned to confirm the version.",
+            "evidence_refs": [
+              "ev-b123d34ca6acf19e7f157007eec56a7e"
+            ]
+          },
+          "verification_plan": {
+            "template_id": "npm.lock.advisory",
+            "file": "review/package-lock.json",
+            "control": "Patched locked dependency",
+            "check": "Compare the locked version with the advisory ranges and rescan the same lockfile.",
+            "success_criterion": "The same package instance is outside the affected ranges and the offline scanner confirms its version."
+          }
+        }
+      },
+      "locator": "node_modules/semver",
+      "package": "semver",
+      "installed": "7.5.1",
+      "advisory": "GHSA-c2qf-rxjj-qqgw",
+      "references": [
+        {
+          "id": "GHSA-c2qf-rxjj-qqgw",
+          "source": "OSV offline database",
+          "url": "https://osv.dev/vulnerability/GHSA-c2qf-rxjj-qqgw",
+          "retrieved": "2026-11-30T20:51:09+00:00",
+          "affected": [
+            {
+              "package": "semver",
+              "ecosystem": "npm",
+              "type": "SEMVER",
+              "events": [
+                {
+                  "introduced": "7.0.0"
+                },
+                {
+                  "fixed": "7.5.2"
+                }
+              ]
+            },
+            {
+              "package": "semver",
+              "ecosystem": "npm",
+              "type": "SEMVER",
+              "events": [
+                {
+                  "introduced": "6.0.0"
+                },
+                {
+                  "fixed": "6.3.1"
+                }
+              ]
+            },
+            {
+              "package": "semver",
+              "ecosystem": "npm",
+              "type": "SEMVER",
+              "events": [
+                {
+                  "introduced": "2.0.0-alpha"
+                },
+                {
+                  "fixed": "5.7.2"
+                }
+              ]
+            }
+          ],
+          "fixed": [
+            "5.7.2",
+            "6.3.1",
+            "7.5.2"
+          ],
+          "aliases": [
+            "CVE-2022-25883"
+          ]
+        },
+        {
+          "id": "ASVS-5.0.0-15.2.1",
+          "source": "ASVS mapping",
+          "url": "https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv",
+          "retrieved": null,
+          "affected": [],
+          "fixed": []
+        },
+        {
+          "id": "GHSA-c2qf-rxjj-qqgw",
+          "source": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-c2qf-rxjj-qqgw",
+          "retrieved": "2026-11-30T20:50:44+00:00",
+          "affected": [
+            {
+              "package": "semver",
+              "ecosystem": "npm",
+              "type": "SEMVER",
+              "events": [
+                {
+                  "introduced": "7.0.0"
+                },
+                {
+                  "fixed": "7.5.2"
+                }
+              ]
+            },
+            {
+              "package": "semver",
+              "ecosystem": "npm",
+              "type": "SEMVER",
+              "events": [
+                {
+                  "introduced": "6.0.0"
+                },
+                {
+                  "fixed": "6.3.1"
+                }
+              ]
+            },
+            {
+              "package": "semver",
+              "ecosystem": "npm",
+              "type": "SEMVER",
+              "events": [
+                {
+                  "introduced": "2.0.0-alpha"
+                },
+                {
+                  "fixed": "5.7.2"
+                }
+              ]
+            }
+          ],
+          "fixed": [
+            "5.7.2",
+            "6.3.1",
+            "7.5.2"
+          ],
+          "aliases": [
+            "CVE-2022-25883"
+          ]
+        },
+        {
+          "id": "GHSA-c2qf-rxjj-qqgw",
+          "source": "GitHub Advisory Database",
+          "url": "https://github.com/advisories/GHSA-c2qf-rxjj-qqgw",
+          "retrieved": "2026-11-30T20:50:45+00:00",
+          "affected": [
+            {
+              "package": "semver",
+              "ecosystem": "npm",
+              "range": ">= 7.0.0, < 7.5.2",
+              "fixed": "7.5.2"
+            },
+            {
+              "package": "semver",
+              "ecosystem": "npm",
+              "range": ">= 6.0.0, < 6.3.1",
+              "fixed": "6.3.1"
+            },
+            {
+              "package": "semver",
+              "ecosystem": "npm",
+              "range": ">= 2.0.0-alpha, < 5.7.2",
+              "fixed": "5.7.2"
+            }
+          ],
+          "fixed": [
+            "5.7.2",
+            "6.3.1",
+            "7.5.2"
+          ]
+        },
+        {
+          "id": "CVE-2022-25883",
+          "source": "Official CNA record",
+          "url": "https://cveawg.mitre.org/api/cve/CVE-2022-25883",
+          "retrieved": "2026-11-30T20:50:47+00:00",
+          "affected": [
+            {
+              "product": "semver",
+              "versions": [
+                {
+                  "version": "0",
+                  "lessThan": "7.5.2",
+                  "status": "affected"
+                }
+              ]
+            }
+          ],
+          "fixed": []
+        }
+      ],
+      "tool_rule": "GHSA-c2qf-rxjj-qqgw",
+      "repo": "demo",
+      "anchor": "618c4e00c362d5ed90ae702cfa0bdc346b3eeb3b25e639c61a7012246d78cc4b",
+      "evidence": [
+        {
+          "tool": "OSV-Scanner",
+          "rule_id": "GHSA-c2qf-rxjj-qqgw",
+          "file": "review/package-lock.json",
+          "line": null,
+          "source_file": "review/package-lock.json",
+          "source_sha256": "d6f9ac04c53c770fd2d2c96ec74431f5c99c8ab3ae05f2cde59aa9589ed35a04",
+          "id": "ev-b123d34ca6acf19e7f157007eec56a7e"
+        }
+      ],
+      "match_confidence": "structural",
+      "finding_id": "ef3e8ce5890ea133e1d70d65b602c6fb7013733ad6a69be98eb943a28422dfba",
+      "fingerprint": "ef3e8ce5890ea133e1d70d65b602c6fb7013733ad6a69be98eb943a28422dfba",
+      "verification_plan": {
+        "template_id": "npm.lock.advisory",
+        "file": "review/package-lock.json",
+        "control": "Patched locked dependency",
+        "check": "Compare the locked version with the advisory ranges and rescan the same lockfile.",
+        "success_criterion": "The same package instance is outside the affected ranges and the offline scanner confirms its version."
+      },
+      "triage_state": "needs_review",
+      "triage_note": "Check the model recommendation against the scanner evidence for semver 7.5.1 and GHSA-c2qf-rxjj-qqgw. Use the documented branch-specific fix and verify the updated lock.",
+      "verification": {
+        "status": "passed",
+        "reason": "The locked instance is outside the advisory ranges and the same lockfile passed the targeted rescan.",
+        "job": "88aeb5c80ef44c4f",
+        "snapshot_sha256": "3754c43c9e1f5e46c8b0e594f368094b19e223b78a3ac22c135ed5392548ba4a",
+        "facts": {
+          "tool": "OSV-Scanner",
+          "version": "7.5.2",
+          "package": "semver",
+          "advisory": "GHSA-c2qf-rxjj-qqgw",
+          "database_sha256": "ed17144177973d2541e6643a8b4c3baa6087840f3dda115c00eccb1c9d54d68c"
+        },
+        "checked_at": "2026-11-30T20:59:16+00:00",
+        "evidence_id": "vr-5053e5a641459a941bf0f8391239ae11"
+      }
+    }
+  ],
+  "verified_against": "88aeb5c80ef44c4f"
+}

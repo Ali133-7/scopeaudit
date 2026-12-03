@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "authorization": {
+    "reference": "",
+    "from": "2000-01-01T00:00:00Z",
+    "until": "2000-01-02T00:00:00Z"
+  },
+  "repos": [{
+    "id": "service",
+    "github": "OWNER/REPOSITORY",
+    "commit": "0000000000000000000000000000000000000000",
+    "files": ["src/service.py", "requirements.txt", ".github/workflows/check.yml"],
+    "sources": ["source", "dependencies", "ci", "reports"],
+    "check_runs": []
+  }],
+  "pypi": false,
+  "provider": {"name": "none"}
+}
+

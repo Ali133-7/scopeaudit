@@ -1,0 +1,29 @@
+[Unit]
+Description=ScopeAudit authorized static repository review
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=scopeaudit
+Group=scopeaudit
+WorkingDirectory=/opt/scopeaudit
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=-/etc/scopeaudit/keys.env
+StateDirectory=scopeaudit
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/opt/scopeaudit/.venv/bin/python -I /opt/scopeaudit/auditctl --state /var/lib/scopeaudit cycle /etc/scopeaudit/scope.json
+TimeoutStartSec=25h
+TimeoutStopSec=15s
+KillMode=control-group
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+

@@ -1,0 +1,80 @@
+{
+  "scope_sha256": "a625821e8bd4fa68c1d71c8967fd4c26d236e21de3c57e81b7ab6891ce6dec10",
+  "target": "127.0.0.1",
+  "selected": [
+    {
+      "id": "service_scan",
+      "tool": "Nmap",
+      "limits": {
+        "targets": [
+          {
+            "ip": "127.0.0.1",
+            "ports": [
+              36145
+            ],
+            "connect_cost": 1,
+            "version_ceiling": 0
+          }
+        ],
+        "methods": [
+          "connect"
+        ],
+        "max_rate": 5,
+        "scan_delay_ms": 200,
+        "host_timeout_seconds": 30,
+        "max_retries": 0,
+        "nmap_version": "7.94",
+        "notes": [
+          "TCP connect only; no CIDR, DNS expansion, OS guessing, or user-selected NSE scripts. Nmap may run version-category scripts with -sV.",
+          "Light version probes can send multiple service-specific requests; the packet-rate cap is not a strict version-probe cap."
+        ]
+      }
+    },
+    {
+      "id": "static",
+      "tool": "ScopeAudit static scanners"
+    },
+    {
+      "id": "web_check",
+      "tool": "ScopeAudit web",
+      "request_cost": 2,
+      "selected_routes": [
+        {
+          "id": "web_f5dd5a00b20d0348",
+          "host": "127.0.0.1",
+          "path": "/fixtures/reflect",
+          "parameters": [
+            "q"
+          ],
+          "request_cost": 2
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "id": "service_research",
+      "reason": "Stage omitted from the approved workflow policy."
+    },
+    {
+      "id": "api_test",
+      "reason": "Stage omitted from the approved workflow policy."
+    },
+    {
+      "id": "web_import",
+      "reason": "Stage omitted from the approved workflow policy."
+    }
+  ],
+  "inputs": {
+    "urls": {
+      "sha256": "6015487bf3b88df553aef0c5842fc5ed7502ef6feb6e6f889bb9ce5b0d5d165e"
+    },
+    "nuclei": null,
+    "zap": null
+  },
+  "online_research": false,
+  "notes": [
+    "Application-owned stage order; imported files and scanner output are data.",
+    "A service port can gate a separately approved web/API stage but cannot expand its scope."
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "scope_sha256": "ce04eb5d37c286494696c245e4f54e802ba2191542ad83ea8c8e59304b405e42",
+  "repo": "fixture-api",
+  "spec": "openapi.yaml",
+  "spec_sha256": "92d6ffdf8cfc41533061526c8600b64b36be4a3998a27cdbd1a16491b5f4ad46",
+  "origin": "http://127.0.0.1:35065",
+  "operations": [
+    {
+      "method": "GET",
+      "path": "/fixtures/headers",
+      "case_ids": [
+        "required_headers"
+      ],
+      "account_roles": [
+        "owner"
+      ],
+      "check_statuses": {
+        "required_headers": "failed"
+      },
+      "evidence_ids": [
+        "http-b317a58f2b06cbb98b9ec0e1"
+      ],
+      "manual_categories": [],
+      "status": "tested"
+    },
+    {
+      "method": "GET",
+      "path": "/fixtures/item1",
+      "case_ids": [
+        "owned_object"
+      ],
+      "account_roles": [
+        "owner",
+        "peer"
+      ],
+      "check_statuses": {
+        "owned_object": "failed"
+      },
+      "evidence_ids": [
+        "http-b191ff4cf5a8ba57a0686eed"
+      ],
+      "manual_categories": [],
+      "status": "tested"
+    },
+    {
+      "method": "GET",
+      "path": "/fixtures/manual-review",
+      "case_ids": [
+        "dom_review"
+      ],
+      "account_roles": [],
+      "check_statuses": {
+        "dom_review": "needs_review"
+      },
+      "evidence_ids": [],
+      "manual_categories": [
+        "dom_xss"
+      ],
+      "status": "manual_required"
+    },
+    {
+      "method": "POST",
+      "path": "/fixtures/notes",
+      "case_ids": [
+        "stored_note"
+      ],
+      "account_roles": [
+        "owner"
+      ],
+      "check_statuses": {
+        "stored_note": "failed"
+      },
+      "evidence_ids": [
+        "http-bd0c7e9c6c7a9ad8eab0fca9"
+      ],
+      "manual_categories": [],
+      "status": "tested"
+    },
+    {
+      "method": "DELETE",
+      "path": "/fixtures/notes/{id}",
+      "case_ids": [
+        "stored_note"
+      ],
+      "account_roles": [
+        "owner"
+      ],
+      "check_statuses": {
+        "stored_note": "failed"
+      },
+      "evidence_ids": [
+        "http-bd0c7e9c6c7a9ad8eab0fca9"
+      ],
+      "manual_categories": [],
+      "status": "tested"
+    },
+    {
+      "method": "GET",
+      "path": "/fixtures/notes/{id}",
+      "case_ids": [
+        "stored_note"
+      ],
+      "account_roles": [
+        "peer"
+      ],
+      "check_statuses": {
+        "stored_note": "failed"
+      },
+      "evidence_ids": [
+        "http-bd0c7e9c6c7a9ad8eab0fca9"
+      ],
+      "manual_categories": [],
+      "status": "tested"
+    },
+    {
+      "method": "GET",
+      "path": "/fixtures/public-leak",
+      "case_ids": [
+        "anonymous_object"
+      ],
+      "account_roles": [
+        "anonymous",
+        "owner"
+      ],
+      "check_statuses": {
+        "anonymous_object": "failed"
+      },
+      "evidence_ids": [
+        "http-fcb355480acfccf1b42c6e79"
+      ],
+      "manual_categories": [],
+      "status": "tested"
+    },
+    {
+      "method": "GET",
+      "path": "/fixtures/reflect",
+      "case_ids": [
+        "reflected_markup"
+      ],
+      "account_roles": [
+        "owner"
+      ],
+      "check_statuses": {
+        "reflected_markup": "failed"
+      },
+      "evidence_ids": [
+        "http-9cfe26984fe3be908741dbe8"
+      ],
+      "manual_categories": [],
+      "status": "tested"
+    },
+    {
+      "method": "GET",
+      "path": "/fixtures/search",
+      "case_ids": [
+        "search_fixture"
+      ],
+      "account_roles": [
+        "owner"
+      ],
+      "check_statuses": {
+        "search_fixture": "failed"
+      },
+      "evidence_ids": [
+        "http-0d0a22e8c82d0c97d07408b8"
+      ],
+      "manual_categories": [],
+      "status": "tested"
+    },
+    {
+      "method": "POST",
+      "path": "/fixtures/search-json",
+      "case_ids": [
+        "search_json_fixture"
+      ],
+      "account_roles": [
+        "owner"
+      ],
+      "check_statuses": {
+        "search_json_fixture": "failed"
+      },
+      "evidence_ids": [
+        "http-2ace7115fa9e3bda0885a0a2"
+      ],
+      "manual_categories": [],
+      "status": "tested"
+    }
+  ],
+  "total": 10,
+  "planned": 0,
+  "tested": 9,
+  "needs_review": 0,
+  "partially_tested": 0,
+  "manual_required": 1,
+  "uncovered": 0,
+  "note": "Tested means an approved case ran; it does not prove an operation secure. The OpenAPI file does not grant live scope."
+}

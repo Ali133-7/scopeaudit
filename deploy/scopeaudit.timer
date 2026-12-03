@@ -1,0 +1,12 @@
+[Unit]
+Description=Run ScopeAudit daily and recover interrupted work after boot
+
+[Timer]
+OnBootSec=2min
+OnCalendar=*-*-* 03:00:00 UTC
+Persistent=true
+Unit=scopeaudit.service
+
+[Install]
+WantedBy=timers.target
+

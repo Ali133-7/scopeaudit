@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "authorization": {
+    "reference": "REPLACE-WITH-WRITTEN-APPROVAL",
+    "from": "2025-01-01T00:00:00+00:00",
+    "until": "2025-01-02T00:00:00+00:00"
+  },
+  "repos": [],
+  "provider": {"name": "none"},
+  "web": {
+    "hosts": ["example.test"],
+    "path_prefixes": ["/approved"],
+    "max_urls": 50
+  },
+  "web_live": {
+    "origin": "https://example.test",
+    "paths": ["/approved/example"],
+    "required_headers": ["x-content-type-options"],
+    "max_requests": 3,
+    "min_interval_ms": 500,
+    "reflect_queries": true,
+    "token_env": "SCOPEAUDIT_OWNER_TOKEN"
+  },
+  "limits": {"job_seconds": 60, "task_seconds": 30, "retries": 0}
+}

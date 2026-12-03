@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""ScopeAudit entry point. Run with the pinned Ubuntu virtual environment."""
+import argparse
+import json
+import os
+import signal
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from scopeaudit import api_coverage, autonomous, dynamic, jobs, network_inventory, reports, research, service_advisories, test_catalog, tool_guidance, verify, web_check, web_evidence, web_methodology, workflow
+from scopeaudit.scope import AuditError, load_scope, require
+
+
+def main():
+    os.umask(0o077)
+    cli = argparse.ArgumentParser(description="ScopeAudit 2.0.0 · authorized security review")
+    cli.add_argument("--state", default=os.environ.get("SCOPEAUDIT_STATE", "./audit-state"))
+    cmds = cli.add_subparsers(dest="cmd", required=True)
+    for name in ("validate", "run", "cycle", "auto-cycle"):
+        p = cmds.add_parser(name)
+        p.add_argument("scope")
+    for name in ("stop", "resume", "status"):
+        p = cmds.add_parser(name)
+        p.add_argument("job", nargs="?" if name == "status" else None)
+    p = cmds.add_parser("export")
+    p.add_argument("job")
+    p.add_argument("--format", choices=["md", "json", "sarif"], required=True)
+    p.add_argument("--output")
+    p = cmds.add_parser("compare")
+    p.add_argument("before")
+    p.add_argument("after")
+    p = cmds.add_parser("research")
+    p.add_argument("scope")
+    q = p.add_mutually_exclusive_group(required=True)
+    q.add_argument("--id")
+    q.add_argument("--package", nargs=3, metavar=("ECOSYSTEM","NAME","VERSION"))
+    p.add_argument("--online", action="store_true")
+    p = cmds.add_parser("verify")
+    p.add_argument("before")
+    p.add_argument("after")
+    p.add_argument("--output-dir", required=True)
+    p = cmds.add_parser("api-test")
+    p.add_argument("scope")
+    for name in ("auto-plan", "auto-audit"):
+        p = cmds.add_parser(name)
+        p.add_argument("scope")
+        if name == "auto-audit":
+            p.add_argument("--with-static", action="store_true")
+    p = cmds.add_parser("tool-plan")
+    p.add_argument("scope")
+    p.add_argument("--case")
+    cmds.add_parser("test-catalog")
+    p = cmds.add_parser("api-coverage")
+    p.add_argument("scope")
+    p.add_argument("--repo", required=True)
+    p.add_argument("--file", required=True)
+    p.add_argument("--job")
+    p = cmds.add_parser("web-plan")
+    p.add_argument("scope")
+    p.add_argument("--urls", required=True)
+    p.add_argument("--source", choices=["manual", "waybackurls", "katana"], default="manual")
+    p.add_argument("--job")
+    p = cmds.add_parser("web-import")
+    p.add_argument("scope")
+    p.add_argument("--nuclei")
+    p.add_argument("--zap")
+    p.add_argument("--api-job")
+    for name in ("web-check-plan", "web-check"):
+        p = cmds.add_parser(name)
+        p.add_argument("scope")
+        p.add_argument("--urls", required=True)
+    for name in ("service-plan", "service-scan"):
+        p = cmds.add_parser(name)
+        p.add_argument("scope")
+    p = cmds.add_parser("service-import")
+    p.add_argument("scope")
+    p.add_argument("--xml", required=True)
+    p.add_argument("--fixture", action="store_true", help="Mark synthetic demonstration XML in reports")
+    p = cmds.add_parser("service-research")
+    p.add_argument("job")
+    p.add_argument("--online", action="store_true")
+    for name in ("workflow-plan", "workflow-run"):
+        p = cmds.add_parser(name)
+        p.add_argument("scope")
+        p.add_argument("--target")
+        p.add_argument("--urls")
+        p.add_argument("--nuclei")
+        p.add_argument("--zap")
+    args = cli.parse_args()
+    state = Path(args.state).resolve()
+    db = jobs.database(state)
+
+    def interrupted(*_):
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM, interrupted)
+    try:
+        if args.cmd == "workflow-plan":
+            cfg, signature = load_scope(args.scope)
+            planned, _ = workflow.plan(cfg, args.target, args.urls, args.nuclei, args.zap)
+            print(json.dumps({"scope_sha256": signature, **planned}, indent=2))
+        elif args.cmd == "workflow-run":
+            print(workflow.run(db, state, args.scope, args.target, args.urls, args.nuclei, args.zap))
+        elif args.cmd == "api-test":
+            print(dynamic.run(db, state, args.scope))
+        elif args.cmd == "auto-plan":
+            cfg, signature = load_scope(args.scope)
+            planned = autonomous.plan(cfg)
+            print(json.dumps({"scope_sha256": signature,
+                              **{k: v for k, v in planned.items() if k != "execution"}}, indent=2))
+        elif args.cmd == "auto-audit":
+            if args.with_static:
+                _, stage_scope = load_scope(args.scope)
+                static_job = jobs.create(db, args.scope)
+                jobs.run(db, state, static_job)
+                require(load_scope(args.scope)[1] == stage_scope,
+                        "Scope changed between static and API stages.")
+                api_job = autonomous.run(db, state, args.scope)
+                print(json.dumps({"static_job": static_job, "api_job": api_job}))
+            else:
+                print(autonomous.run(db, state, args.scope))
+        elif args.cmd == "auto-cycle":
+            cfg, _ = load_scope(args.scope)
+            require("autonomous" in cfg, "Add an approved autonomous review policy.")
+            name = jobs.digest(os.path.abspath(args.scope).encode())
+            with jobs.lock(state, "auto-schedule-" + name):
+                row = db.execute("SELECT j.id,j.status,j.stop,j.created FROM jobs j "
+                                 "JOIN job_versions v ON v.job=j.id "
+                                 "WHERE j.scope=? AND v.engine=? ORDER BY j.rowid DESC LIMIT 1",
+                                 (os.path.abspath(args.scope), autonomous.ENGINE)).fetchone()
+                if row and (row["status"] == "paused" or row["stop"]):
+                    print("Autonomous schedule paused by protection or operator.")
+                elif row and row["status"] in {"queued", "running", "interrupted"}:
+                    print(autonomous.run(db, state, args.scope, jid=row["id"], resume=True))
+                elif row and row["status"] in {"completed", "failed"} and row["created"][:10] == jobs.now()[:10]:
+                    print("Autonomous schedule already attempted today.")
+                else:
+                    print(autonomous.run(db, state, args.scope))
+        elif args.cmd == "tool-plan":
+            cfg, signature = load_scope(args.scope)
+            print(json.dumps({"scope_sha256": signature, "plans": tool_guidance.plans(cfg, args.case)}, indent=2))
+        elif args.cmd == "test-catalog":
+            print(json.dumps(test_catalog.catalog(), indent=2))
+        elif args.cmd == "api-coverage":
+            cfg, signature = load_scope(args.scope)
+            api_report = jobs.report_for(db, args.job) if args.job else None
+            require(not api_report or api_report.get("scope_sha256") == signature,
+                    "API job belongs to a different scope version.")
+            print(json.dumps({"scope_sha256": signature,
+                              **api_coverage.coverage(cfg, args.repo, args.file, api_report)}, indent=2))
+        elif args.cmd == "web-plan":
+            cfg, signature = load_scope(args.scope)
+            report = jobs.report_for(db, args.job) if args.job else None
+            require(not report or report.get("scope_sha256") == signature,
+                    "API evidence belongs to a different scope version.")
+            print(json.dumps({"scope_sha256": signature,
+                              **web_methodology.inventory(cfg, args.urls, args.source, report)}, indent=2))
+        elif args.cmd == "web-import":
+            sources = [(fmt, path) for fmt, path in (("nuclei-jsonl", args.nuclei),
+                                                     ("zap-json", args.zap)) if path]
+            api_report = jobs.report_for(db, args.api_job) if args.api_job else None
+            print(web_evidence.run(db, state, args.scope, sources, api_report))
+        elif args.cmd == "web-check-plan":
+            cfg, signature = load_scope(args.scope)
+            print(json.dumps({"scope_sha256": signature,
+                              **web_check.plan(cfg, args.urls)}, indent=2))
+        elif args.cmd == "web-check":
+            print(web_check.run(db, state, args.scope, args.urls))
+        elif args.cmd == "service-plan":
+            cfg, signature = load_scope(args.scope)
+            print(json.dumps({"scope_sha256": signature, **network_inventory.plan(cfg)}, indent=2))
+        elif args.cmd == "service-scan":
+            print(network_inventory.run(db, state, args.scope))
+        elif args.cmd == "service-import":
+            print(network_inventory.import_run(db, state, args.scope, args.xml, args.fixture))
+        elif args.cmd == "service-research":
+            print(service_advisories.run(db, state, args.job, args.online))
+        elif args.cmd == "research":
+            cfg, sig = load_scope(args.scope)
+            def guard():
+                require(load_scope(args.scope)[1] == sig, "Research scope changed.")
+            records = jobs.bounded(research.research, (cfg,state,args.id,args.online,args.package), guard, cfg["limits"]["task_seconds"])
+            print(json.dumps(records, indent=2))
+        elif args.cmd == "verify":
+            report = verify.run(db,state,args.before,args.after,args.output_dir)
+            print(json.dumps([{"finding_id": f["finding_id"], "status": f["verification"]["status"]} for f in report["findings"]]))
+        elif args.cmd == "validate":
+            cfg, sig = load_scope(args.scope)
+            for repo in cfg["repos"]:
+                if "root" in repo:
+                    from scopeaudit.scope import directory
+                    for d in repo["directories"]:
+                        with directory(Path(repo["root"]) / d):
+                            pass
+                else:
+                    require(os.getenv("GITHUB_TOKEN"), "Missing GITHUB_TOKEN.")
+            name = cfg.get("provider", {}).get("name")
+            key = {"openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY"}.get(name)
+            require(not key or os.getenv(key), "Selected provider credential is missing.")
+            if "dynamic" in cfg:
+                for account in cfg["dynamic"]["accounts"].values():
+                    require(os.getenv(account["token_env"]), "Approved API test credential is missing.")
+            if "autonomous" in cfg:
+                autonomous.plan(cfg)
+            if "web_live" in cfg and "token_env" in cfg["web_live"]:
+                require(os.getenv(cfg["web_live"]["token_env"]),
+                        "Approved web test credential is missing.")
+            print("Valid authorization and configuration. Scope SHA-256 " + sig)
+        elif args.cmd in ("run", "cycle"):
+            def execute(jid, resume=False):
+                print(jid, flush=True)
+                jobs.run(db, state, jid, resume=resume)
+                print(jobs.job(db, jid)["status"], flush=True)
+            if args.cmd == "run":
+                execute(jobs.create(db, args.scope))
+            else:
+                name = jobs.digest(os.path.abspath(args.scope).encode())
+                with jobs.lock(state, "schedule-" + name):
+                    row = db.execute("SELECT id,status,stop FROM jobs WHERE scope=? ORDER BY rowid DESC LIMIT 1",
+                                     (os.path.abspath(args.scope),)).fetchone()
+                    if row and (row["status"] == "paused" or row["stop"]):
+                        print("Schedule paused by operator.")
+                    elif row and row["status"] in {"queued", "running", "interrupted"}:
+                        execute(row["id"])
+                    else:
+                        execute(jobs.create(db, args.scope))
+        elif args.cmd == "resume":
+            engine = db.execute("SELECT engine FROM job_versions WHERE job=?", (args.job,)).fetchone()
+            require(not engine or engine[0] not in {
+                "1.4.0-web-import", network_inventory.IMPORT_ENGINE, service_advisories.ENGINE},
+                "This import or research job is not resumable; start a fresh one.")
+            if engine and engine[0] == workflow.ENGINE:
+                workflow.run(db, state, jobs.job(db, args.job)["scope"], jid=args.job, resume=True)
+            elif engine and engine[0] == "1.2.0-api":
+                dynamic.run(db, state, jobs.job(db, args.job)["scope"], jid=args.job, resume=True)
+            elif engine and engine[0] == autonomous.ENGINE:
+                autonomous.run(db, state, jobs.job(db, args.job)["scope"], jid=args.job, resume=True)
+            elif engine and engine[0] == web_check.ENGINE:
+                web_check.run(db, state, jobs.job(db, args.job)["scope"], jid=args.job, resume=True)
+            elif engine and engine[0] == network_inventory.ENGINE:
+                network_inventory.run(db, state, jobs.job(db, args.job)["scope"], jid=args.job, resume=True)
+            else:
+                jobs.run(db, state, args.job, resume=True)
+            print(jobs.job(db, args.job)["status"])
+        elif args.cmd == "stop":
+            with db:
+                cur = db.execute("UPDATE jobs SET stop=1 WHERE id=? AND status IN ('queued','running','interrupted','paused')", (args.job,))
+                require(cur.rowcount, "Unknown or terminal job.")
+                jobs.event(db, args.job, "Operator requested stop.")
+                engine = db.execute("SELECT engine FROM job_versions WHERE job=?", (args.job,)).fetchone()
+                if engine and engine[0] == workflow.ENGINE:
+                    for task in db.execute("SELECT meta FROM tasks WHERE job=? AND result IS NULL", (args.job,)):
+                        child = json.loads(task["meta"]).get("child_job")
+                        if child:
+                            db.execute("UPDATE jobs SET stop=1 WHERE id=? AND status IN ('queued','running','interrupted','paused')", (child,))
+            print("Stop requested.")
+        elif args.cmd == "status":
+            data = jobs.status(db, args.job) if args.job else [dict(r) for r in db.execute(
+                "SELECT id,status,created,reason FROM jobs ORDER BY rowid DESC")]
+            if args.job:
+                engine = db.execute("SELECT engine FROM job_versions WHERE job=?", (args.job,)).fetchone()
+                if engine and engine[0] == workflow.ENGINE:
+                    data["stages"] = [dict(id=json.loads(task["meta"])["id"],
+                                           job=json.loads(task["meta"]).get("child_job") or
+                                               (json.loads(task["result"]).get("job") if task["result"] else None),
+                                           status=json.loads(task["result"])["status"] if task["result"] else "pending")
+                                      for task in db.execute("SELECT meta,result FROM tasks WHERE job=? ORDER BY seq", (args.job,))]
+            print(json.dumps(data, indent=2))
+        elif args.cmd == "compare":
+            print(json.dumps(reports.compare(jobs.report_for(db, args.before), jobs.report_for(db, args.after)), indent=2))
+        elif args.cmd == "export":
+            result = reports.render(jobs.report_for(db, args.job), args.format)
+            if args.output:
+                reports.save(args.output, result)
+            else:
+                sys.stdout.write(result)
+    except AuditError as e:
+        if args.cmd == "validate":
+            with db:
+                jobs.event(db, "validation", str(e))
+        print(str(e), file=sys.stderr)
+        return 2
+    finally:
+        db.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+

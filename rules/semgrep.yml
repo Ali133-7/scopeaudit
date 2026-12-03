@@ -1,0 +1,11 @@
+rules:
+  - id: py.requests.disable-verify
+    languages: [python]
+    message: Requests disables TLS certificate verification
+    severity: ERROR
+    pattern: requests.$METHOD(..., verify=False, ...)
+  - id: js.tls.reject-unauthorized
+    languages: [javascript, typescript]
+    message: TLS client explicitly disables certificate verification
+    severity: ERROR
+    pattern: "new https.Agent({..., rejectUnauthorized: false, ...})"

@@ -1,0 +1,11 @@
+[Unit]
+Description=Run approved ScopeAudit API review daily without retrying protection stops
+
+[Timer]
+OnBootSec=5min
+OnCalendar=*-*-* 04:00:00 UTC
+Persistent=true
+Unit=scopeaudit-auto.service
+
+[Install]
+WantedBy=timers.target

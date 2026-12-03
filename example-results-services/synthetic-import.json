@@ -1,0 +1,70 @@
+{
+  "version": "1.9.0",
+  "job": "4cd559f090db4363",
+  "authorization": "LOCAL-SERVICE-DEMO",
+  "started": "2026-12-03T07:55:34+00:00",
+  "finished": "2026-12-03T07:55:34.590601+00:00",
+  "policy": "104f994db30b25c472dd316fc6863e93e9628a6dfa09ed9a3beae58afca0a94f",
+  "scope_sha256": "97e3bdfc2f4f9c7551d95a4ac43f2a2ac145e7b40ea6a1154180f4b2f55c9d12",
+  "scanners": {
+    "nmap": "operator-supplied XML"
+  },
+  "files": 1,
+  "inventory": {
+    "scanned": [
+      {
+        "repo": "network",
+        "path": "operator-supplied Nmap XML",
+        "sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983"
+      }
+    ],
+    "skipped": []
+  },
+  "notes": [
+    "Imported Nmap XML is untrusted data; execution flags and NSE output were ignored.",
+    "Synthetic fixture input: the reported version was not observed on a live service.",
+    "An open port or service banner is inventory, not proof of vulnerability."
+  ],
+  "source_counts": {
+    "network_port_states": {
+      "open": 1,
+      "closed": 0,
+      "filtered": 0,
+      "open|filtered": 0,
+      "unknown": 0
+    }
+  },
+  "network_services": [
+    {
+      "ip": "127.0.0.1",
+      "port": 42505,
+      "protocol": "tcp",
+      "state": "open",
+      "service": "http",
+      "product": "Apache httpd",
+      "version": "2.4.49",
+      "cpes": [
+        "cpe:/a:apache:http_server:2.4.49"
+      ],
+      "method": "operator-supplied",
+      "evidence_id": "nmap-10ec190caa18ed6b12a95ef0",
+      "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983"
+    }
+  ],
+  "next_checks": [
+    {
+      "path": "127.0.0.1/tcp/42505",
+      "type": "public_advisory",
+      "status": "opt_in",
+      "reason": "A versioned CPE permits an explicit public NVD candidate lookup."
+    },
+    {
+      "path": "127.0.0.1/tcp/42505",
+      "type": "web_review",
+      "status": "needs_web_scope",
+      "reason": "A separate exact web_live policy and URL list are required before web-check."
+    }
+  ],
+  "findings": [],
+  "synthetic_input": true
+}

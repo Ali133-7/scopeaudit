@@ -1,0 +1,1773 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "ScopeAudit",
+          "semanticVersion": "1.9.0"
+        }
+      },
+      "properties": {
+        "version": "1.9.0",
+        "job": "c230ce5aa0bb46c1",
+        "authorization": "LOCAL-SERVICE-DEMO",
+        "started": "2026-12-03T07:55:44+00:00",
+        "finished": "2026-12-03T07:55:45.546669+00:00",
+        "policy": "104f994db30b25c472dd316fc6863e93e9628a6dfa09ed9a3beae58afca0a94f",
+        "scope_sha256": "97e3bdfc2f4f9c7551d95a4ac43f2a2ac145e7b40ea6a1154180f4b2f55c9d12",
+        "scanners": {
+          "nmap": "operator-supplied XML",
+          "nvd": "public API"
+        },
+        "files": 1,
+        "inventory": {
+          "scanned": [
+            {
+              "repo": "network",
+              "path": "operator-supplied Nmap XML",
+              "sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983"
+            }
+          ],
+          "skipped": []
+        },
+        "notes": [
+          "Imported Nmap XML is untrusted data; execution flags and NSE output were ignored.",
+          "Synthetic fixture input: the reported version was not observed on a live service.",
+          "An open port or service banner is inventory, not proof of vulnerability.",
+          "CPE matches are candidates only; confirm Nmap fingerprint, vendor build, backports and advisory conditions.",
+          "Synthetic Nmap input: NVD candidates demonstrate the workflow and are not live target findings.",
+          "NVD result list truncated for one CPE; review the official query."
+        ],
+        "source_counts": {
+          "network_port_states": {
+            "open": 1,
+            "closed": 0,
+            "filtered": 0,
+            "open|filtered": 0,
+            "unknown": 0
+          },
+          "nvd_cpes": 1,
+          "nvd_candidates": 20
+        },
+        "network_services": [
+          {
+            "ip": "127.0.0.1",
+            "port": 42505,
+            "protocol": "tcp",
+            "state": "open",
+            "service": "http",
+            "product": "Apache httpd",
+            "version": "2.4.49",
+            "cpes": [
+              "cpe:/a:apache:http_server:2.4.49"
+            ],
+            "method": "operator-supplied",
+            "evidence_id": "nmap-10ec190caa18ed6b12a95ef0",
+            "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983"
+          }
+        ],
+        "next_checks": [
+          {
+            "path": "127.0.0.1/tcp/42505",
+            "type": "public_advisory",
+            "status": "opt_in",
+            "reason": "A versioned CPE permits an explicit public NVD candidate lookup."
+          },
+          {
+            "path": "127.0.0.1/tcp/42505",
+            "type": "web_review",
+            "status": "needs_web_scope",
+            "reason": "A separate exact web_live policy and URL list are required before web-check."
+          }
+        ],
+        "synthetic_input": true,
+        "research_source_job": "4cd559f090db4363",
+        "research_complete": false
+      },
+      "results": [
+        {
+          "ruleId": "NVD-CVE-2006-20001",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "99a55301cc988187ac0737211d5c76cad5fdbc2a64e7bee22176f2608409e6bf"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "99a55301cc988187ac0737211d5c76cad5fdbc2a64e7bee22176f2608409e6bf",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-2f8686065f0d28ae6ba68795",
+                "tool": "NVD",
+                "rule_id": "CVE-2006-20001",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 7.5,
+                  "published": "2023-01-17T20:15:11.177"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2006-20001",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2006-20001",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2021-41524",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "31e0a62ac7e0bb1a06950acccf1c054da289477945acd8e204f64d3788255fd4"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "31e0a62ac7e0bb1a06950acccf1c054da289477945acd8e204f64d3788255fd4",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-431e0c1cdf72971e2bf85974",
+                "tool": "NVD",
+                "rule_id": "CVE-2021-41524",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 7.5,
+                  "published": "2021-10-05T09:15:07.427"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2021-41524",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-41524",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2021-41773",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "cb4aad92af8d122b4fa4fbfd28117d2a7d16a3b154ef4d56c126bc5594434cc5"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "cb4aad92af8d122b4fa4fbfd28117d2a7d16a3b154ef4d56c126bc5594434cc5",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-19df99abac85ca1991303e4e",
+                "tool": "NVD",
+                "rule_id": "CVE-2021-41773",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 9.8,
+                  "published": "2021-10-05T09:15:07.593"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2021-41773",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-41773",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2021-42013",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "5205280f010910324a6d6b8e7b71c6cf4a32c65de7751961ae365bda9eb446b2"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "5205280f010910324a6d6b8e7b71c6cf4a32c65de7751961ae365bda9eb446b2",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-ad957e607567c014cd23b71c",
+                "tool": "NVD",
+                "rule_id": "CVE-2021-42013",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 9.8,
+                  "published": "2021-10-07T16:15:09.270"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2021-42013",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-42013",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2021-44224",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "e4948c4916486e546e286e3dcbd2c5aebf0b09a0b543da789247d3df5a92c31e"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "e4948c4916486e546e286e3dcbd2c5aebf0b09a0b543da789247d3df5a92c31e",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-013820d2b1bf0adec5ff481f",
+                "tool": "NVD",
+                "rule_id": "CVE-2021-44224",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 8.2,
+                  "published": "2021-12-20T12:15:07.393"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2021-44224",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44224",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2021-44790",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "c6cc4bcdd8f509c66124dea9a53568dd204684f35e0318bdc989a66798818f08"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "c6cc4bcdd8f509c66124dea9a53568dd204684f35e0318bdc989a66798818f08",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-cfa7c70465052496578d4a4c",
+                "tool": "NVD",
+                "rule_id": "CVE-2021-44790",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 9.8,
+                  "published": "2021-12-20T12:15:07.440"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2021-44790",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44790",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2022-22719",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "83f05ddb88cea76851f06b8485041813a45df7364f4e70a42840423594105ee0"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "83f05ddb88cea76851f06b8485041813a45df7364f4e70a42840423594105ee0",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-57e39f26f0d5b8f4600a049a",
+                "tool": "NVD",
+                "rule_id": "CVE-2022-22719",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 7.5,
+                  "published": "2022-03-14T11:15:09.023"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2022-22719",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-22719",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2022-22720",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "03a6e1e57feaee7204bbd338efac7b2c4e44601adbef223029ec8602a1402459"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "03a6e1e57feaee7204bbd338efac7b2c4e44601adbef223029ec8602a1402459",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-a3c6fb24e869f5eab035aeda",
+                "tool": "NVD",
+                "rule_id": "CVE-2022-22720",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 9.8,
+                  "published": "2022-03-14T11:15:09.083"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2022-22720",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-22720",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2022-22721",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "1f6e79d2069d0da1d02dce4a5a40329766a2e0a3a116fde467213fd722a3560b"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "1f6e79d2069d0da1d02dce4a5a40329766a2e0a3a116fde467213fd722a3560b",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-191284cd2a0ec824c1485bd9",
+                "tool": "NVD",
+                "rule_id": "CVE-2022-22721",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 9.1,
+                  "published": "2022-03-14T11:15:09.133"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2022-22721",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-22721",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2022-23943",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "333113d0f15952a19ea695c6b0ec618d624788fe8fcb36c457bdf327885b9199"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "333113d0f15952a19ea695c6b0ec618d624788fe8fcb36c457bdf327885b9199",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-281e1ded490ee411de57e09b",
+                "tool": "NVD",
+                "rule_id": "CVE-2022-23943",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 9.8,
+                  "published": "2022-03-14T11:15:09.187"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2022-23943",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-23943",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2022-26377",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "02891eb86ee816dec3494f4b30a1f8aadf1e34405f6746d699fab64492a309ec"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "02891eb86ee816dec3494f4b30a1f8aadf1e34405f6746d699fab64492a309ec",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-99c86da021064f9179d4c298",
+                "tool": "NVD",
+                "rule_id": "CVE-2022-26377",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 7.5,
+                  "published": "2022-06-09T17:15:09.077"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2022-26377",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-26377",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2022-28330",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "badf1276d5d6730a49e5625cf7c988641f57b00e720158470afd914ee827c4e9"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "badf1276d5d6730a49e5625cf7c988641f57b00e720158470afd914ee827c4e9",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-e7956928dea26cbb1f294e84",
+                "tool": "NVD",
+                "rule_id": "CVE-2022-28330",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 5.3,
+                  "published": "2022-06-09T17:15:09.133"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2022-28330",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-28330",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2022-28614",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "1ce8f637e0750103404283a1b1f4ffe0a8cee9fbf25a85bfe80ff89506187610"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "1ce8f637e0750103404283a1b1f4ffe0a8cee9fbf25a85bfe80ff89506187610",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-cd45919663a0dc77d2852412",
+                "tool": "NVD",
+                "rule_id": "CVE-2022-28614",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 5.3,
+                  "published": "2022-06-09T17:15:09.180"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2022-28614",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-28614",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2022-28615",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "906ff1bbced564bfff83eac2c1ea2444d7d3fe2aefc09adba12a7c0492788882"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "906ff1bbced564bfff83eac2c1ea2444d7d3fe2aefc09adba12a7c0492788882",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-a4770295c339f3468d100ee0",
+                "tool": "NVD",
+                "rule_id": "CVE-2022-28615",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 9.1,
+                  "published": "2022-06-09T17:15:09.230"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2022-28615",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-28615",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2022-29404",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "3b0781e0b2a641592ef61cdae48badaeb11d9c57fb6e4d48577d58fe20ac7b11"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "3b0781e0b2a641592ef61cdae48badaeb11d9c57fb6e4d48577d58fe20ac7b11",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-a03fb2b3c204a81d582c9162",
+                "tool": "NVD",
+                "rule_id": "CVE-2022-29404",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 7.5,
+                  "published": "2022-06-09T17:15:09.283"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2022-29404",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-29404",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2022-30556",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "78108f1409981e7427185edd85970c03e0a3e316769bf183416f71864e36bb99"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "78108f1409981e7427185edd85970c03e0a3e316769bf183416f71864e36bb99",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-6253f39d05905a02666d60e9",
+                "tool": "NVD",
+                "rule_id": "CVE-2022-30556",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 7.5,
+                  "published": "2022-06-09T17:15:09.867"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2022-30556",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-30556",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2022-31813",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "ec3427432979774b7bc752d17c826457cbff53f9b1fed87fcec61160864bff23"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "ec3427432979774b7bc752d17c826457cbff53f9b1fed87fcec61160864bff23",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-a66f6de386ea1dbc1ce8d195",
+                "tool": "NVD",
+                "rule_id": "CVE-2022-31813",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 9.8,
+                  "published": "2022-06-09T17:15:09.977"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2022-31813",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-31813",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2022-36760",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "40de251fe5aaf899ca0c2f17af0cca80bcfbe361906774704d92723d85ea99fa"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "40de251fe5aaf899ca0c2f17af0cca80bcfbe361906774704d92723d85ea99fa",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-15dbbf1f0cc86db94704b883",
+                "tool": "NVD",
+                "rule_id": "CVE-2022-36760",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 9.0,
+                  "published": "2023-01-17T20:15:11.580"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2022-36760",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-36760",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2022-37436",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "27df5900a2686aae3ea174b1da5f02cd3816bbb803122513c86fc1027a2f16a8"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "27df5900a2686aae3ea174b1da5f02cd3816bbb803122513c86fc1027a2f16a8",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-899e02866943fdbe1fe0a9c4",
+                "tool": "NVD",
+                "rule_id": "CVE-2022-37436",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 5.3,
+                  "published": "2023-01-17T20:15:11.670"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2022-37436",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-37436",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NVD-CVE-2023-25690",
+          "level": "note",
+          "message": {
+            "text": "NVD returned this CVE for the versioned service CPE; actual build and applicability are unconfirmed. Confirm the installed build and vendor advisory, then patch or remove exposure if affected."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "network/127.0.0.1/tcp/42505"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "d3153b4aaf23a572aecf54bba4a23c695113c401607d72b46462766447b65cdd"
+          },
+          "properties": {
+            "tools": [
+              "Nmap",
+              "NVD"
+            ],
+            "severity": "info",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Confirm the installed build and vendor advisory, then patch or remove exposure if affected.",
+            "model": null,
+            "detail": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+            "finding_id": "d3153b4aaf23a572aecf54bba4a23c695113c401607d72b46462766447b65cdd",
+            "evidence": [
+              {
+                "id": "nmap-10ec190caa18ed6b12a95ef0",
+                "tool": "Nmap",
+                "rule_id": "SERVICE-VERSION",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "approved Nmap XML",
+                "source_sha256": "6b9368f18865bbeb05fbb6137d6529e6a6f3a10740a5ec55514dbb3301f0a983",
+                "facts": {
+                  "service": "http",
+                  "product": "Apache httpd",
+                  "version": "2.4.49",
+                  "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                }
+              },
+              {
+                "id": "nvd-876e5d4315e454089faa7628",
+                "tool": "NVD",
+                "rule_id": "CVE-2023-25690",
+                "file": "127.0.0.1/tcp/42505",
+                "line": null,
+                "source_file": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+                "source_sha256": null,
+                "facts": {
+                  "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                  "cvss_score": 9.8,
+                  "published": "2023-03-07T16:15:09.477"
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "CVE-2023-25690",
+                "source": "NVD CPE candidate",
+                "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-25690",
+                "retrieved": "2026-12-03T07:55:45.520742+00:00",
+                "affected": [
+                  "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*"
+                ],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.service.review",
+              "file": "127.0.0.1/tcp/42505",
+              "control": "Verified vendor applicability",
+              "check": "Confirm the installed build, package backports and vendor advisory for this exact service.",
+              "success_criterion": "An owner documents the affected build and a fixed version, or records why this CVE does not apply."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        }
+      ]
+    }
+  ]
+}

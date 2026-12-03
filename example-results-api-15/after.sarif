@@ -1,0 +1,116 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "ScopeAudit",
+          "semanticVersion": "1.5.0"
+        }
+      },
+      "properties": {
+        "version": "1.5.0",
+        "job": "ab432ccb4be1407c",
+        "authorization": "LOCAL-LOOPBACK-API-DEMO",
+        "started": "2026-12-02T07:47:59+00:00",
+        "finished": "2026-12-02T07:47:59.713989+00:00",
+        "policy": "e657e9201fb6db57d6e0c0a31fdf663cb108922f40dd11ebff1903abd53f9d1e",
+        "scope_sha256": "e6a0b014f1b91c1e15fcffb9a23352e93a67919a62689110cbbef7807c27a31f",
+        "scanners": {
+          "api": "1.2.0"
+        },
+        "files": 0,
+        "notes": [],
+        "inventory": {
+          "scanned": [],
+          "skipped": []
+        },
+        "requests": 12,
+        "checks": [
+          {
+            "id": "owned_object",
+            "type": "access",
+            "status": "passed",
+            "reason": "The owner reads the fixture and the other account is denied.",
+            "evidence_id": "http-e03b212678a8d3ce5485be59",
+            "facts": {
+              "owner_status": 200,
+              "other_status": 403,
+              "owner_fixture_visible": true,
+              "other_fixture_visible": false
+            }
+          },
+          {
+            "id": "search_fixture",
+            "type": "sqli",
+            "status": "passed",
+            "reason": "All probes returned the same fixture visibility.",
+            "evidence_id": "http-d16f44a1d9931fd2b5afa77a",
+            "facts": {
+              "statuses": [
+                200,
+                200,
+                200
+              ],
+              "location": "query",
+              "fixture_visible": [
+                true,
+                true,
+                true
+              ]
+            }
+          },
+          {
+            "id": "search_json_fixture",
+            "type": "sqli",
+            "status": "passed",
+            "reason": "All probes returned the same fixture visibility.",
+            "evidence_id": "http-66e50f718fee0e381ca5b46f",
+            "facts": {
+              "statuses": [
+                200,
+                200,
+                200
+              ],
+              "location": "json",
+              "fixture_visible": [
+                true,
+                true,
+                true
+              ]
+            }
+          },
+          {
+            "id": "reflected_markup",
+            "type": "html_reflection",
+            "status": "passed",
+            "reason": "Inert marker was HTML encoded in the response.",
+            "evidence_id": "http-b05c3dd2f18189fcae09b228",
+            "facts": {
+              "response_status": 200,
+              "html_content_type": true,
+              "raw_markup": false,
+              "encoded_markup": true
+            }
+          },
+          {
+            "id": "stored_note",
+            "type": "stored_xss",
+            "status": "passed",
+            "reason": "The stored fixture is HTML encoded.",
+            "evidence_id": "http-eb9a2c3ef075786737885a0d",
+            "facts": {
+              "create_status": 201,
+              "view_status": 200,
+              "raw_script_element": false,
+              "html_encoded": true,
+              "cleanup_status": 204
+            }
+          }
+        ]
+      },
+      "results": []
+    }
+  ]
+}

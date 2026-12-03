@@ -1,0 +1,71 @@
+{
+  "version": "1.9.0",
+  "job": "21bd373e01d34dee",
+  "authorization": "LOCAL-SERVICE-DEMO",
+  "started": "2026-12-03T07:55:25+00:00",
+  "finished": "2026-12-03T07:55:32.244820+00:00",
+  "policy": "104f994db30b25c472dd316fc6863e93e9628a6dfa09ed9a3beae58afca0a94f",
+  "scope_sha256": "97e3bdfc2f4f9c7551d95a4ac43f2a2ac145e7b40ea6a1154180f4b2f55c9d12",
+  "scanners": {
+    "nmap": "7.94"
+  },
+  "files": 1,
+  "inventory": {
+    "scanned": [
+      {
+        "repo": "network",
+        "path": "127.0.0.1",
+        "sha256": "98ca8abce81b5aa9de3f5119125a0574e3bd8a8ff808d9d8fa09ba06bc86f320",
+        "ports": [
+          42505
+        ]
+      }
+    ],
+    "skipped": []
+  },
+  "notes": [
+    "Exact IPv4 and TCP port allowlists; no user-selected NSE or OS fingerprinting requested. Light version detection may invoke Nmap version-category scripts.",
+    "An open port or service banner is inventory, not proof of vulnerability."
+  ],
+  "source_counts": {
+    "network_port_states": {
+      "open": 1,
+      "closed": 0,
+      "filtered": 0,
+      "open|filtered": 0,
+      "unknown": 0
+    }
+  },
+  "network_services": [
+    {
+      "ip": "127.0.0.1",
+      "port": 42505,
+      "protocol": "tcp",
+      "state": "open",
+      "service": "http",
+      "product": "BaseHTTPServer",
+      "version": "0.6",
+      "cpes": [
+        "cpe:/a:python:python:3.12.3"
+      ],
+      "method": "version-light",
+      "evidence_id": "nmap-522a6a3ba65c8980c01dab6a",
+      "source_sha256": "8ab55c2054a0dd134f0d2a952aff0ce156199909056d0726a9dd6578fd1402f8"
+    }
+  ],
+  "next_checks": [
+    {
+      "path": "127.0.0.1/tcp/42505",
+      "type": "public_advisory",
+      "status": "opt_in",
+      "reason": "A versioned CPE permits an explicit public NVD candidate lookup."
+    },
+    {
+      "path": "127.0.0.1/tcp/42505",
+      "type": "web_review",
+      "status": "needs_web_scope",
+      "reason": "A separate exact web_live policy and URL list are required before web-check."
+    }
+  ],
+  "findings": []
+}

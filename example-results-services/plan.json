@@ -1,0 +1,26 @@
+{
+  "scope_sha256": "97e3bdfc2f4f9c7551d95a4ac43f2a2ac145e7b40ea6a1154180f4b2f55c9d12",
+  "targets": [
+    {
+      "ip": "127.0.0.1",
+      "ports": [
+        42505
+      ],
+      "connect_cost": 1,
+      "version_ceiling": 1
+    }
+  ],
+  "methods": [
+    "connect",
+    "version"
+  ],
+  "max_rate": 5,
+  "scan_delay_ms": 200,
+  "host_timeout_seconds": 30,
+  "max_retries": 0,
+  "nmap_version": "7.94",
+  "notes": [
+    "TCP connect only; no CIDR, DNS expansion, OS guessing, or user-selected NSE scripts. Nmap may run version-category scripts with -sV.",
+    "Light version probes can send multiple service-specific requests; the packet-rate cap is not a strict version-probe cap."
+  ]
+}

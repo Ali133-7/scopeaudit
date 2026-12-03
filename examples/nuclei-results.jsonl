@@ -1,0 +1,2 @@
+{"template-id":"demo-xss-reflection","type":"http","matched-at":"https://app.example.test/api/items?q=fixture","info":{"severity":"medium","tags":["xss"]},"request":"DEMO REQUEST NOT RETAINED","response":"DEMO RESPONSE NOT RETAINED"}
+{"template-id":"demo-config-check","type":"http","matched-at":"https://app.example.test/api/notes","info":{"severity":"low","tags":["config"]}}

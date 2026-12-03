@@ -1,0 +1,4 @@
+https://app.example.test/api/items?q=sample
+https://app.example.test/api/items?id=sample
+https://app.example.test/api/notes
+https://other.example.test/admin

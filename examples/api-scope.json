@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "authorization": {
+    "reference": "",
+    "from": "2000-01-01T00:00:00Z",
+    "until": "2000-01-02T00:00:00Z"
+  },
+  "repos": [{"id": "fixture-api", "root": ".", "directories": ["."], "sources": ["openapi"]}],
+  "provider": {"name": "none"},
+  "limits": {"job_seconds": 120, "task_seconds": 30, "retries": 0},
+  "dynamic": {
+    "base_url": "http://127.0.0.1:8080",
+    "accounts": {
+      "owner": {"role": "owner", "token_env": "SCOPEAUDIT_OWNER_TOKEN"},
+      "peer": {"role": "peer", "token_env": "SCOPEAUDIT_PEER_TOKEN"}
+    },
+    "max_requests": 15,
+    "cases": [
+      {"id": "owned_object", "type": "access", "path": "/fixtures/item1",
+       "owner": "owner", "other": "peer", "denied_status": 403,
+       "fixture_marker": "item1"},
+      {"id": "anonymous_object", "type": "anonymous_access", "path": "/fixtures/public-leak",
+       "owner": "owner", "denied_status": 401, "fixture_marker": "publicleak"},
+      {"id": "search_fixture", "type": "sqli", "path": "/fixtures/search",
+       "account": "owner", "parameter": "q", "fixture_marker": "fixturemarker"},
+      {"id": "search_json_fixture", "type": "sqli", "path": "/fixtures/search-json",
+       "account": "owner", "parameter": "q", "fixture_marker": "fixturemarker", "location": "json"},
+      {"id": "reflected_markup", "type": "html_reflection", "path": "/fixtures/reflect",
+       "account": "owner", "parameter": "q"},
+      {"id": "required_headers", "type": "headers", "path": "/fixtures/headers",
+       "account": "owner", "required_headers": ["x-content-type-options", "referrer-policy"]},
+      {"id": "stored_note", "type": "stored_xss", "write_path": "/fixtures/notes",
+       "read_path": "/fixtures/notes/{id}", "delete_path": "/fixtures/notes/{id}",
+       "writer": "owner", "viewer": "peer", "field": "body"},
+      {"id": "dom_review", "type": "manual", "path": "/fixtures/manual-review",
+       "method": "GET", "category": "dom_xss", "accounts": []}
+    ]
+  }
+}

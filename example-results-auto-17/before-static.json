@@ -1,0 +1,103 @@
+{
+  "version": "1.1.0",
+  "job": "39f7da8c74d0445a",
+  "authorization": "LOCAL-AUTO-LOOPBACK-DEMO",
+  "started": "2026-12-02T16:29:26+00:00",
+  "finished": "2026-12-02T16:29:26+00:00",
+  "policy": "8fe2aa2fcbb0b37d8359327644cbf3fd29e606ec426f4f461f1c96659c934783",
+  "scope_sha256": "f5b55bd721459a1525ccb63acaf447797085acbe3abf3f5339b3ae2cad7f9bba",
+  "scanners": {
+    "bandit": "1.9.4",
+    "detect-secrets": "1.5.0",
+    "pip-audit": "2.10.1",
+    "PyYAML": "6.0.4",
+    "semgrep": "1.187.0",
+    "osv-scanner": "2.7.1"
+  },
+  "files": 1,
+  "inventory": {
+    "scanned": [
+      {
+        "repo": "fixture-api",
+        "path": "openapi.yaml",
+        "sha256": "92d6ffdf8cfc41533061526c8600b64b36be4a3998a27cdbd1a16491b5f4ad46",
+        "kind": "openapi",
+        "proof": {}
+      }
+    ],
+    "skipped": [
+      {
+        "repo": "fixture-api",
+        "path": "web-scope.json",
+        "reason": "Unsupported or unauthorized source category"
+      },
+      {
+        "repo": "fixture-api",
+        "path": "verify_demo.py",
+        "reason": "Unsupported or unauthorized source category"
+      },
+      {
+        "repo": "fixture-api",
+        "path": "run_api_demo.py",
+        "reason": "Unsupported or unauthorized source category"
+      },
+      {
+        "repo": "fixture-api",
+        "path": "archived-urls.txt",
+        "reason": "Unsupported or unauthorized source category"
+      },
+      {
+        "repo": "fixture-api",
+        "path": "make_demo.py",
+        "reason": "Unsupported or unauthorized source category"
+      },
+      {
+        "repo": "fixture-api",
+        "path": "auto-scope.json",
+        "reason": "Unsupported or unauthorized source category"
+      },
+      {
+        "repo": "fixture-api",
+        "path": "local-scope.json",
+        "reason": "Unsupported or unauthorized source category"
+      },
+      {
+        "repo": "fixture-api",
+        "path": "nuclei-results.jsonl",
+        "reason": "Unsupported or unauthorized source category"
+      },
+      {
+        "repo": "fixture-api",
+        "path": "zap-results.json",
+        "reason": "Unsupported or unauthorized source category"
+      },
+      {
+        "repo": "fixture-api",
+        "path": "semver-advisory.json",
+        "reason": "Unsupported or unauthorized source category"
+      },
+      {
+        "repo": "fixture-api",
+        "path": "api-scope.json",
+        "reason": "Unsupported or unauthorized source category"
+      },
+      {
+        "repo": "fixture-api",
+        "path": "github-scope.json",
+        "reason": "Unsupported or unauthorized source category"
+      },
+      {
+        "repo": "fixture-api",
+        "path": "run_auto_demo.py",
+        "reason": "Unsupported or unauthorized source category"
+      },
+      {
+        "repo": "fixture-api",
+        "path": "api_fixture.py",
+        "reason": "Unsupported or unauthorized source category"
+      }
+    ]
+  },
+  "notes": [],
+  "findings": []
+}

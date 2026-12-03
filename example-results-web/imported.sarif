@@ -1,0 +1,262 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "ScopeAudit",
+          "semanticVersion": "1.4.0"
+        }
+      },
+      "properties": {
+        "version": "1.4.0",
+        "job": "example-web-import",
+        "authorization": "LOCAL-WEB-FIXTURE",
+        "started": "2026-12-01T22:20:41.098583+00:00",
+        "finished": "2026-12-01T22:20:41.098583+00:00",
+        "policy": "4b9be45019de41acfa65881ffaa59273fcc6d899c017e3bc2168e6f44fb07124",
+        "scope_sha256": "example-scope-sha256",
+        "scanners": {
+          "nuclei-jsonl": "operator-supplied",
+          "zap-json": "operator-supplied"
+        },
+        "files": 2,
+        "notes": [
+          "External tool observations require human review; request and response bodies were discarded."
+        ],
+        "inventory": {
+          "scanned": [
+            {
+              "repo": "web",
+              "path": "operator-supplied nuclei-jsonl",
+              "sha256": "8d64730ce06a2d39884ec350037445c2b1def5dece1451d7d75880386d8e44bd"
+            },
+            {
+              "repo": "web",
+              "path": "operator-supplied zap-json",
+              "sha256": "38683a3e96ae68b82ef28650bf41ffd75ccbdbdcc8ffbc22b506e0454bc3fd3d"
+            }
+          ],
+          "skipped": []
+        },
+        "source_counts": {
+          "nuclei-jsonl": {
+            "accepted": 2,
+            "out_of_scope": 0,
+            "invalid": 0,
+            "duplicate": 0
+          },
+          "zap-json": {
+            "accepted": 1,
+            "out_of_scope": 0,
+            "invalid": 0,
+            "duplicate": 0
+          }
+        },
+        "correlations": [
+          {
+            "host": "app.example.test",
+            "path": "/api/items",
+            "parameter": "q",
+            "category": "xss",
+            "evidence_refs": [
+              "web-c7457207583b3444351c184c",
+              "web-d689ecdf882e62cf5e55119f"
+            ],
+            "api_checks": [],
+            "status": "needs_review"
+          },
+          {
+            "host": "app.example.test",
+            "path": "/api/notes",
+            "parameter": null,
+            "category": "other",
+            "evidence_refs": [
+              "web-91e5b86a50a599a545e2972f"
+            ],
+            "api_checks": [],
+            "status": "needs_review"
+          }
+        ]
+      },
+      "results": [
+        {
+          "ruleId": "ZAP-40012",
+          "level": "warning",
+          "message": {
+            "text": "ZAP reported a xss observation; review its rule and application context. Review context-aware output encoding and validate the finding on an approved fixture."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "web/app.example.test/api/items"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "ac5c90fee1c96638e24044438095979ebd19404c0f7c54949f9fd3ec8c951ea0"
+          },
+          "properties": {
+            "tools": [
+              "ZAP"
+            ],
+            "severity": "medium",
+            "confidence": "medium",
+            "asvs": [
+              "v5.0.0-1.2.1"
+            ],
+            "fix": "Review context-aware output encoding and validate the finding on an approved fixture.",
+            "model": null,
+            "detail": "",
+            "finding_id": "ac5c90fee1c96638e24044438095979ebd19404c0f7c54949f9fd3ec8c951ea0",
+            "evidence": [
+              {
+                "id": "web-d689ecdf882e62cf5e55119f",
+                "tool": "ZAP",
+                "rule_id": "40012",
+                "file": "app.example.test/api/items",
+                "line": null,
+                "source_file": "operator-supplied zap-json",
+                "source_sha256": "38683a3e96ae68b82ef28650bf41ffd75ccbdbdcc8ffbc22b506e0454bc3fd3d",
+                "facts": {
+                  "category": "xss",
+                  "parameter": "q",
+                  "api_checks": []
+                }
+              }
+            ],
+            "references": [],
+            "verification_plan": {
+              "template_id": "manual.review",
+              "file": "app.example.test/api/items",
+              "control": "v5.0.0-1.2.1",
+              "check": "Inspect the cited source location and apply this rule's remediation: Review context-aware output encoding and validate the finding on an approved fixture.",
+              "success_criterion": "An owner confirms the reviewed change and records a passing check against this file."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NUCLEI-demo-xss-reflection",
+          "level": "warning",
+          "message": {
+            "text": "Nuclei reported a xss observation; review its rule and application context. Review context-aware output encoding and validate the finding on an approved fixture."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "web/app.example.test/api/items"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "4e1257b87b64903f306bd3dff5122bf9b4b158e389273ac438a4c49414003ffa"
+          },
+          "properties": {
+            "tools": [
+              "Nuclei"
+            ],
+            "severity": "medium",
+            "confidence": "low",
+            "asvs": [
+              "v5.0.0-1.2.1"
+            ],
+            "fix": "Review context-aware output encoding and validate the finding on an approved fixture.",
+            "model": null,
+            "detail": "",
+            "finding_id": "4e1257b87b64903f306bd3dff5122bf9b4b158e389273ac438a4c49414003ffa",
+            "evidence": [
+              {
+                "id": "web-c7457207583b3444351c184c",
+                "tool": "Nuclei",
+                "rule_id": "demo-xss-reflection",
+                "file": "app.example.test/api/items",
+                "line": null,
+                "source_file": "operator-supplied nuclei-jsonl",
+                "source_sha256": "8d64730ce06a2d39884ec350037445c2b1def5dece1451d7d75880386d8e44bd",
+                "facts": {
+                  "category": "xss",
+                  "parameter": "q",
+                  "api_checks": []
+                }
+              }
+            ],
+            "references": [],
+            "verification_plan": {
+              "template_id": "manual.review",
+              "file": "app.example.test/api/items",
+              "control": "v5.0.0-1.2.1",
+              "check": "Inspect the cited source location and apply this rule's remediation: Review context-aware output encoding and validate the finding on an approved fixture.",
+              "success_criterion": "An owner confirms the reviewed change and records a passing check against this file."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "NUCLEI-demo-config-check",
+          "level": "note",
+          "message": {
+            "text": "Nuclei reported a other observation; review its rule and application context. Review the scanner rule, application context and a safe local verification plan."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "web/app.example.test/api/notes"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "d1eb92922406ae69be9e234de3f4b3e9137c89a6ac2e7b9716c4dfb24c3384ab"
+          },
+          "properties": {
+            "tools": [
+              "Nuclei"
+            ],
+            "severity": "low",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Review the scanner rule, application context and a safe local verification plan.",
+            "model": null,
+            "detail": "",
+            "finding_id": "d1eb92922406ae69be9e234de3f4b3e9137c89a6ac2e7b9716c4dfb24c3384ab",
+            "evidence": [
+              {
+                "id": "web-91e5b86a50a599a545e2972f",
+                "tool": "Nuclei",
+                "rule_id": "demo-config-check",
+                "file": "app.example.test/api/notes",
+                "line": null,
+                "source_file": "operator-supplied nuclei-jsonl",
+                "source_sha256": "8d64730ce06a2d39884ec350037445c2b1def5dece1451d7d75880386d8e44bd",
+                "facts": {
+                  "category": "other",
+                  "parameter": null,
+                  "api_checks": []
+                }
+              }
+            ],
+            "references": [],
+            "verification_plan": {
+              "template_id": "manual.review",
+              "file": "app.example.test/api/notes",
+              "control": "NUCLEI-demo-config-check",
+              "check": "Inspect the cited source location and apply this rule's remediation: Review the scanner rule, application context and a safe local verification plan.",
+              "success_criterion": "An owner confirms the reviewed change and records a passing check against this file."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        }
+      ]
+    }
+  ]
+}

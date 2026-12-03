@@ -1,0 +1,150 @@
+{
+  "source_sha256": "7693d5384ac05c7fbac0e2f1a962bc9ac428da0145bad1f3fce7c9a1fcf66f70",
+  "counts": {
+    "accepted": 3,
+    "duplicate": 0,
+    "out_of_scope": 1,
+    "invalid": 0
+  },
+  "routes": [
+    {
+      "host": "app.example.test",
+      "path": "/api/items",
+      "parameters": [
+        "q"
+      ],
+      "source_sha256": "7693d5384ac05c7fbac0e2f1a962bc9ac428da0145bad1f3fce7c9a1fcf66f70",
+      "source": "waybackurls",
+      "candidate": "query-review",
+      "approved_cases": [],
+      "api_checks": []
+    },
+    {
+      "host": "app.example.test",
+      "path": "/api/items",
+      "parameters": [
+        "id"
+      ],
+      "source_sha256": "7693d5384ac05c7fbac0e2f1a962bc9ac428da0145bad1f3fce7c9a1fcf66f70",
+      "source": "waybackurls",
+      "candidate": "query-review",
+      "approved_cases": [],
+      "api_checks": []
+    },
+    {
+      "host": "app.example.test",
+      "path": "/api/notes",
+      "parameters": [],
+      "source_sha256": "7693d5384ac05c7fbac0e2f1a962bc9ac428da0145bad1f3fce7c9a1fcf66f70",
+      "source": "waybackurls",
+      "candidate": "route-review",
+      "approved_cases": [],
+      "api_checks": []
+    }
+  ],
+  "stages": [
+    {
+      "id": "collect",
+      "tools": [
+        "waybackurls",
+        "katana"
+      ],
+      "mode": "operator-supplied",
+      "rule": "Import an operator-provided list; never treat archived URLs as live authorization."
+    },
+    {
+      "id": "filter",
+      "tools": [
+        "scopeaudit-web"
+      ],
+      "mode": "completed",
+      "rule": "Exact hosts and approved path prefixes; strip query values and deduplicate."
+    },
+    {
+      "id": "triage",
+      "tools": [
+        "kxss"
+      ],
+      "mode": "manual-decision",
+      "rule": "Parameter reflections are leads only; kxss is an incomplete prototype with false positives."
+    },
+    {
+      "id": "validate",
+      "tools": [
+        "scopeaudit-api",
+        "sqlmap",
+        "zap",
+        "nuclei"
+      ],
+      "mode": "manual-decision",
+      "rule": "Only a declared fixture case may be run by ScopeAudit. External active checks need a separate template, target and request budget."
+    },
+    {
+      "id": "report",
+      "tools": [
+        "scopeaudit-web",
+        "scopeaudit-api"
+      ],
+      "mode": "planned",
+      "rule": "Promote a lead only after evidence review and a reproducible approved check."
+    }
+  ],
+  "tools": [
+    {
+      "id": "scopeaudit-web",
+      "name": "ScopeAudit web intake",
+      "license": "Project code",
+      "mode": "built-in",
+      "docs": "docs/web-methodology.md"
+    },
+    {
+      "id": "scopeaudit-api",
+      "name": "ScopeAudit API",
+      "license": "Project code",
+      "mode": "built-in",
+      "docs": "README.md#authorized-fixture-api-tests-in-12"
+    },
+    {
+      "id": "sqlmap",
+      "name": "sqlmap",
+      "license": "GPL-2.0-or-later with upstream exceptions",
+      "mode": "operator-run",
+      "docs": "https://github.com/sqlmapproject/sqlmap/wiki/usage"
+    },
+    {
+      "id": "zap",
+      "name": "OWASP ZAP",
+      "license": "Apache-2.0",
+      "mode": "operator-run",
+      "docs": "https://www.zaproxy.org/docs/api/"
+    },
+    {
+      "id": "waybackurls",
+      "name": "waybackurls",
+      "license": "No license declared in reviewed upstream repository",
+      "mode": "operator-run",
+      "docs": "https://github.com/tomnomnom/waybackurls"
+    },
+    {
+      "id": "kxss",
+      "name": "kxss",
+      "license": "No license declared in reviewed upstream repository",
+      "mode": "operator-run",
+      "docs": "https://github.com/tomnomnom/hacks/blob/master/kxss/README.mkd"
+    },
+    {
+      "id": "katana",
+      "name": "Katana",
+      "license": "MIT",
+      "mode": "operator-run",
+      "docs": "https://github.com/projectdiscovery/katana"
+    },
+    {
+      "id": "nuclei",
+      "name": "Nuclei",
+      "license": "MIT",
+      "mode": "operator-run",
+      "docs": "https://github.com/projectdiscovery/nuclei"
+    }
+  ]
+}

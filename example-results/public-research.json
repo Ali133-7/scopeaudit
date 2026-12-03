@@ -1,0 +1,146 @@
+[
+  {
+    "id": "GHSA-c2qf-rxjj-qqgw",
+    "source": "OSV",
+    "url": "https://osv.dev/vulnerability/GHSA-c2qf-rxjj-qqgw",
+    "retrieved": "2026-11-30T20:54:37+00:00",
+    "affected": [
+      {
+        "package": "semver",
+        "ecosystem": "npm",
+        "type": "SEMVER",
+        "events": [
+          {
+            "introduced": "7.0.0"
+          },
+          {
+            "fixed": "7.5.2"
+          }
+        ]
+      },
+      {
+        "package": "semver",
+        "ecosystem": "npm",
+        "type": "SEMVER",
+        "events": [
+          {
+            "introduced": "6.0.0"
+          },
+          {
+            "fixed": "6.3.1"
+          }
+        ]
+      },
+      {
+        "package": "semver",
+        "ecosystem": "npm",
+        "type": "SEMVER",
+        "events": [
+          {
+            "introduced": "2.0.0-alpha"
+          },
+          {
+            "fixed": "5.7.2"
+          }
+        ]
+      }
+    ],
+    "fixed": [
+      "5.7.2",
+      "6.3.1",
+      "7.5.2"
+    ],
+    "aliases": [
+      "CVE-2022-25883"
+    ]
+  },
+  {
+    "id": "GHSA-c2qf-rxjj-qqgw",
+    "source": "GitHub Advisory Database",
+    "url": "https://github.com/advisories/GHSA-c2qf-rxjj-qqgw",
+    "retrieved": "2026-11-30T20:54:37+00:00",
+    "affected": [
+      {
+        "package": "semver",
+        "ecosystem": "npm",
+        "range": ">= 7.0.0, < 7.5.2",
+        "fixed": "7.5.2"
+      },
+      {
+        "package": "semver",
+        "ecosystem": "npm",
+        "range": ">= 6.0.0, < 6.3.1",
+        "fixed": "6.3.1"
+      },
+      {
+        "package": "semver",
+        "ecosystem": "npm",
+        "range": ">= 2.0.0-alpha, < 5.7.2",
+        "fixed": "5.7.2"
+      }
+    ],
+    "fixed": [
+      "5.7.2",
+      "6.3.1",
+      "7.5.2"
+    ]
+  },
+  {
+    "id": "GHSA-c2qf-rxjj-qqgw",
+    "source": "Maintainer release",
+    "url": "https://github.com/npm/node-semver/releases/tag/v5.7.2",
+    "retrieved": "2026-11-30T20:54:42+00:00",
+    "release": "5.7.2",
+    "published": "2023-07-10T20:00:27Z",
+    "affected": [],
+    "fixed": []
+  },
+  {
+    "id": "GHSA-c2qf-rxjj-qqgw",
+    "source": "Maintainer release",
+    "url": "https://github.com/npm/node-semver/releases/tag/v6.3.1",
+    "retrieved": "2026-11-30T20:54:44+00:00",
+    "release": "6.3.1",
+    "published": "2023-07-10T22:40:28Z",
+    "affected": [],
+    "fixed": []
+  },
+  {
+    "id": "GHSA-c2qf-rxjj-qqgw",
+    "source": "Maintainer release",
+    "url": "https://github.com/npm/node-semver/releases/tag/v7.5.2",
+    "retrieved": "2026-11-30T20:54:45+00:00",
+    "release": "7.5.2",
+    "published": "2023-06-15T20:25:42Z",
+    "affected": [],
+    "fixed": []
+  },
+  {
+    "id": "CVE-2022-25883",
+    "source": "Official CNA record",
+    "url": "https://cveawg.mitre.org/api/cve/CVE-2022-25883",
+    "retrieved": "2026-11-30T20:54:48+00:00",
+    "affected": [
+      {
+        "product": "semver",
+        "versions": [
+          {
+            "version": "0",
+            "lessThan": "7.5.2",
+            "status": "affected"
+          }
+        ]
+      }
+    ],
+    "fixed": []
+  },
+  {
+    "id": "npm/semver@7.5.1",
+    "source": "OSV package query",
+    "url": "https://api.osv.dev/v1/query",
+    "retrieved": "2026-11-30T20:54:48+00:00",
+    "affected": [],
+    "fixed": [],
+    "matched": 1
+  }
+]

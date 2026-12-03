@@ -1,0 +1,144 @@
+{
+  "version": "1.6.0",
+  "job": "a87eb941d197444d",
+  "authorization": "LOCAL-LOOPBACK-API-DEMO",
+  "started": "2026-12-02T08:14:36+00:00",
+  "finished": "2026-12-02T08:14:36.757061+00:00",
+  "policy": "ac012752f75da42a61ef0d7667ce2537c726bd7a125c576aa2f4249f09d3b6d6",
+  "scope_sha256": "4ff84acfc3b244443ee6ab462e8986d9362843ce7f6270673ca4309e358bb7fa",
+  "scanners": {
+    "api": "1.2.0"
+  },
+  "files": 0,
+  "notes": [],
+  "inventory": {
+    "scanned": [],
+    "skipped": []
+  },
+  "requests": 15,
+  "checks": [
+    {
+      "id": "owned_object",
+      "type": "access",
+      "status": "passed",
+      "reason": "The owner reads the fixture and the other account is denied.",
+      "evidence_id": "http-e03b212678a8d3ce5485be59",
+      "facts": {
+        "owner_status": 200,
+        "other_status": 403,
+        "owner_fixture_visible": true,
+        "other_fixture_visible": false
+      }
+    },
+    {
+      "id": "anonymous_object",
+      "type": "anonymous_access",
+      "status": "passed",
+      "reason": "Owner reads the fixture and the anonymous request is denied.",
+      "evidence_id": "http-99c4430ddfee3732982421ce",
+      "facts": {
+        "owner_status": 200,
+        "anonymous_status": 401,
+        "owner_fixture_visible": true,
+        "anonymous_fixture_visible": false
+      }
+    },
+    {
+      "id": "search_fixture",
+      "type": "sqli",
+      "status": "passed",
+      "reason": "All probes returned the same fixture visibility.",
+      "evidence_id": "http-d16f44a1d9931fd2b5afa77a",
+      "facts": {
+        "statuses": [
+          200,
+          200,
+          200
+        ],
+        "location": "query",
+        "fixture_visible": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "search_json_fixture",
+      "type": "sqli",
+      "status": "passed",
+      "reason": "All probes returned the same fixture visibility.",
+      "evidence_id": "http-66e50f718fee0e381ca5b46f",
+      "facts": {
+        "statuses": [
+          200,
+          200,
+          200
+        ],
+        "location": "json",
+        "fixture_visible": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "reflected_markup",
+      "type": "html_reflection",
+      "status": "passed",
+      "reason": "Inert marker was HTML encoded in the response.",
+      "evidence_id": "http-b05c3dd2f18189fcae09b228",
+      "facts": {
+        "response_status": 200,
+        "html_content_type": true,
+        "raw_markup": false,
+        "encoded_markup": true
+      }
+    },
+    {
+      "id": "required_headers",
+      "type": "headers",
+      "status": "passed",
+      "reason": "Declared response headers are present.",
+      "evidence_id": "http-32c8f111b54244368bca987f",
+      "facts": {
+        "response_status": 200,
+        "required_headers": [
+          "referrer-policy",
+          "x-content-type-options"
+        ],
+        "missing_headers": []
+      }
+    },
+    {
+      "id": "stored_note",
+      "type": "stored_xss",
+      "status": "passed",
+      "reason": "The stored fixture is HTML encoded.",
+      "evidence_id": "http-eb9a2c3ef075786737885a0d",
+      "facts": {
+        "create_status": 201,
+        "view_status": 200,
+        "raw_script_element": false,
+        "html_encoded": true,
+        "cleanup_status": 204
+      }
+    },
+    {
+      "id": "dom_review",
+      "type": "manual",
+      "status": "needs_review",
+      "reason": "This category requires application-specific human evidence.",
+      "evidence_id": null,
+      "facts": {
+        "category": "dom_xss",
+        "method": "GET",
+        "path": "/fixtures/manual-review",
+        "review_step": "Trace a controlled marker from a browser input to DOM sinks in an isolated test browser.",
+        "success_criterion": "Record the sink and browser result without exposing another user's data."
+      }
+    }
+  ],
+  "findings": []
+}

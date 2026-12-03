@@ -1,0 +1,68 @@
+{
+  "version": "1.2.0",
+  "job": "e87fd16b97624bc1",
+  "authorization": "LOCAL-API-FIXTURE",
+  "started": "2026-12-01T17:37:58+00:00",
+  "finished": "2026-12-01T17:37:58.529997+00:00",
+  "policy": "0e16d2934f92bb4a9a467abaa8f1956cb48d6c89b5c578c53af487f6eeae05a7",
+  "scope_sha256": "95b66acc886136837c4e39ce8f676fa32b719594dc102a1728d560bd72488486",
+  "scanners": {
+    "api": "1.2.0"
+  },
+  "files": 0,
+  "notes": [],
+  "inventory": {
+    "scanned": [],
+    "skipped": []
+  },
+  "requests": 8,
+  "checks": [
+    {
+      "id": "object",
+      "type": "access",
+      "status": "passed",
+      "reason": "The owner reads the fixture and the other account is denied.",
+      "evidence_id": "http-f288c0e31dfe4b58f715d1a5",
+      "facts": {
+        "owner_status": 200,
+        "other_status": 403,
+        "owner_fixture_visible": true,
+        "other_fixture_visible": false
+      }
+    },
+    {
+      "id": "search",
+      "type": "sqli",
+      "status": "passed",
+      "reason": "All probes returned the same fixture visibility.",
+      "evidence_id": "http-1caf51d09df80f29d16654f1",
+      "facts": {
+        "statuses": [
+          200,
+          200,
+          200
+        ],
+        "fixture_visible": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "note",
+      "type": "stored_xss",
+      "status": "passed",
+      "reason": "The stored fixture is HTML encoded.",
+      "evidence_id": "http-e3d446268df0d324773bf3f3",
+      "facts": {
+        "create_status": 201,
+        "view_status": 200,
+        "raw_script_element": false,
+        "html_encoded": true,
+        "cleanup_status": 204
+      }
+    }
+  ],
+  "findings": []
+}

@@ -1,0 +1,464 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "ScopeAudit",
+          "semanticVersion": "2.0.0"
+        }
+      },
+      "properties": {
+        "version": "2.0.0",
+        "job": "de1d0cb1e5764ab8",
+        "authorization": "LOCAL-WORKFLOW-DEMO",
+        "started": "2026-12-03T08:35:57+00:00",
+        "finished": "2026-12-03T08:35:58+00:00",
+        "policy": "146f5fc708d41769905c816b93238d6d148ced49a330b9a92e09e13afa39e2c8",
+        "scope_sha256": "a625821e8bd4fa68c1d71c8967fd4c26d236e21de3c57e81b7ab6891ce6dec10",
+        "scanners": {
+          "nmap": "7.94",
+          "bandit": "1.9.4",
+          "detect-secrets": "1.5.0",
+          "pip-audit": "2.10.1",
+          "PyYAML": "6.0.4",
+          "web": "1.8.0-web-check"
+        },
+        "files": 3,
+        "inventory": {
+          "scanned": [
+            {
+              "repo": "network",
+              "path": "127.0.0.1",
+              "sha256": "03041201dc75197f1bce7050b1a21dcdc45f36cf056fc12a01e51e753983bee2",
+              "ports": [
+                36145
+              ]
+            },
+            {
+              "repo": "sample",
+              "path": "client.py",
+              "sha256": "2e191dc2a056aae96be11f3dde83556982078c6e103dc11309ffe89e4a81409c",
+              "kind": "source",
+              "proof": {}
+            },
+            {
+              "repo": "web-live",
+              "path": "approved URL list",
+              "sha256": "6015487bf3b88df553aef0c5842fc5ed7502ef6feb6e6f889bb9ce5b0d5d165e"
+            }
+          ],
+          "skipped": [
+            {
+              "repo": "workflow",
+              "path": "approved URL list/out_of_scope",
+              "reason": "1 input URL(s) excluded: out of scope."
+            },
+            {
+              "repo": "workflow",
+              "path": "service_research",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "repo": "workflow",
+              "path": "api_test",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "repo": "workflow",
+              "path": "web_import",
+              "reason": "Stage omitted from the approved workflow policy."
+            }
+          ]
+        },
+        "notes": [
+          "service_scan: Exact IPv4 and TCP port allowlists; no user-selected NSE or OS fingerprinting requested. Light version detection may invoke Nmap version-category scripts.",
+          "service_scan: An open port or service banner is inventory, not proof of vulnerability.",
+          "web_check: Findings are leads on approved read-only requests; browser and business context require review."
+        ],
+        "source_counts": {
+          "stage_findings": {
+            "service_scan": 0,
+            "static": 1,
+            "web_check": 2
+          },
+          "stage_inputs": {
+            "service_scan": {
+              "network_port_states": {
+                "open": 1,
+                "closed": 0,
+                "filtered": 0,
+                "open|filtered": 0,
+                "unknown": 0
+              }
+            },
+            "static": {},
+            "web_check": {
+              "accepted": 1,
+              "duplicate": 0,
+              "out_of_scope": 1,
+              "invalid": 0
+            }
+          }
+        },
+        "requests": 2,
+        "checks": [
+          {
+            "id": "web_f5dd5a00b20d0348",
+            "type": "web_baseline",
+            "status": "failed",
+            "reason": "Declared header names missing.",
+            "evidence_id": "web-http-b08b43a8919707b1ddacde28",
+            "facts": {
+              "response_status": 200,
+              "content_type": "text/html",
+              "required_headers": [
+                "x-content-type-options"
+              ],
+              "missing_headers": [
+                "x-content-type-options"
+              ]
+            }
+          },
+          {
+            "id": "web_f5dd5a00b20d0348_q",
+            "type": "web_reflection",
+            "status": "failed",
+            "reason": "Inert markup appeared raw in HTML; inspect browser context.",
+            "evidence_id": "web-http-850c6514d2f3efcae2b63628",
+            "facts": {
+              "response_status": 200,
+              "html_content_type": true,
+              "parameter": "q",
+              "raw_markup": true,
+              "encoded_markup": false
+            }
+          }
+        ],
+        "workflow_plan": {
+          "target": "127.0.0.1",
+          "selected": [
+            {
+              "id": "service_scan",
+              "tool": "Nmap",
+              "limits": {
+                "targets": [
+                  {
+                    "ip": "127.0.0.1",
+                    "ports": [
+                      36145
+                    ],
+                    "connect_cost": 1,
+                    "version_ceiling": 0
+                  }
+                ],
+                "methods": [
+                  "connect"
+                ],
+                "max_rate": 5,
+                "scan_delay_ms": 200,
+                "host_timeout_seconds": 30,
+                "max_retries": 0,
+                "nmap_version": "7.94",
+                "notes": [
+                  "TCP connect only; no CIDR, DNS expansion, OS guessing, or user-selected NSE scripts. Nmap may run version-category scripts with -sV.",
+                  "Light version probes can send multiple service-specific requests; the packet-rate cap is not a strict version-probe cap."
+                ]
+              }
+            },
+            {
+              "id": "static",
+              "tool": "ScopeAudit static scanners"
+            },
+            {
+              "id": "web_check",
+              "tool": "ScopeAudit web",
+              "request_cost": 2,
+              "selected_routes": [
+                {
+                  "id": "web_f5dd5a00b20d0348",
+                  "host": "127.0.0.1",
+                  "path": "/fixtures/reflect",
+                  "parameters": [
+                    "q"
+                  ],
+                  "request_cost": 2
+                }
+              ]
+            }
+          ],
+          "skipped": [
+            {
+              "id": "service_research",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "id": "api_test",
+              "reason": "Stage omitted from the approved workflow policy."
+            },
+            {
+              "id": "web_import",
+              "reason": "Stage omitted from the approved workflow policy."
+            }
+          ],
+          "inputs": {
+            "urls": {
+              "sha256": "6015487bf3b88df553aef0c5842fc5ed7502ef6feb6e6f889bb9ce5b0d5d165e"
+            },
+            "nuclei": null,
+            "zap": null
+          },
+          "online_research": false,
+          "notes": [
+            "Application-owned stage order; imported files and scanner output are data.",
+            "A service port can gate a separately approved web/API stage but cannot expand its scope."
+          ]
+        },
+        "workflow_stages": [
+          {
+            "id": "service_scan",
+            "tool": "Nmap",
+            "status": "completed",
+            "job": "f4509df99f4f4d12",
+            "findings": 0,
+            "requests": 0
+          },
+          {
+            "id": "static",
+            "tool": "ScopeAudit static scanners",
+            "status": "completed",
+            "job": "b51004970b10494d",
+            "findings": 1,
+            "requests": 0
+          },
+          {
+            "id": "web_check",
+            "tool": "ScopeAudit web",
+            "status": "completed",
+            "job": "fc23cbcde3ca442e",
+            "findings": 2,
+            "requests": 2
+          }
+        ],
+        "workflow_links": [],
+        "network_services": [
+          {
+            "ip": "127.0.0.1",
+            "port": 36145,
+            "protocol": "tcp",
+            "state": "open",
+            "service": null,
+            "product": null,
+            "version": null,
+            "cpes": [],
+            "method": "connect",
+            "evidence_id": "nmap-6925036400cf2b19e8e40915",
+            "source_sha256": "47850ed0a9f118e18d5427f1ec2e8b616c4419c41f0d2d7cc323f828f554f0fa"
+          }
+        ]
+      },
+      "results": [
+        {
+          "ruleId": "B501",
+          "level": "error",
+          "message": {
+            "text": "A request explicitly disables certificate verification. Enable certificate verification and configure a trusted CA bundle."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sample/client.py"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "07247ab6062f0ca99f4262da7d112ca6ca125b4de3bf069324faacc7d75f3422"
+          },
+          "properties": {
+            "tools": [
+              "Bandit"
+            ],
+            "severity": "high",
+            "confidence": "high",
+            "asvs": [
+              "v5.0.0-12.3.2"
+            ],
+            "fix": "Enable certificate verification and configure a trusted CA bundle.",
+            "model": null,
+            "detail": "",
+            "finding_id": "07247ab6062f0ca99f4262da7d112ca6ca125b4de3bf069324faacc7d75f3422",
+            "evidence": [
+              {
+                "tool": "Bandit",
+                "rule_id": "B501",
+                "file": "client.py",
+                "line": 2,
+                "column": 1,
+                "source_file": "client.py",
+                "source_sha256": "2e191dc2a056aae96be11f3dde83556982078c6e103dc11309ffe89e4a81409c",
+                "id": "ev-10890d9203b4b07b751a88f37669193e"
+              }
+            ],
+            "references": [
+              {
+                "id": "ASVS-5.0.0-12.3.2",
+                "source": "ASVS mapping",
+                "url": "https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv",
+                "retrieved": null,
+                "affected": [],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "python.requests.tls",
+              "file": "client.py",
+              "control": "Server certificate validation",
+              "check": "Rescan and inspect the same Requests call in the fixed AST.",
+              "success_criterion": "A unique matching call uses certificate verification with a statically supported setting."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "WEB-HTML-REFLECTION",
+          "level": "warning",
+          "message": {
+            "text": "Inert markup appeared raw in the approved HTML response; this is an injection lead. Apply context-aware output encoding and confirm behavior in an approved browser."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "web-live/127.0.0.1/fixtures/reflect"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "f2caef450ddd00c4d5705ebbbe28be0e50b0f2ca9724e23a9be24881d3987ccc"
+          },
+          "properties": {
+            "tools": [
+              "ScopeAudit web"
+            ],
+            "severity": "medium",
+            "confidence": "low",
+            "asvs": [
+              "v5.0.0-1.2.1"
+            ],
+            "fix": "Apply context-aware output encoding and confirm behavior in an approved browser.",
+            "model": null,
+            "detail": "q",
+            "finding_id": "f2caef450ddd00c4d5705ebbbe28be0e50b0f2ca9724e23a9be24881d3987ccc",
+            "evidence": [
+              {
+                "id": "web-http-850c6514d2f3efcae2b63628",
+                "tool": "ScopeAudit web",
+                "rule_id": "WEB-HTML-REFLECTION",
+                "file": "127.0.0.1/fixtures/reflect",
+                "line": null,
+                "source_file": "approved URL list",
+                "source_sha256": "6015487bf3b88df553aef0c5842fc5ed7502ef6feb6e6f889bb9ce5b0d5d165e",
+                "facts": {
+                  "response_status": 200,
+                  "html_content_type": true,
+                  "parameter": "q",
+                  "raw_markup": true,
+                  "encoded_markup": false
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "ASVS-5.0.0-1.2.1",
+                "source": "OWASP ASVS 5.0.0 mapping",
+                "url": "https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv",
+                "retrieved": null,
+                "affected": [],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.web.review",
+              "file": "127.0.0.1/fixtures/reflect",
+              "control": "ASVS 5.0.0 1.2.1",
+              "check": "Inspect the browser output context and encoding, then rerun the approved inert web-check marker.",
+              "success_criterion": "The same query name no longer reflects raw markup; an owner reviews browser safety."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "WEB-MISSING-HEADERS",
+          "level": "note",
+          "message": {
+            "text": "Declared security header names missing: x-content-type-options. Configure applicable response headers and verify their values for this route."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "web-live/127.0.0.1/fixtures/reflect"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "f71de8c5783c97a75bf2e80a4cf2cee8bd1beee4fe65513c62b7ab6b46d49448"
+          },
+          "properties": {
+            "tools": [
+              "ScopeAudit web"
+            ],
+            "severity": "low",
+            "confidence": "low",
+            "asvs": [],
+            "fix": "Configure applicable response headers and verify their values for this route.",
+            "model": null,
+            "detail": "",
+            "finding_id": "f71de8c5783c97a75bf2e80a4cf2cee8bd1beee4fe65513c62b7ab6b46d49448",
+            "evidence": [
+              {
+                "id": "web-http-b08b43a8919707b1ddacde28",
+                "tool": "ScopeAudit web",
+                "rule_id": "WEB-MISSING-HEADERS",
+                "file": "127.0.0.1/fixtures/reflect",
+                "line": null,
+                "source_file": "approved URL list",
+                "source_sha256": "6015487bf3b88df553aef0c5842fc5ed7502ef6feb6e6f889bb9ce5b0d5d165e",
+                "facts": {
+                  "response_status": 200,
+                  "content_type": "text/html",
+                  "required_headers": [
+                    "x-content-type-options"
+                  ],
+                  "missing_headers": [
+                    "x-content-type-options"
+                  ]
+                }
+              }
+            ],
+            "references": [],
+            "verification_plan": {
+              "template_id": "manual.web.review",
+              "file": "127.0.0.1/fixtures/reflect",
+              "control": "Declared response header policy",
+              "check": "Confirm the header applies to this response, inspect its value, then rerun the approved web-check GET.",
+              "success_criterion": "The applicable header has a correct value and the same route's header check passes."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        }
+      ]
+    }
+  ]
+}

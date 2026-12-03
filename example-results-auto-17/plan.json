@@ -1,0 +1,114 @@
+{
+  "scope_sha256": "f5b55bd721459a1525ccb63acaf447797085acbe3abf3f5339b3ae2cad7f9bba",
+  "origin": "http://127.0.0.1:46803",
+  "spec_sha256": "92d6ffdf8cfc41533061526c8600b64b36be4a3998a27cdbd1a16491b5f4ad46",
+  "selected": [
+    {
+      "id": "owned_object",
+      "type": "access",
+      "path": "/fixtures/item1",
+      "requests": 2
+    },
+    {
+      "id": "anonymous_object",
+      "type": "anonymous_access",
+      "path": "/fixtures/public-leak",
+      "requests": 2
+    },
+    {
+      "id": "search_fixture",
+      "type": "sqli",
+      "path": "/fixtures/search",
+      "requests": 3
+    },
+    {
+      "id": "search_json_fixture",
+      "type": "sqli",
+      "path": "/fixtures/search-json",
+      "requests": 3
+    },
+    {
+      "id": "reflected_markup",
+      "type": "html_reflection",
+      "path": "/fixtures/reflect",
+      "requests": 1
+    },
+    {
+      "id": "stored_note",
+      "type": "stored_xss",
+      "path": "/fixtures/notes",
+      "requests": 3
+    },
+    {
+      "id": "browser_review",
+      "type": "manual",
+      "path": "/fixtures/manual-review",
+      "requests": 0
+    },
+    {
+      "id": "auto_d7fef361c354f71b",
+      "type": "headers",
+      "path": "/fixtures/headers",
+      "requests": 1
+    }
+  ],
+  "skipped": [
+    {
+      "repo": "fixture-api",
+      "path": "/fixtures/item1",
+      "method": "GET",
+      "reason": "Handled by an explicit approved fixture case."
+    },
+    {
+      "repo": "fixture-api",
+      "path": "/fixtures/manual-review",
+      "method": "GET",
+      "reason": "Declared manual review; no automatic request."
+    },
+    {
+      "repo": "fixture-api",
+      "path": "/fixtures/notes",
+      "method": "POST",
+      "reason": "Handled by an explicit approved fixture case."
+    },
+    {
+      "repo": "fixture-api",
+      "path": "/fixtures/notes/{id}",
+      "method": "DELETE",
+      "reason": "Handled by an explicit approved fixture case."
+    },
+    {
+      "repo": "fixture-api",
+      "path": "/fixtures/notes/{id}",
+      "method": "GET",
+      "reason": "Handled by an explicit approved fixture case."
+    },
+    {
+      "repo": "fixture-api",
+      "path": "/fixtures/public-leak",
+      "method": "GET",
+      "reason": "Handled by an explicit approved fixture case."
+    },
+    {
+      "repo": "fixture-api",
+      "path": "/fixtures/reflect",
+      "method": "GET",
+      "reason": "Handled by an explicit approved fixture case."
+    },
+    {
+      "repo": "fixture-api",
+      "path": "/fixtures/search",
+      "method": "GET",
+      "reason": "Handled by an explicit approved fixture case."
+    },
+    {
+      "repo": "fixture-api",
+      "path": "/fixtures/search-json",
+      "method": "POST",
+      "reason": "Handled by an explicit approved fixture case."
+    }
+  ],
+  "request_cost": 15,
+  "max_requests": 15,
+  "min_interval_ms": 200
+}

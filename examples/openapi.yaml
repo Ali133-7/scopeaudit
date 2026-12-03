@@ -1,0 +1,44 @@
+openapi: 3.0.3
+info:
+  title: Local ScopeAudit fixture
+  version: 1.0.0
+paths:
+  /fixtures/item1:
+    get:
+      responses:
+        '200': {description: Fixture object}
+  /fixtures/public-leak:
+    get:
+      responses:
+        '200': {description: Anonymous access fixture}
+  /fixtures/search:
+    get:
+      responses:
+        '200': {description: Fixture search}
+  /fixtures/search-json:
+    post:
+      responses:
+        '200': {description: JSON fixture search}
+  /fixtures/reflect:
+    get:
+      responses:
+        '200': {description: HTML reflection fixture}
+  /fixtures/headers:
+    get:
+      responses:
+        '200': {description: Response header fixture}
+  /fixtures/manual-review:
+    get:
+      responses:
+        '200': {description: Manual review placeholder}
+  /fixtures/notes:
+    post:
+      responses:
+        '201': {description: Created fixture note}
+  /fixtures/notes/{id}:
+    get:
+      responses:
+        '200': {description: Fixture note HTML}
+    delete:
+      responses:
+        '204': {description: Deleted fixture note}

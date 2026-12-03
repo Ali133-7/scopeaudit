@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "authorization": {
+    "reference": "",
+    "from": "2000-01-01T00:00:00Z",
+    "until": "2000-01-02T00:00:00Z"
+  },
+  "repos": [{
+    "id": "service",
+    "root": "/srv/review/service",
+    "directories": ["src", "deployment", ".github/workflows"],
+    "sources": ["source", "dependencies", "docker", "ci", "openapi"]
+  }],
+  "provider": {"name": "none"},
+  "pypi": false,
+  "limits": {"job_seconds": 3600, "task_seconds": 90, "retries": 1}
+}
+

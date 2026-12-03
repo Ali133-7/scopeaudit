@@ -1,0 +1,654 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "ScopeAudit",
+          "semanticVersion": "1.7.0"
+        }
+      },
+      "properties": {
+        "version": "1.7.0",
+        "job": "47c0a8853f124b03",
+        "authorization": "LOCAL-LOOPBACK-API-DEMO",
+        "started": "2026-12-02T16:29:40+00:00",
+        "finished": "2026-12-02T16:29:40.766535+00:00",
+        "policy": "73df972d44dbf151de02f40872a1af6bf89c51caf346fcd392f048ec579322f2",
+        "scope_sha256": "ce04eb5d37c286494696c245e4f54e802ba2191542ad83ea8c8e59304b405e42",
+        "scanners": {
+          "api": "1.2.0"
+        },
+        "files": 0,
+        "notes": [],
+        "inventory": {
+          "scanned": [],
+          "skipped": []
+        },
+        "requests": 15,
+        "checks": [
+          {
+            "id": "owned_object",
+            "type": "access",
+            "status": "failed",
+            "reason": "The other account can read the owner's fixture.",
+            "evidence_id": "http-b191ff4cf5a8ba57a0686eed",
+            "facts": {
+              "owner_status": 200,
+              "other_status": 200,
+              "owner_fixture_visible": true,
+              "other_fixture_visible": true
+            }
+          },
+          {
+            "id": "anonymous_object",
+            "type": "anonymous_access",
+            "status": "failed",
+            "reason": "An anonymous request can read the owned fixture.",
+            "evidence_id": "http-fcb355480acfccf1b42c6e79",
+            "facts": {
+              "owner_status": 200,
+              "anonymous_status": 200,
+              "owner_fixture_visible": true,
+              "anonymous_fixture_visible": true
+            }
+          },
+          {
+            "id": "search_fixture",
+            "type": "sqli",
+            "status": "failed",
+            "reason": "Boolean probes changed approved fixture visibility.",
+            "evidence_id": "http-0d0a22e8c82d0c97d07408b8",
+            "facts": {
+              "statuses": [
+                200,
+                200,
+                200
+              ],
+              "location": "query",
+              "fixture_visible": [
+                true,
+                true,
+                false
+              ]
+            }
+          },
+          {
+            "id": "search_json_fixture",
+            "type": "sqli",
+            "status": "failed",
+            "reason": "Boolean probes changed approved fixture visibility.",
+            "evidence_id": "http-2ace7115fa9e3bda0885a0a2",
+            "facts": {
+              "statuses": [
+                200,
+                200,
+                200
+              ],
+              "location": "json",
+              "fixture_visible": [
+                true,
+                true,
+                false
+              ]
+            }
+          },
+          {
+            "id": "reflected_markup",
+            "type": "html_reflection",
+            "status": "failed",
+            "reason": "Inert marker appeared as raw HTML markup; review the output context.",
+            "evidence_id": "http-9cfe26984fe3be908741dbe8",
+            "facts": {
+              "response_status": 200,
+              "html_content_type": true,
+              "raw_markup": true,
+              "encoded_markup": false
+            }
+          },
+          {
+            "id": "required_headers",
+            "type": "headers",
+            "status": "failed",
+            "reason": "Declared response headers are missing.",
+            "evidence_id": "http-b317a58f2b06cbb98b9ec0e1",
+            "facts": {
+              "response_status": 200,
+              "required_headers": [
+                "referrer-policy",
+                "x-content-type-options"
+              ],
+              "missing_headers": [
+                "referrer-policy",
+                "x-content-type-options"
+              ]
+            }
+          },
+          {
+            "id": "stored_note",
+            "type": "stored_xss",
+            "status": "failed",
+            "reason": "The stored fixture appears as a script element in HTML.",
+            "evidence_id": "http-bd0c7e9c6c7a9ad8eab0fca9",
+            "facts": {
+              "create_status": 201,
+              "view_status": 200,
+              "raw_script_element": true,
+              "html_encoded": false,
+              "cleanup_status": 204
+            }
+          },
+          {
+            "id": "dom_review",
+            "type": "manual",
+            "status": "needs_review",
+            "reason": "This category requires application-specific human evidence.",
+            "evidence_id": null,
+            "facts": {
+              "category": "dom_xss",
+              "method": "GET",
+              "path": "/fixtures/manual-review",
+              "review_step": "Trace a controlled marker from a browser input to DOM sinks in an isolated test browser.",
+              "success_criterion": "Record the sink and browser result without exposing another user's data."
+            }
+          }
+        ]
+      },
+      "results": [
+        {
+          "ruleId": "API-ANONYMOUS-ACCESS",
+          "level": "error",
+          "message": {
+            "text": "An anonymous request can read the owned fixture. Require authentication before returning an owned object."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "dynamic/api/anonymous_object"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "bf38971860245adfde5b771525ca662acf3584b6aef6b4676fc261f0b1cf5839"
+          },
+          "properties": {
+            "tools": [
+              "ScopeAudit API"
+            ],
+            "severity": "high",
+            "confidence": "medium",
+            "asvs": [
+              "v5.0.0-8.2.2"
+            ],
+            "fix": "Require authentication before returning an owned object.",
+            "model": null,
+            "detail": "",
+            "finding_id": "bf38971860245adfde5b771525ca662acf3584b6aef6b4676fc261f0b1cf5839",
+            "evidence": [
+              {
+                "id": "http-fcb355480acfccf1b42c6e79",
+                "tool": "ScopeAudit API",
+                "rule_id": "API-ANONYMOUS-ACCESS",
+                "file": "/fixtures/public-leak",
+                "line": null,
+                "source_file": "api/anonymous_object",
+                "source_sha256": null,
+                "facts": {
+                  "owner_status": 200,
+                  "anonymous_status": 200,
+                  "owner_fixture_visible": true,
+                  "anonymous_fixture_visible": true
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "ASVS-5.0.0-8.2.2",
+                "source": "OWASP ASVS 5.0.0 mapping",
+                "url": "https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv",
+                "retrieved": null,
+                "affected": [],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.review",
+              "file": "api/anonymous_object",
+              "control": "v5.0.0-8.2.2",
+              "check": "Inspect the cited source location and apply this rule's remediation: Require authentication before returning an owned object.",
+              "success_criterion": "An owner confirms the reviewed change and records a passing check against this file."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "API-ACCESS",
+          "level": "error",
+          "message": {
+            "text": "The other account can read the owner's fixture. Enforce object ownership on reads."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "dynamic/api/owned_object"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "ca94cb124638e93d84f6eafe9bc7262caa1286222edc12ba6bf67248d73d4c8d"
+          },
+          "properties": {
+            "tools": [
+              "ScopeAudit API"
+            ],
+            "severity": "high",
+            "confidence": "medium",
+            "asvs": [
+              "v5.0.0-8.2.2"
+            ],
+            "fix": "Enforce object ownership on reads.",
+            "model": null,
+            "detail": "",
+            "finding_id": "ca94cb124638e93d84f6eafe9bc7262caa1286222edc12ba6bf67248d73d4c8d",
+            "evidence": [
+              {
+                "id": "http-b191ff4cf5a8ba57a0686eed",
+                "tool": "ScopeAudit API",
+                "rule_id": "API-ACCESS",
+                "file": "/fixtures/item1",
+                "line": null,
+                "source_file": "api/owned_object",
+                "source_sha256": null,
+                "facts": {
+                  "owner_status": 200,
+                  "other_status": 200,
+                  "owner_fixture_visible": true,
+                  "other_fixture_visible": true
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "ASVS-5.0.0-8.2.2",
+                "source": "OWASP ASVS 5.0.0 mapping",
+                "url": "https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv",
+                "retrieved": null,
+                "affected": [],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "api.case.rerun",
+              "file": "api/owned_object",
+              "control": "ASVS 5.0.0 8.2.2",
+              "check": "Rerun the approved two-account object access case after fixing the test service.",
+              "success_criterion": "The owner reads the fixture and the other account receives the declared denial status."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "API-SQLI",
+          "level": "error",
+          "message": {
+            "text": "Boolean probes changed approved fixture visibility. Bind query parameters."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "dynamic/api/search_fixture"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "70f82223966c06aedbe30b9c76726b162ee652f79dc3ce5796f583b58cdcc315"
+          },
+          "properties": {
+            "tools": [
+              "ScopeAudit API"
+            ],
+            "severity": "high",
+            "confidence": "medium",
+            "asvs": [
+              "v5.0.0-1.2.4"
+            ],
+            "fix": "Bind query parameters.",
+            "model": null,
+            "detail": "",
+            "finding_id": "70f82223966c06aedbe30b9c76726b162ee652f79dc3ce5796f583b58cdcc315",
+            "evidence": [
+              {
+                "id": "http-0d0a22e8c82d0c97d07408b8",
+                "tool": "ScopeAudit API",
+                "rule_id": "API-SQLI",
+                "file": "/fixtures/search",
+                "line": null,
+                "source_file": "api/search_fixture",
+                "source_sha256": null,
+                "facts": {
+                  "statuses": [
+                    200,
+                    200,
+                    200
+                  ],
+                  "location": "query",
+                  "fixture_visible": [
+                    true,
+                    true,
+                    false
+                  ]
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "ASVS-5.0.0-1.2.4",
+                "source": "OWASP ASVS 5.0.0 mapping",
+                "url": "https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv",
+                "retrieved": null,
+                "affected": [],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "api.case.rerun",
+              "file": "api/search_fixture",
+              "control": "ASVS 5.0.0 1.2.4",
+              "check": "Rerun the approved fixture search case after parameterizing the query.",
+              "success_criterion": "The baseline and both bounded probes preserve the same fixture visibility."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "API-SQLI",
+          "level": "error",
+          "message": {
+            "text": "Boolean probes changed approved fixture visibility. Bind query parameters."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "dynamic/api/search_json_fixture"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "1b96427421e709f1f3e9e3c9521acd9efe8970663c2bea7552a723fa3f099256"
+          },
+          "properties": {
+            "tools": [
+              "ScopeAudit API"
+            ],
+            "severity": "high",
+            "confidence": "medium",
+            "asvs": [
+              "v5.0.0-1.2.4"
+            ],
+            "fix": "Bind query parameters.",
+            "model": null,
+            "detail": "",
+            "finding_id": "1b96427421e709f1f3e9e3c9521acd9efe8970663c2bea7552a723fa3f099256",
+            "evidence": [
+              {
+                "id": "http-2ace7115fa9e3bda0885a0a2",
+                "tool": "ScopeAudit API",
+                "rule_id": "API-SQLI",
+                "file": "/fixtures/search-json",
+                "line": null,
+                "source_file": "api/search_json_fixture",
+                "source_sha256": null,
+                "facts": {
+                  "statuses": [
+                    200,
+                    200,
+                    200
+                  ],
+                  "location": "json",
+                  "fixture_visible": [
+                    true,
+                    true,
+                    false
+                  ]
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "ASVS-5.0.0-1.2.4",
+                "source": "OWASP ASVS 5.0.0 mapping",
+                "url": "https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv",
+                "retrieved": null,
+                "affected": [],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "api.case.rerun",
+              "file": "api/search_json_fixture",
+              "control": "ASVS 5.0.0 1.2.4",
+              "check": "Rerun the approved fixture search case after parameterizing the query.",
+              "success_criterion": "The baseline and both bounded probes preserve the same fixture visibility."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "API-STORED-XSS",
+          "level": "error",
+          "message": {
+            "text": "The stored fixture appears as a script element in HTML. Encode stored data for the HTML output context."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "dynamic/api/stored_note"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "30f30de4bd012c5fbac78f5534a729a5e09f74f5d7d826bd0c9a840a8ef8d76b"
+          },
+          "properties": {
+            "tools": [
+              "ScopeAudit API"
+            ],
+            "severity": "high",
+            "confidence": "medium",
+            "asvs": [
+              "v5.0.0-1.2.1"
+            ],
+            "fix": "Encode stored data for the HTML output context.",
+            "model": null,
+            "detail": "",
+            "finding_id": "30f30de4bd012c5fbac78f5534a729a5e09f74f5d7d826bd0c9a840a8ef8d76b",
+            "evidence": [
+              {
+                "id": "http-bd0c7e9c6c7a9ad8eab0fca9",
+                "tool": "ScopeAudit API",
+                "rule_id": "API-STORED-XSS",
+                "file": "/fixtures/notes/{id}",
+                "line": null,
+                "source_file": "api/stored_note",
+                "source_sha256": null,
+                "facts": {
+                  "create_status": 201,
+                  "view_status": 200,
+                  "raw_script_element": true,
+                  "html_encoded": false,
+                  "cleanup_status": 204
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "ASVS-5.0.0-1.2.1",
+                "source": "OWASP ASVS 5.0.0 mapping",
+                "url": "https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv",
+                "retrieved": null,
+                "affected": [],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "api.case.rerun",
+              "file": "api/stored_note",
+              "control": "ASVS 5.0.0 1.2.1",
+              "check": "Rerun the approved write, view and cleanup case after fixing HTML output encoding.",
+              "success_criterion": "The stored fixture is HTML encoded in the viewer response and cleanup succeeds."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "API-HTML-REFLECTION",
+          "level": "warning",
+          "message": {
+            "text": "Inert marker appeared as raw HTML markup; review the output context. Encode untrusted text for the HTML output context."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "dynamic/api/reflected_markup"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "307e9862b5f696104c2b4bc48eb5e110a5fb8a3c46141abe405413ead56914a1"
+          },
+          "properties": {
+            "tools": [
+              "ScopeAudit API"
+            ],
+            "severity": "medium",
+            "confidence": "medium",
+            "asvs": [
+              "v5.0.0-1.2.1"
+            ],
+            "fix": "Encode untrusted text for the HTML output context.",
+            "model": null,
+            "detail": "",
+            "finding_id": "307e9862b5f696104c2b4bc48eb5e110a5fb8a3c46141abe405413ead56914a1",
+            "evidence": [
+              {
+                "id": "http-9cfe26984fe3be908741dbe8",
+                "tool": "ScopeAudit API",
+                "rule_id": "API-HTML-REFLECTION",
+                "file": "/fixtures/reflect",
+                "line": null,
+                "source_file": "api/reflected_markup",
+                "source_sha256": null,
+                "facts": {
+                  "response_status": 200,
+                  "html_content_type": true,
+                  "raw_markup": true,
+                  "encoded_markup": false
+                }
+              }
+            ],
+            "references": [
+              {
+                "id": "ASVS-5.0.0-1.2.1",
+                "source": "OWASP ASVS 5.0.0 mapping",
+                "url": "https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv",
+                "retrieved": null,
+                "affected": [],
+                "fixed": []
+              }
+            ],
+            "verification_plan": {
+              "template_id": "manual.review",
+              "file": "api/reflected_markup",
+              "control": "v5.0.0-1.2.1",
+              "check": "Inspect the cited source location and apply this rule's remediation: Encode untrusted text for the HTML output context.",
+              "success_criterion": "An owner confirms the reviewed change and records a passing check against this file."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        },
+        {
+          "ruleId": "API-REQUIRED-HEADERS",
+          "level": "note",
+          "message": {
+            "text": "Declared response headers are missing. Configure the headers required by this approved test policy."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "dynamic/api/required_headers"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "scopeaudit/v1": "41d2c63e58deb335747e65debd93cf92942e658c13993202d13a3770b8357430"
+          },
+          "properties": {
+            "tools": [
+              "ScopeAudit API"
+            ],
+            "severity": "low",
+            "confidence": "medium",
+            "asvs": [],
+            "fix": "Configure the headers required by this approved test policy.",
+            "model": null,
+            "detail": "",
+            "finding_id": "41d2c63e58deb335747e65debd93cf92942e658c13993202d13a3770b8357430",
+            "evidence": [
+              {
+                "id": "http-b317a58f2b06cbb98b9ec0e1",
+                "tool": "ScopeAudit API",
+                "rule_id": "API-REQUIRED-HEADERS",
+                "file": "/fixtures/headers",
+                "line": null,
+                "source_file": "api/required_headers",
+                "source_sha256": null,
+                "facts": {
+                  "response_status": 200,
+                  "required_headers": [
+                    "referrer-policy",
+                    "x-content-type-options"
+                  ],
+                  "missing_headers": [
+                    "referrer-policy",
+                    "x-content-type-options"
+                  ]
+                }
+              }
+            ],
+            "references": [],
+            "verification_plan": {
+              "template_id": "manual.review",
+              "file": "api/required_headers",
+              "control": "API-REQUIRED-HEADERS",
+              "check": "Inspect the cited source location and apply this rule's remediation: Configure the headers required by this approved test policy.",
+              "success_criterion": "An owner confirms the reviewed change and records a passing check against this file."
+            },
+            "triage_state": "needs_review",
+            "match_confidence": "structural"
+          }
+        }
+      ]
+    }
+  ]
+}

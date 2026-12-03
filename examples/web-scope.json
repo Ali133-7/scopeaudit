@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "authorization": {
+    "reference": "",
+    "from": "2000-01-01T00:00:00Z",
+    "until": "2000-01-02T00:00:00Z"
+  },
+  "repos": [],
+  "provider": {"name": "none"},
+  "web": {
+    "hosts": ["app.example.test"],
+    "path_prefixes": ["/api"],
+    "max_urls": 1000
+  }
+}

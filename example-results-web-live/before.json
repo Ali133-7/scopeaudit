@@ -1,0 +1,295 @@
+{
+  "version": "1.8.0",
+  "job": "99d4a81e6aaa4d3e",
+  "authorization": "LOCAL-LOOPBACK-DEMO",
+  "started": "2026-12-02T17:04:39+00:00",
+  "finished": "2026-12-02T17:04:40.490558+00:00",
+  "policy": "30074a6e4c7101e356b68c1b5ec03828893d2d4a1e1e79971b2ecf016b69bde5",
+  "scope_sha256": "943447a83ff7d78d25498652529274e0d23e0eefa81329608dbbd1e612238865",
+  "scanners": {
+    "web": "1.8.0-web-check"
+  },
+  "files": 1,
+  "inventory": {
+    "scanned": [
+      {
+        "repo": "web-live",
+        "path": "approved URL list",
+        "sha256": "e0f5b58c8757c1f08cb6708e91703b6e5b16dc0b5286531dc53e473c7a946d6f"
+      }
+    ],
+    "skipped": [
+      {
+        "repo": "web-live",
+        "path": "127.0.0.1/fixtures/reflect",
+        "reason": "Sensitive query parameter excluded from reflection review."
+      }
+    ]
+  },
+  "source_counts": {
+    "accepted": 2,
+    "duplicate": 0,
+    "out_of_scope": 1,
+    "invalid": 0
+  },
+  "notes": [
+    "Findings are leads on approved read-only requests; browser and business context require review."
+  ],
+  "requests": 3,
+  "checks": [
+    {
+      "id": "web_8b6615f979916575",
+      "type": "web_baseline",
+      "status": "failed",
+      "reason": "Declared header names missing.",
+      "evidence_id": "web-http-6f2604d85f46f7ee4f4f6d6e",
+      "facts": {
+        "response_status": 200,
+        "content_type": "text/html",
+        "required_headers": [
+          "referrer-policy",
+          "x-content-type-options"
+        ],
+        "missing_headers": [
+          "referrer-policy",
+          "x-content-type-options"
+        ]
+      }
+    },
+    {
+      "id": "web_8b6615f979916575_q",
+      "type": "web_reflection",
+      "status": "failed",
+      "reason": "Inert markup appeared raw in HTML; inspect browser context.",
+      "evidence_id": "web-http-7204a39caa0728adb14d920c",
+      "facts": {
+        "response_status": 200,
+        "html_content_type": true,
+        "parameter": "q",
+        "raw_markup": true,
+        "encoded_markup": false
+      }
+    },
+    {
+      "id": "web_cd356c92cc960b4d",
+      "type": "web_baseline",
+      "status": "failed",
+      "reason": "Declared header names missing.",
+      "evidence_id": "web-http-fac4607020526a8f82e7453e",
+      "facts": {
+        "response_status": 200,
+        "content_type": "application/json",
+        "required_headers": [
+          "referrer-policy",
+          "x-content-type-options"
+        ],
+        "missing_headers": [
+          "referrer-policy",
+          "x-content-type-options"
+        ]
+      }
+    }
+  ],
+  "findings": [
+    {
+      "repo": "web-live",
+      "path": "127.0.0.1/fixtures/reflect",
+      "line": null,
+      "rule": "WEB-HTML-REFLECTION",
+      "detail": "q",
+      "severity": "medium",
+      "confidence": "low",
+      "reason": "Inert markup appeared raw in the approved HTML response; this is an injection lead.",
+      "fix": "Apply context-aware output encoding and confirm behavior in an approved browser.",
+      "asvs": [
+        "v5.0.0-1.2.1"
+      ],
+      "tools": [
+        "ScopeAudit web"
+      ],
+      "model": null,
+      "anchor": "b14d446bcf12d17b90c4b903d6ab9ecd167d276096a80db32e836ef27d32d1c5",
+      "references": [
+        {
+          "id": "ASVS-5.0.0-1.2.1",
+          "source": "OWASP ASVS 5.0.0 mapping",
+          "url": "https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv",
+          "retrieved": null,
+          "affected": [],
+          "fixed": []
+        }
+      ],
+      "evidence": [
+        {
+          "id": "web-http-7204a39caa0728adb14d920c",
+          "tool": "ScopeAudit web",
+          "rule_id": "WEB-HTML-REFLECTION",
+          "file": "127.0.0.1/fixtures/reflect",
+          "line": null,
+          "source_file": "approved URL list",
+          "source_sha256": "e0f5b58c8757c1f08cb6708e91703b6e5b16dc0b5286531dc53e473c7a946d6f",
+          "facts": {
+            "response_status": 200,
+            "html_content_type": true,
+            "parameter": "q",
+            "raw_markup": true,
+            "encoded_markup": false
+          }
+        }
+      ],
+      "match_confidence": "structural",
+      "finding_id": "f2caef450ddd00c4d5705ebbbe28be0e50b0f2ca9724e23a9be24881d3987ccc",
+      "fingerprint": "f2caef450ddd00c4d5705ebbbe28be0e50b0f2ca9724e23a9be24881d3987ccc",
+      "verification_plan": {
+        "template_id": "manual.web.review",
+        "file": "127.0.0.1/fixtures/reflect",
+        "control": "ASVS 5.0.0 1.2.1",
+        "check": "Inspect the browser output context and encoding, then rerun the approved inert web-check marker.",
+        "success_criterion": "The same query name no longer reflects raw markup; an owner reviews browser safety."
+      },
+      "triage_state": "needs_review"
+    },
+    {
+      "repo": "web-live",
+      "path": "127.0.0.1/fixtures/headers",
+      "line": null,
+      "rule": "WEB-MISSING-HEADERS",
+      "detail": "",
+      "severity": "low",
+      "confidence": "low",
+      "reason": "Declared security header names missing: referrer-policy, x-content-type-options.",
+      "fix": "Configure applicable response headers and verify their values for this route.",
+      "asvs": [],
+      "tools": [
+        "ScopeAudit web"
+      ],
+      "model": null,
+      "anchor": "fde1fa1551b54ee3c1c76d7665eaa86506e33b004785283adb9537cb0d1852de",
+      "references": [],
+      "evidence": [
+        {
+          "id": "web-http-fac4607020526a8f82e7453e",
+          "tool": "ScopeAudit web",
+          "rule_id": "WEB-MISSING-HEADERS",
+          "file": "127.0.0.1/fixtures/headers",
+          "line": null,
+          "source_file": "approved URL list",
+          "source_sha256": "e0f5b58c8757c1f08cb6708e91703b6e5b16dc0b5286531dc53e473c7a946d6f",
+          "facts": {
+            "response_status": 200,
+            "content_type": "application/json",
+            "required_headers": [
+              "referrer-policy",
+              "x-content-type-options"
+            ],
+            "missing_headers": [
+              "referrer-policy",
+              "x-content-type-options"
+            ]
+          }
+        }
+      ],
+      "match_confidence": "structural",
+      "finding_id": "ca7178c5bff8068878039e29d921a632bb593c74053493648b3644d290a2adf5",
+      "fingerprint": "ca7178c5bff8068878039e29d921a632bb593c74053493648b3644d290a2adf5",
+      "verification_plan": {
+        "template_id": "manual.web.review",
+        "file": "127.0.0.1/fixtures/headers",
+        "control": "Declared response header policy",
+        "check": "Confirm the header applies to this response, inspect its value, then rerun the approved web-check GET.",
+        "success_criterion": "The applicable header has a correct value and the same route's header check passes."
+      },
+      "triage_state": "needs_review"
+    },
+    {
+      "repo": "web-live",
+      "path": "127.0.0.1/fixtures/reflect",
+      "line": null,
+      "rule": "WEB-MISSING-HEADERS",
+      "detail": "",
+      "severity": "low",
+      "confidence": "low",
+      "reason": "Declared security header names missing: referrer-policy, x-content-type-options.",
+      "fix": "Configure applicable response headers and verify their values for this route.",
+      "asvs": [],
+      "tools": [
+        "ScopeAudit web"
+      ],
+      "model": null,
+      "anchor": "e41795136e9b0475cd510958338ed15eab823e81f1c254ad4ea8e20c8684f373",
+      "references": [],
+      "evidence": [
+        {
+          "id": "web-http-6f2604d85f46f7ee4f4f6d6e",
+          "tool": "ScopeAudit web",
+          "rule_id": "WEB-MISSING-HEADERS",
+          "file": "127.0.0.1/fixtures/reflect",
+          "line": null,
+          "source_file": "approved URL list",
+          "source_sha256": "e0f5b58c8757c1f08cb6708e91703b6e5b16dc0b5286531dc53e473c7a946d6f",
+          "facts": {
+            "response_status": 200,
+            "content_type": "text/html",
+            "required_headers": [
+              "referrer-policy",
+              "x-content-type-options"
+            ],
+            "missing_headers": [
+              "referrer-policy",
+              "x-content-type-options"
+            ]
+          }
+        }
+      ],
+      "match_confidence": "structural",
+      "finding_id": "f71de8c5783c97a75bf2e80a4cf2cee8bd1beee4fe65513c62b7ab6b46d49448",
+      "fingerprint": "f71de8c5783c97a75bf2e80a4cf2cee8bd1beee4fe65513c62b7ab6b46d49448",
+      "verification_plan": {
+        "template_id": "manual.web.review",
+        "file": "127.0.0.1/fixtures/reflect",
+        "control": "Declared response header policy",
+        "check": "Confirm the header applies to this response, inspect its value, then rerun the approved web-check GET.",
+        "success_criterion": "The applicable header has a correct value and the same route's header check passes."
+      },
+      "triage_state": "needs_review"
+    }
+  ],
+  "web_plan": {
+    "skipped": [
+      {
+        "repo": "web-live",
+        "path": "127.0.0.1/fixtures/reflect",
+        "reason": "Sensitive query parameter excluded from reflection review."
+      }
+    ],
+    "source_counts": {
+      "accepted": 2,
+      "duplicate": 0,
+      "out_of_scope": 1,
+      "invalid": 0
+    },
+    "source_sha256": "e0f5b58c8757c1f08cb6708e91703b6e5b16dc0b5286531dc53e473c7a946d6f",
+    "request_cost": 3,
+    "max_requests": 3,
+    "min_interval_ms": 500,
+    "origin": "http://127.0.0.1:38047",
+    "selected": [
+      {
+        "id": "web_8b6615f979916575",
+        "host": "127.0.0.1",
+        "path": "/fixtures/reflect",
+        "parameters": [
+          "q"
+        ],
+        "request_cost": 2
+      },
+      {
+        "id": "web_cd356c92cc960b4d",
+        "host": "127.0.0.1",
+        "path": "/fixtures/headers",
+        "parameters": [],
+        "request_cost": 1
+      }
+    ]
+  }
+}

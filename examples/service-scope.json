@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "authorization": {
+    "reference": "REPLACE-WITH-WRITTEN-APPROVAL",
+    "from": "2025-01-01T00:00:00+00:00",
+    "until": "2025-01-02T00:00:00+00:00"
+  },
+  "repos": [],
+  "provider": {"name": "none"},
+  "network": {
+    "targets": [{"ip": "127.0.0.1", "ports": [8080]}],
+    "methods": ["connect", "version"],
+    "max_rate": 5,
+    "scan_delay_ms": 200,
+    "host_timeout_seconds": 30,
+    "max_retries": 0
+  },
+  "limits": {"job_seconds": 120, "task_seconds": 80, "retries": 0}
+}

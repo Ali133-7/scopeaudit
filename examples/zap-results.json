@@ -1,0 +1,17 @@
+{
+  "site": [{
+    "@name": "https://app.example.test",
+    "alerts": [{
+      "pluginid": "40012",
+      "alert": "Cross Site Scripting (Reflected)",
+      "riskcode": "2",
+      "confidence": "2",
+      "instances": [{
+        "uri": "https://app.example.test/api/items?q=fixture",
+        "param": "q",
+        "attack": "DEMO ATTACK NOT RETAINED",
+        "evidence": "DEMO EVIDENCE NOT RETAINED"
+      }]
+    }]
+  }]
+}
