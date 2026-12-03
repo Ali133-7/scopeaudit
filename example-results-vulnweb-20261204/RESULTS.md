@@ -18,3 +18,7 @@ This is a record of an actual, bounded ScopeAudit 2.3.0 run on the Ubuntu VPS, n
 The historical XSS example in Invicti's article is a public reference, not an observation from this run. A `filtered` port means Nmap did not establish a TCP connection from this VPS; it does not prove the service is down for every location or that the application is secure. The SARIF export is valid and has an empty results array because no vulnerability finding was produced.
 
 The trial used the app's `service-plan`, `service-scan`, `web-plan`, `status`, and `export` commands. Nmap was pinned at 7.94 with TCP connect only, one exact IPv4 target, two ports, maximum rate 1, a 1000 ms scan delay and no retries. Job ID: `cbf44facf207487e`.
+
+## Independent rerun on ScopeAudit 2.3.1
+
+At 2026-12-03T22:24:53Z, a fresh `service-scan` job (`84bc9f61b82f49b0`) checked the same DNS-returned address and approved ports. [The new JSON report](recheck/report.json) again records 80/tcp and 443/tcp as `filtered`, with zero open ports and zero vulnerability findings. [The independent reachability record](recheck/reachability.json) shows a five-second TCP connection timeout for both HTTP and HTTPS; the HTTP status remained `000`. The [SARIF export](recheck/report.sarif) has zero results. [Manual reproduction steps and limits](recheck/MANUAL.md) explain how to verify these observations without treating the absence of findings as a clean bill of health.
