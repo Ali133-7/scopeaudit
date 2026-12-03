@@ -72,6 +72,30 @@ jobs:
                   assert 'owner-demo-token' not in path.read_text()
                   assert 'peer-demo-token' not in path.read_text()
           PY
+      - name: Run Nmap to OpenAPI workflow loopback demo
+        run: |
+          python -B examples/run_api_workflow_demo.py ./ci-api-workflow-demo
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('ci-api-workflow-demo')
+          plan = json.loads((p/'plan.json').read_text())
+          before = json.loads((p/'before.json').read_text())
+          after = json.loads((p/'after.json').read_text())
+          comparison = json.loads((p/'comparison.json').read_text())
+          assert [s['id'] for s in plan['selected']] == ['service_scan', 'api_auto']
+          assert all(s['status'] == 'completed' for s in before['workflow_stages'])
+          assert (len(before['findings']), len(after['findings'])) == (7, 0)
+          assert (before['requests'], after['requests']) == (15, 15)
+          assert len(comparison['resolved']) == 7
+          assert any('manual review' in row['reason'] for row in before['inventory']['skipped'])
+          assert 'Autonomous selection' in (p/'before.md').read_text()
+          assert all((p/('before.'+fmt)).is_file() for fmt in ('md','json','sarif'))
+          for path in p.glob('*'):
+              if path.is_file():
+                  assert 'owner-demo-token' not in path.read_text()
+                  assert 'peer-demo-token' not in path.read_text()
+          PY
       - name: Run bounded live web loopback demo
         run: |
           python -B examples/run_web_check_demo.py ./ci-web-demo

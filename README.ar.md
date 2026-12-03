@@ -1,4 +1,4 @@
-# منصة ScopeAudit 2.1.0
+# منصة ScopeAudit 2.2.0
 
 تراجع المنصة المستودعات المصرّح بها من سطر أوامر Linux. تفحص كود Python، وتبحث عن مؤشرات أسرار في عدة لغات، وتراجع التبعيات وإعدادات Docker وCI ووثائق OpenAPI. ينتج كل تشغيل مكتمل تقارير Markdown وJSON وSARIF 2.1.0. بعد التثبيت، يعمل الإعداد الافتراضي محليًا دون مفتاح API أو اتصال بالشبكة.
 
@@ -21,6 +21,25 @@ audit() { .venv/bin/python -I ./auditctl --state "$PWD/audit-state" "$@"; }
 ```
 
 يعمل المثال على خدمة محلية مؤقتة فقط. تعرض [الخطة](example-results-hunt/plan.json) و[تقرير النسخة الضعيفة](example-results-hunt/before.md) و[المقارنة](example-results-hunt/comparison.json) ثلاث مراحل وثلاث نتائج عولجت ومسارًا لم يُفحص لأنه يحتاج موافقة دقيقة. لفحص مشروعك، أنشئ نسخة خاصة من [ملف نطاق الصيد المثال](examples/hunt-scope.json)، واستبدل التفويض المنتهي والهدف الدقيق، ثم نفّذ `audit validate` و`audit workflow-plan` و`audit workflow-run`. اقرأ [حدود النطاق والمراحل](docs/workflow.md) قبل فحص هدف حي. لا تضع بيانات دخول حقيقية في ملف النطاق.
+
+## مراجعة OpenAPI ضمن محرك التشغيل الموحد في 2.2
+
+أضف `api_auto` إلى `workflow.stages` لربط مراجعة OpenAPI المحدودة بجرد Nmap المصرّح به وبالتقرير الموحد. تعرض الخطة بصمة الوثيقة، ومسارات GET الدقيقة، والحالات التجريبية المعلنة، والعمليات المتجاوزة، وعدد الطلبات. إذا لم يظهر منفذ الخدمة مفتوحًا، تُتجاوز مرحلة API بلا طلبات. يحتفظ التقرير بمعرّفات المهام والأدلة وأسباب التخطي والتفسير الاختياري للنموذج، ويصدر بصيغ Markdown وJSON وSARIF. اختر `api_auto` أو `api_test` في سير العمل الواحد لتجنب تكرار الطلبات. وثيقة OpenAPI لا تمنح إذنًا لمسارات جديدة. لا تُنفّذ فحوص SQL وXSS والصلاحيات إلا للحالات التجريبية المملوكة والمحددة مسبقًا في `dynamic.cases`.
+
+```bash
+cp examples/api-workflow-scope.json ./my-api-workflow.json
+# استبدل التفويض المنتهي، وجذر وثيقة OpenAPI، والهدف والمنفذ والحالات التجريبية المعتمدة.
+export SCOPEAUDIT_OWNER_TOKEN='disposable-owner-token'
+export SCOPEAUDIT_PEER_TOKEN='disposable-peer-token'
+audit validate ./my-api-workflow.json
+audit workflow-plan ./my-api-workflow.json
+audit workflow-run ./my-api-workflow.json
+audit export JOB_ID --format md --output ./review.md
+audit export JOB_ID --format json --output ./review.json
+audit export JOB_ID --format sarif --output ./review.sarif
+```
+
+تستخدم [التجربة المحلية](examples/run_api_workflow_demo.py) خدمة مؤقتة وحالتين قبل الإصلاح وبعده. تعرض [النتائج قبل الإصلاح](example-results-api-workflow/before.md) و[بعده](example-results-api-workflow/after.md) و[الخطة](example-results-api-workflow/plan.json) و[المقارنة](example-results-api-workflow/comparison.json) معالجة سبعة تنبيهات بالفحوص المعتمدة نفسها. هذه نتائج عينات محلية وليست نتائج لهدف عام. راجع [سياسة المراحل](docs/workflow.md) و[حدود المساعد التلقائي](docs/autonomous.md).
 
 ## اكتشاف روابط ضمن النطاق في 2.1
 
@@ -294,7 +313,7 @@ audit verify BEFORE_JOB FIXED_JOB --output-dir ./verified
 sudo apt-get install -y python3.12-venv
 sudo useradd --system --user-group --home-dir /var/lib/scopeaudit --shell /usr/sbin/nologin scopeaudit
 sudo install -d /opt/scopeaudit /etc/scopeaudit
-sudo tar xzf scopeaudit-2.1.0.tar.gz -C /opt/scopeaudit --strip-components=1
+sudo tar xzf scopeaudit-2.2.0.tar.gz -C /opt/scopeaudit --strip-components=1
 sudo python3.12 -m venv /opt/scopeaudit/.venv
 sudo /opt/scopeaudit/.venv/bin/python -m pip install --only-binary=:all: --require-hashes -r /opt/scopeaudit/requirements.lock
 sudo python3 /opt/scopeaudit/deploy/install_tools.py

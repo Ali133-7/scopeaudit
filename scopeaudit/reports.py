@@ -92,6 +92,9 @@ def render(report, fmt):
              "", "Authorization " + md(report["authorization"]) + " · Completed " + md(report["finished"]), ""]
     if report.get("workflow_plan"):
         lines.extend(["## Approved workflow", "", "Exact target: " + md(report["workflow_plan"]["target"]), ""])
+        if "http_request_ceiling" in report["workflow_plan"]:
+            lines.extend(["Planned HTTP request ceiling: " +
+                          md(report["workflow_plan"]["http_request_ceiling"]), ""])
         for stage in report["workflow_stages"]:
             lines.append("- " + md(stage["id"] + " · " + stage["tool"] + " · " +
                                      stage["status"] + " · job " + (stage["job"] or "none") +

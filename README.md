@@ -1,4 +1,4 @@
-# ScopeAudit 2.1.0
+# ScopeAudit 2.2.0
 
 A Linux CLI for authorized security reviews of source trees, exact Python dependencies, deployment configuration and existing scan evidence. The separate `api-test` command performs bounded checks against an approved test service. A run produces a ranked Markdown report, machine-readable JSON and SARIF 2.1.0. The default static profile works offline after installation.
 
@@ -21,6 +21,25 @@ audit() { .venv/bin/python -I ./auditctl --state "$PWD/audit-state" "$@"; }
 ```
 
 The demo uses only a disposable loopback service. Its [plan](example-results-hunt/plan.json), [weak report](example-results-hunt/before.md) and [comparison](example-results-hunt/comparison.json) show three stages, three resolved leads and a linked route withheld from live testing. For your own review, create a private copy of [the hunt scope template](examples/hunt-scope.json), replace its expired grant and exact target, then run `audit validate`, `audit workflow-plan`, and `audit workflow-run`. Read [authorization and stage limits](docs/workflow.md) before using a live target. Keep real credentials outside the scope file.
+
+## OpenAPI review in the unified workflow (2.2)
+
+Add `api_auto` to `workflow.stages` to run the existing deterministic OpenAPI review after an optional approved Nmap service scan. The plan shows the document hash, selected exact GET paths, explicit fixture cases, skipped operations and total request cost. A closed observed port skips API traffic. The unified report retains child job IDs, evidence, skipped reasons, model interpretation if enabled, and Markdown/JSON/SARIF exports. Use `api_auto` or `api_test` in one workflow; they cannot both run because that would duplicate requests. OpenAPI does not authorize new live paths. SQL, XSS and access-control checks run only for the disposable cases already listed in `dynamic.cases`.
+
+```bash
+cp examples/api-workflow-scope.json ./my-api-workflow.json
+# Replace the expired grant, approved OpenAPI root, exact target/port and fixture cases.
+export SCOPEAUDIT_OWNER_TOKEN='disposable-owner-token'
+export SCOPEAUDIT_PEER_TOKEN='disposable-peer-token'
+audit validate ./my-api-workflow.json
+audit workflow-plan ./my-api-workflow.json
+audit workflow-run ./my-api-workflow.json
+audit export JOB_ID --format md --output ./review.md
+audit export JOB_ID --format json --output ./review.json
+audit export JOB_ID --format sarif --output ./review.sarif
+```
+
+The [loopback acceptance run](examples/run_api_workflow_demo.py) uses a disposable service and before/after fixture. Its [weak report](example-results-api-workflow/before.md), [fixed report](example-results-api-workflow/after.md), [plan](example-results-api-workflow/plan.json) and [comparison](example-results-api-workflow/comparison.json) show seven leads resolved by the same approved checks. These findings are test fixtures, not public target findings. See the [workflow policy](docs/workflow.md) and [autonomous review limits](docs/autonomous.md).
 
 ## Scoped link discovery in 2.1
 
@@ -294,7 +313,7 @@ The systemd unit runs as `scopeaudit`, with a private temporary directory, read-
 sudo apt-get install -y python3.12-venv
 sudo useradd --system --user-group --home-dir /var/lib/scopeaudit --shell /usr/sbin/nologin scopeaudit
 sudo install -d /opt/scopeaudit /etc/scopeaudit
-sudo tar xzf scopeaudit-2.1.0.tar.gz -C /opt/scopeaudit --strip-components=1
+sudo tar xzf scopeaudit-2.2.0.tar.gz -C /opt/scopeaudit --strip-components=1
 sudo python3.12 -m venv /opt/scopeaudit/.venv
 sudo /opt/scopeaudit/.venv/bin/python -m pip install --only-binary=:all: --require-hashes -r /opt/scopeaudit/requirements.lock
 sudo python3 /opt/scopeaudit/deploy/install_tools.py

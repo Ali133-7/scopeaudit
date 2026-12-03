@@ -1,5 +1,9 @@
 # Changes
 
+## 2.2.0 · 2026-12-03
+
+Integrated the existing deterministic OpenAPI review into the authorized workflow as `api_auto`. The planner shows exact selected checks, skipped operations, spec hash, per-stage request cost and a total HTTP request ceiling. A completed Nmap inventory can gate the separately approved API origin, while the unified report preserves API evidence, the automatic plan and same-route correlation. `api_auto` and `api_test` are mutually exclusive to avoid duplicate requests. Fixed correlation for stored-fixture cases that use `write_path`. Added exact-scope policy tests, a weak/fixed Nmap → OpenAPI loopback acceptance run, and bilingual operating documentation. No new targets or exploit techniques are inferred from the API description.
+
 ## 2.1.0 · 2026-12-03
 
 Added an exact-seed, read-only `web_discover` stage to the authorized workflow. It extracts same-origin paths and query names from bounded HTML responses, discards values and bodies, and passes a hashed, budgeted URL snapshot to the existing web checks. Linked routes not on the exact live path allowlist remain candidates and are never visited. Added per-seed checkpoints, protection-stop behavior, snapshot integrity on resume, weak/fixed loopback acceptance tests, Markdown/JSON/SARIF examples, and bilingual operating documentation. The unified report now retains the actual web check plan so comparisons can attribute a passing rerun to the correct lead.

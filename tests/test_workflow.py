@@ -116,6 +116,62 @@ class Workflow(unittest.TestCase):
         self.assertEqual(report["workflow_stages"][1]["status"], "skipped")
         self.assertIn("not observed open", report["workflow_stages"][1]["reason"])
 
+    def configure_api_auto(self):
+        self.cfg["repos"] = [{"id": "fixture-api", "root": str(ROOT / "examples"),
+                              "directories": ["."], "sources": ["openapi"]}]
+        self.cfg["dynamic"] = {
+            "base_url": "http://127.0.0.1:49999",
+            "accounts": {"owner": {"role": "owner", "token_env": "SCOPEAUDIT_OWNER_TOKEN"}},
+            "max_requests": 1,
+            "cases": [{"id": "browser_review", "type": "manual",
+                       "path": "/fixtures/manual-review", "method": "GET",
+                       "category": "dom_xss", "accounts": []}]}
+        self.cfg["autonomous"] = {
+            "repo": "fixture-api", "openapi_file": "openapi.yaml",
+            "paths": ["/fixtures/headers"], "account": "owner",
+            "required_headers": ["x-content-type-options"],
+            "max_requests": 1, "min_interval_ms": 200,
+            "include_approved_cases": True}
+        self.cfg["workflow"]["stages"] = ["service_scan", "api_auto"]
+
+    def test_auto_api_plan_is_exact_and_nonduplicating(self):
+        self.configure_api_auto()
+        cfg = self.save()
+        planned, _ = workflow.plan(cfg)
+        self.assertEqual([stage["id"] for stage in planned["selected"]],
+                         ["service_scan", "api_auto"])
+        self.assertEqual(planned["selected"][1]["request_cost"], 1)
+        self.assertEqual(planned["http_request_ceiling"], 1)
+        self.assertEqual(len(planned["selected"][1]["selected_checks"]), 2)
+        self.cfg["workflow"]["stages"].append("api_test")
+        with self.assertRaises(AuditError):
+            self.save()
+        self.cfg["workflow"]["stages"].remove("api_test")
+        self.cfg["dynamic"]["base_url"] = "http://127.0.0.2:49999"
+        with self.assertRaises(AuditError):
+            self.save()
+
+    def test_closed_port_blocks_auto_api_requests(self):
+        self.configure_api_auto()
+        self.save()
+        with patch.object(workflow.network_inventory, "run", self.fake_scan), \
+             patch.object(workflow.autonomous, "run", side_effect=AssertionError("API request")):
+            jid = workflow.run(self.db, self.root / "state", self.scope)
+        report = jobs.report_for(self.db, jid)
+        self.assertEqual(report["workflow_stages"][1]["status"], "skipped")
+        self.assertIn("not observed open", report["workflow_stages"][1]["reason"])
+
+    def test_route_link_accepts_stored_fixture_write_path(self):
+        self.cfg["dynamic"] = {"base_url": "http://127.0.0.1:49999",
+                               "cases": [{"id": "stored_note", "write_path": "/fixtures/notes"}]}
+        findings = [{"repo": "dynamic", "path": "api/stored_note",
+                     "finding_id": "api-note", "evidence": [{"id": "api-evidence"}]},
+                    {"repo": "web-live", "path": "127.0.0.1/fixtures/notes",
+                     "finding_id": "web-note", "evidence": [{"id": "web-evidence"}]}]
+        links = workflow._links(self.cfg, findings)
+        self.assertEqual(len(links), 1)
+        self.assertEqual(set(links[0]["finding_ids"]), {"api-note", "web-note"})
+
     def test_public_research_requires_explicit_opt_in(self):
         self.cfg["workflow"]["stages"].append("service_research")
         with self.assertRaises(AuditError):

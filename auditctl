@@ -16,7 +16,7 @@ from scopeaudit.scope import AuditError, load_scope, require
 
 def main():
     os.umask(0o077)
-    cli = argparse.ArgumentParser(description="ScopeAudit 2.1.0 · authorized security review")
+    cli = argparse.ArgumentParser(description="ScopeAudit 2.2.0 · authorized security review")
     cli.add_argument("--state", default=os.environ.get("SCOPEAUDIT_STATE", "./audit-state"))
     cmds = cli.add_subparsers(dest="cmd", required=True)
     for name in ("validate", "run", "cycle", "auto-cycle"):

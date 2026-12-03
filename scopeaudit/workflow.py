@@ -6,14 +6,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import (dynamic, jobs, network_inventory, reports, service_advisories,
-               web_check, web_discovery, web_evidence, web_methodology)
+from . import (autonomous, dynamic, jobs, network_inventory, reports, service_advisories,
+               test_catalog, web_check, web_discovery, web_evidence, web_methodology)
 from .scope import AuditError, authorized, load_scope, redact, require
 
-ENGINE = "2.1.0-workflow"
-ORDER = ("service_scan", "service_research", "static", "api_test", "web_discover", "web_check", "web_import")
+ENGINE = "2.2.0-workflow"
+ORDER = ("service_scan", "service_research", "static", "api_auto", "api_test", "web_discover", "web_check", "web_import")
 TOOLS = {"service_scan": "Nmap", "service_research": "NVD", "static": "ScopeAudit static scanners",
-         "api_test": "ScopeAudit API", "web_discover": "ScopeAudit link discovery",
+         "api_auto": "ScopeAudit OpenAPI review", "api_test": "ScopeAudit API",
+         "web_discover": "ScopeAudit link discovery",
          "web_check": "ScopeAudit web", "web_import": "Nuclei/ZAP result import"}
 
 
@@ -48,6 +49,12 @@ def validate_config(cfg):
     if "api_test" in enabled:
         require("dynamic" in cfg and urlsplit(cfg["dynamic"]["base_url"]).hostname == target,
                 "Workflow API origin must match the exact target.")
+    if "api_auto" in enabled:
+        require("autonomous" in cfg and "dynamic" in cfg and
+                urlsplit(cfg["dynamic"]["base_url"]).hostname == target,
+                "Automatic API review needs an approved OpenAPI policy and exact target.")
+        require("api_test" not in enabled,
+                "Choose either automatic OpenAPI review or explicit API cases to avoid duplicate requests.")
     if "web_check" in enabled:
         require("web_live" in cfg and urlsplit(cfg["web_live"]["origin"]).hostname == target,
                 "Workflow web origin must match the exact target.")
@@ -63,7 +70,8 @@ def validate_config(cfg):
                 "Workflow web import requires one exact matching web host.")
     if "service_scan" in enabled:
         ports = cfg["network"]["targets"][0]["ports"]
-        for stage, origin in (("api_test", cfg.get("dynamic", {}).get("base_url")),
+        for stage, origin in (("api_auto", cfg.get("dynamic", {}).get("base_url")),
+                              ("api_test", cfg.get("dynamic", {}).get("base_url")),
                               ("web_check", cfg.get("web_live", {}).get("origin")),
                               ("web_discover", cfg.get("web_live", {}).get("origin"))):
             if stage in enabled:
@@ -116,14 +124,26 @@ def plan(cfg, target=None, urls=None, nuclei=None, zap=None):
             entry["limits"] = web_discovery.plan(cfg)
         if stage == "api_test":
             entry["cases"] = [case["id"] for case in cfg["dynamic"]["cases"]]
+            entry["request_cost"] = sum(test_catalog.AUTOMATED.get(case["type"], 0)
+                                        for case in cfg["dynamic"]["cases"])
+        if stage == "api_auto":
+            proposed = autonomous.plan(cfg)
+            entry["request_cost"] = proposed["request_cost"]
+            entry["selected_checks"] = proposed["selected"]
+            entry["skipped_operations"] = proposed["skipped"]
+            entry["spec_sha256"] = proposed["spec_sha256"]
         if stage == "service_research":
             entry["input_from"] = "service_scan"
             entry["external_lookup"] = "public CPE only"
-        if stage == "web_import" and "api_test" in enabled:
-            entry["input_from"] = "api_test"
+        if stage == "web_import" and ("api_auto" in enabled or "api_test" in enabled):
+            entry["input_from"] = "api_auto" if "api_auto" in enabled else "api_test"
         selected.append(entry)
     require(selected, "No approved workflow stage has the required input.")
+    http_ceiling = sum(stage.get("request_cost", stage.get("request_ceiling", 0))
+                       + stage.get("limits", {}).get("request_cost", 0)
+                       for stage in selected)
     return {"target": expected, "selected": selected, "skipped": skipped,
+            "http_request_ceiling": http_ceiling,
             "inputs": {name: ({"sha256": value["sha256"]} if value else None)
                        for name, value in sources.items()},
             "online_research": cfg["workflow"]["online_research"],
@@ -142,8 +162,10 @@ def _port_open(report, target, port):
                for row in report.get("network_services", []))
 
 
-def _links(cfg, findings):
-    cases = {case["id"]: case["path"] for case in cfg.get("dynamic", {}).get("cases", [])}
+def _links(cfg, findings, auto_plan=None):
+    cases = {case["id"]: case.get("path", case.get("write_path"))
+             for case in cfg.get("dynamic", {}).get("cases", [])}
+    cases.update({case["id"]: case["path"] for case in (auto_plan or {}).get("selected", [])})
     host = urlsplit(cfg.get("dynamic", {}).get("base_url", "")).hostname
     grouped = {}
     for finding in findings:
@@ -189,7 +211,7 @@ def _aggregate(db, cfg, signature, jid, planned):
     completed = _completed(db, jid)
     findings, inventory, notes, stages = {}, {"scanned": [], "skipped": []}, [], []
     scanners, services, counts, input_counts, checks = {}, [], {}, {}, []
-    discovered, candidates, web_plan = [], [], None
+    discovered, candidates, web_plan, auto_plan = [], [], None, None
     requests = files = 0
     for entry in planned["selected"]:
         stage, result = entry["id"], completed[entry["id"]]
@@ -215,6 +237,8 @@ def _aggregate(db, cfg, signature, jid, planned):
             candidates.extend(child.get("discovery_candidates", []))
         if stage == "web_check":
             web_plan = child.get("web_plan")
+        if stage == "api_auto":
+            auto_plan = child.get("autonomous_plan")
         checks.extend(child.get("checks", []))
         counts[stage] = len(child["findings"])
         input_counts[stage] = child.get("source_counts", {})
@@ -233,7 +257,7 @@ def _aggregate(db, cfg, signature, jid, planned):
         inventory["skipped"].append({"repo": "workflow", "path": item["id"],
                                       "reason": item["reason"]})
     row = jobs.job(db, jid)
-    report = {"version": "2.1.0", "job": jid,
+    report = {"version": "2.2.0", "job": jid,
               "authorization": redact(cfg["authorization"]["reference"]),
               "started": row["created"], "finished": jobs.now(),
               "policy": jobs.digest(json.dumps([cfg["workflow"], planned], sort_keys=True).encode()),
@@ -243,13 +267,15 @@ def _aggregate(db, cfg, signature, jid, planned):
               "requests": requests,
               "checks": checks,
               "workflow_plan": planned, "workflow_stages": stages,
-              "workflow_links": _links(cfg, list(findings.values())),
+              "workflow_links": _links(cfg, list(findings.values()), auto_plan),
               "findings": list(findings.values())}
     if "web_discover" in completed and completed["web_discover"]["status"] == "completed":
         report["discovered_routes"] = discovered
         report["discovery_candidates"] = candidates
     if web_plan:
         report["web_plan"] = web_plan
+    if auto_plan:
+        report["autonomous_plan"] = auto_plan
     if "service_scan" in completed and completed["service_scan"]["status"] == "completed":
         report["network_services"] = services
     return report
@@ -318,8 +344,9 @@ def run(db, state, scope_path, target=None, urls=None, nuclei=None, zap=None,
                 if task[0] is not None:
                     continue
                 done = _completed(db, jid)
-                if stage in {"api_test", "web_discover", "web_check"} and "service_scan" in done:
-                    origin = cfg["dynamic"]["base_url"] if stage == "api_test" else cfg["web_live"]["origin"]
+                if stage in {"api_auto", "api_test", "web_discover", "web_check"} and "service_scan" in done:
+                    origin = (cfg["dynamic"]["base_url"] if stage in {"api_auto", "api_test"}
+                              else cfg["web_live"]["origin"])
                     service = jobs.report_for(db, done["service_scan"]["job"])
                     if not _port_open(service, planned["target"], _origin_port(origin)):
                         _checkpoint(db, jid, seq, {"id": stage, "tool": TOOLS[stage],
@@ -332,7 +359,7 @@ def run(db, state, scope_path, target=None, urls=None, nuclei=None, zap=None,
                                             "status": "skipped", "job": None,
                                             "reason": "Link discovery did not complete an approved URL snapshot."})
                     continue
-                if stage in {"service_scan", "static", "api_test", "web_discover", "web_check"}:
+                if stage in {"service_scan", "static", "api_auto", "api_test", "web_discover", "web_check"}:
                     urls_path = None
                     if stage == "web_check":
                         if source["urls"]:
@@ -356,6 +383,9 @@ def run(db, state, scope_path, target=None, urls=None, nuclei=None, zap=None,
                         elif stage == "api_test":
                             dynamic.run(db, state, scope_path, jid=child,
                                         resume=child_status != "queued")
+                        elif stage == "api_auto":
+                            autonomous.run(db, state, scope_path, jid=child,
+                                           resume=child_status != "queued")
                         elif stage == "web_discover":
                             web_discovery.run(db, state, scope_path, jid=child,
                                               resume=child_status != "queued")
@@ -371,8 +401,9 @@ def run(db, state, scope_path, target=None, urls=None, nuclei=None, zap=None,
                 else:
                     imported = [(kind, source[name]["path"]) for kind, name in
                                 (("nuclei-jsonl", "nuclei"), ("zap-json", "zap")) if source[name]]
-                    api = jobs.report_for(db, done["api_test"]["job"]) if (
-                        "api_test" in done and done["api_test"]["status"] == "completed") else None
+                    api_stage = "api_auto" if "api_auto" in done else "api_test"
+                    api = jobs.report_for(db, done[api_stage]["job"]) if (
+                        api_stage in done and done[api_stage]["status"] == "completed") else None
                     child = web_evidence.run(db, state, scope_path, imported, api)
                 guard()
                 _checkpoint(db, jid, seq, {"id": stage, "tool": TOOLS[stage],

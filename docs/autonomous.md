@@ -34,6 +34,8 @@ audit export API_JOB_ID --format sarif --output ./auto-review.sarif
 
 Without `--with-static`, `auto-audit` returns one API job ID. With it, the application completes the repository scan first and sends API traffic only if that scan completes. It stores separate reports and IDs, so a reader can distinguish source findings from observed HTTP checks. `auto-plan` sends no request. Run `compare BEFORE_API_JOB AFTER_API_JOB` after a fix under the same scope and policy. A resolved finding means the specific check passed on the second run; it does not certify the whole application.
 
+From ScopeAudit 2.2, the same policy can be selected as `api_auto` in `workflow.stages`. This places it after an optional exact TCP inventory and before approved web stages, with a single parent report and resumable child jobs. It is mutually exclusive with `api_test` in that workflow. The existing `auto-plan` and `auto-audit` commands remain available for a standalone run. See the [integrated workflow](workflow.md) and [loopback example](../examples/api-workflow-scope.json).
+
 ## Optional VPS schedule
 
 After installing ScopeAudit and creating a real, time-limited grant, install the separate systemd timer. It is not enabled by default. The example scope needs its repository root, origin, paths and authorization replaced before enabling it.
