@@ -1,5 +1,7 @@
 # ScopeAudit 2.3.2
 
+Use `web-crawl` for an inventory of exact approved pages. Use `web-import --header-har` to run the optional Nuclei header check on saved responses, or `--sqlmap` to review an existing summary CSV. Both evidence inputs also work with the workflow's `web_import` stage. [Commands and input formats](docs/web-discovery.md#coverage-inventory-and-offline-evidence).
+
 A Linux CLI for authorized security reviews of source trees, exact Python dependencies, deployment configuration and existing scan evidence. The separate `api-test` command performs bounded checks against an approved test service. A run produces a ranked Markdown report, machine-readable JSON and SARIF 2.1.0. The default static profile works offline after installation.
 
 [الدليل العربي](README.ar.md) · [Evidence-led methodology](docs/methodology.md) · [Scoped link discovery](docs/web-discovery.md) · [Workflow engine](docs/workflow.md) · [TCP service inventory](docs/services.md) · [Live web review](docs/web-live.md) · [Autonomous review guide](docs/autonomous.md) · [Tool selection and ASVS mappings](docs/tools.md) · [Verification](docs/verification.md) · [Changes](CHANGELOG.md)

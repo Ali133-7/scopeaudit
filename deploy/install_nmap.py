@@ -12,6 +12,14 @@ DEST = ROOT / ".tools" / "nmap"
 BASE = "https://archive.ubuntu.com/ubuntu/"
 # Ubuntu 24.04 amd64 package metadata, reviewed 2026-12-03. Not part of release archive.
 PACKAGES = [
+    ("pool/main/libp/libpcap/libpcap0.8t64_1.10.4-4.1ubuntu3.2_amd64.deb",
+     "c32a0c195100875512e643494f413048e38bbc621b22ca66a0339443ee22fe8c"),
+    ("pool/main/r/rdma-core/libibverbs1_50.0-2ubuntu0.2_amd64.deb",
+     "8489558105ee1d1c65ae6e0f1bac0e9b15f314a68f106ee9a63c89821242bd8e"),
+    ("pool/main/libn/libnl3/libnl-3-200_3.7.0-0.3build1.1_amd64.deb",
+     "15b3f61db753dc3db6f62f4259f8b822299343e500886776486612a13a2ed247"),
+    ("pool/main/libn/libnl3/libnl-route-3-200_3.7.0-0.3build1.1_amd64.deb",
+     "c9dbd29cb7fdcf1a0587726cbc5432a7d3e81242108dfcfa2dd6716c44c74d4d"),
     ("pool/universe/n/nmap/nmap_7.94+git20230807.3be01efb1+dfsg-3build2_amd64.deb",
      "0ac014b6236e98cc004982ef288e32d3e3bdce6122cbdac55bb530ec8907f666"),
     ("pool/universe/n/nmap/nmap-common_7.94+git20230807.3be01efb1+dfsg-3build2_all.deb",

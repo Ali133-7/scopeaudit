@@ -21,7 +21,8 @@ CHECKS = {"py.requests.disable-verify": "B501", "js.tls.reject-unauthorized": "J
 def command(tool, args, cwd, extra=None):
     directory = Path(os.getenv("SCOPEAUDIT_TOOLS", PROJECT / ".tools")).resolve()
     exe = directory / tool
-    require(exe.is_file(), "Install the pinned scanners with deploy/install_tools.py.")
+    installer = "install_nuclei.py" if tool == "nuclei" else "install_tools.py"
+    require(exe.is_file(), "Install the pinned scanner with deploy/" + installer + ".")
     env = {"PATH": os.defpath, "HOME": str(cwd), "TMPDIR": str(cwd), "LANG": "C.UTF-8",
            "GOMAXPROCS": "1", "LD_LIBRARY_PATH": str(directory), **(extra or {})}
     parent = os.getpid()

@@ -1,5 +1,23 @@
 # منصة ScopeAudit 2.3.2
 
+### جرد الروابط ومراجعة تقارير الأدوات
+
+يعرض `web-crawl` الصفحات التي زارها وعمق كل صفحة، والروابط التي تجاوزت النطاق أو حدّ الطلبات. لتتبّع رابط، أضف مساره إلى `web_live.paths` واجعل `discovery.max_requests` أكبر من عدد صفحات البداية. تُرسل طلبات GET إلى المسارات المعتمدة فقط، وتُحذف قيم الاستعلام قبل الطلب. الأمر مستقل عن مراحل الفحص الأخرى.
+
+```bash
+audit web-crawl ./scope.json --depth 2 --output ./inventory.json
+```
+
+يفحص Nuclei وجود ترويسة `X-Content-Type-Options` في استجابات ناجحة محفوظة في ملف HAR. سجّل المراجعة على نسخة HAR محلية يصل حجمها إلى 1 MiB. يقرأ المحلّل أسماء الترويسات ويستبعد جسم الاستجابة وقيم الترويسات من مدخلات Nuclei. ويستورد الخيار `--sqlmap` ملف CSV لملخص نتائج سابقة، مع تصفية المسارات وتجاهل الصفوف الموسومة بملاحظة أو بنتيجة إيجابية كاذبة. تحتاج الملاحظات المستوردة إلى مراجعة بشرية.
+
+```bash
+python3 deploy/install_nuclei.py
+audit web-import ./scope.json --header-har ./responses.har --sqlmap ./results.csv
+audit export JOB_ID --format md --output ./review.md
+```
+
+يمكن استعمال كل خيار بمفرده. للجمع مع جرد Nmap، حدّد مرحلتي `service_scan` و`web_import` داخل نطاق العمل ثم مرّر ملفّات الأدلة نفسها إلى `workflow-plan` و`workflow-run`. [تفاصيل المدخلات والحدود](docs/web-discovery.md#coverage-inventory-and-offline-evidence).
+
 تراجع المنصة المستودعات المصرّح بها من سطر أوامر Linux. تفحص كود Python وJavaScript وTypeScript، وتبحث عن مؤشرات أسرار في عدة لغات، وتراجع التبعيات وإعدادات Docker وCI ووثائق OpenAPI. ينتج كل تشغيل مكتمل تقارير Markdown وJSON وSARIF 2.1.0. بعد التثبيت، يعمل الإعداد الافتراضي محليًا دون مفتاح API أو اتصال بالشبكة.
 
 [English](README.md) · [منهجية الفحص والأدلة](docs/methodology.md) · [دليل اكتشاف الروابط](docs/web-discovery.md) · [دليل محرك التشغيل](docs/workflow.md) · [دليل جرد خدمات TCP](docs/services.md) · [دليل فحص الويب المباشر](docs/web-live.md) · [دليل المساعد التلقائي](docs/autonomous.md) · [اختيار الأدوات وتراخيصها وضوابط ASVS](docs/tools.md) · [سجل التحقق](docs/verification.md) · [سجل التغييرات](CHANGELOG.md)

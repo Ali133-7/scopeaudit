@@ -1,8 +1,11 @@
 """External scanner output remains scoped, bounded and secret-free."""
 import json
+import os
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -27,6 +30,84 @@ class WebEvidence(unittest.TestCase):
         path = self.folder / "scope.json"
         path.write_text(json.dumps(scope))
         self.scope, _ = load_scope(path)
+
+    def test_sqlmap_summary_rejects_negatives_and_preserves_input_location(self):
+        path = self.folder / "summary.csv"
+        url = "https://app.example.test/api/items?id=secretvalue"
+        path.write_text("\n".join([",".join(web_evidence.CSV_FIELDS),
+            f"{url},GET,id,BE,", f"{url},POST,id,B,", f"{url},GET,id,BE,",
+            f"{url},GET,id,B,false positive", f"{url},GET,id,,",
+            "https://other.example.test/api/items,GET,id,B,"]))
+        rows, counts, _ = web_evidence.observations(self.scope, "sqlmap-csv", path)
+        self.assertEqual(counts, {"accepted": 2, "out_of_scope": 1, "invalid": 2, "duplicate": 1})
+        self.assertEqual({r["rule_id"] for r in rows}, {"reported-injection-get", "reported-injection-post"})
+        self.assertNotIn("secretvalue", json.dumps(rows))
+        path.write_text("unexpected,columns\n")
+        with self.assertRaisesRegex(AuditError, "summary CSV"):
+            web_evidence.observations(self.scope, "sqlmap-csv", path)
+
+    def test_workflow_uses_installed_passive_nuclei_and_sqlmap_summary(self):
+        from scopeaudit import jobs, reports, workflow
+        if not (Path(os.environ.get("SCOPEAUDIT_TOOLS", ROOT / ".tools")) / "nuclei").is_file():
+            self.skipTest("Optional Nuclei binary is not installed")
+        scope = self.folder / "scope.json"
+        cfg = json.loads(scope.read_text())
+        cfg["workflow"] = {"target": "app.example.test", "stages": ["web_import"], "online_research": False}
+        scope.write_text(json.dumps(cfg))
+        url = "https://app.example.test/api/page"
+        har = self.folder / "saved.har"
+        har.write_text(json.dumps({"log": {"entries": [
+            {"request": {"url": url}, "response": {"status": 200, "headers": headers}}
+            for headers in ([], [{"name": "X-Content-Type-Options", "value": "nosniff"}])]}}))
+        csv_path = self.folder / "summary.csv"
+        csv_path.write_text(",".join(web_evidence.CSV_FIELDS) + "\n" + url + "?q=private,GET,q,B,\n")
+        state = self.folder / "state"
+        db = jobs.database(state)
+        self.addCleanup(db.close)
+        jid = workflow.run(db, state, scope, sqlmap=csv_path, header_har=har)
+        report = jobs.report_for(db, jid)
+        self.assertEqual(report["requests"], 0)
+        self.assertEqual(len(report["findings"]), 2)
+        counts = report["source_counts"]["stage_inputs"]["web_import"]["nuclei-har"]
+        self.assertEqual((counts["headers_missing"], counts["headers_present"]), (1, 1))
+        for fmt in ("json", "md", "sarif"):
+            self.assertNotIn("private", reports.render(report, fmt))
+
+    def test_har_runs_only_on_sanitized_headers_and_requires_complete_results(self):
+        path = self.folder / "saved.har"
+        def entry(host, code, headers):
+            return {"request": {"url": "https://" + host + "/api/page?id=secretvalue"},
+                    "response": {"status": code, "headers": headers, "content": {"text": "secretvalue"}}}
+        cookie = {"name": "Set-Cookie", "value": "secretvalue"}
+        present = {"name": "X-Content-Type-Options", "value": "secretvalue"}
+        entries = [entry("app.example.test", 200, [cookie]), entry("app.example.test", 200, [present]),
+                   entry("outside.example.test", 200, []), entry("app.example.test", 304, [])]
+        path.write_text(json.dumps({"log": {"entries": entries}}))
+
+        def offline(tool, args, cwd, env):
+            self.assertEqual(tool, "nuclei")
+            self.assertIn("-passive", args)
+            files = sorted((cwd / "captures").glob("*.txt"))
+            self.assertEqual(len(files), 2)
+            events = []
+            for source in files:
+                snapshot = source.read_text()
+                self.assertNotIn("secretvalue", snapshot)
+                self.assertNotIn("Cookie", snapshot)
+                events.append(json.dumps({"matched-at": str(source), "matcher-status": True,
+                    "template-id": "scopeaudit-content-type-options",
+                    "matcher-name": "present" if "X-Content-Type-Options:" in snapshot else "missing"}))
+            return SimpleNamespace(returncode=0, stdout="\n".join(events).encode())
+
+        with patch("scopeaudit.header_capture.native.command", side_effect=offline):
+            rows, counts, _ = web_evidence.observations(self.scope, "nuclei-har", path)
+        self.assertEqual((counts["headers_present"], counts["headers_missing"], counts["out_of_scope"],
+                          counts["ineligible_status"]), (1, 1, 1, 1))
+        self.assertEqual(len(rows), 1)
+        self.assertNotIn("secretvalue", json.dumps(rows))
+        with patch("scopeaudit.header_capture.native.command", return_value=SimpleNamespace(returncode=0, stdout=b"")):
+            with self.assertRaisesRegex(AuditError, "classify every"):
+                web_evidence.observations(self.scope, "nuclei-har", path)
 
     def test_nuclei_import_filters_scope_and_discards_raw_payloads(self):
         base = {"template-id": "xss-test", "type": "http", "info": {"severity": "high", "tags": ["xss"]},

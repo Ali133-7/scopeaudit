@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from scopeaudit import api_coverage, api_link, autonomous, connectivity, dynamic, jobs, network_inventory, reports, research, risk_map, service_advisories, test_catalog, tool_guidance, verify, web_check, web_discovery, web_evidence, web_methodology, workflow
 from scopeaudit.scope import AuditError, load_scope, require
+from scopeaudit import web_crawl
 
 
 def main():
@@ -72,12 +73,18 @@ def main():
     p = cmds.add_parser("web-import")
     p.add_argument("scope")
     p.add_argument("--nuclei")
+    p.add_argument("--sqlmap", help="Existing sqlmap results summary CSV")
+    p.add_argument("--header-har", help="Saved HAR for the offline Nuclei header check")
     p.add_argument("--zap")
     p.add_argument("--api-job")
     for name in ("web-check-plan", "web-check"):
         p = cmds.add_parser(name)
         p.add_argument("scope")
         p.add_argument("--urls", required=True)
+    p = cmds.add_parser("web-crawl", help="Inventory links on exact approved pages")
+    p.add_argument("scope")
+    p.add_argument("--depth", type=int, default=1, help="Steps from the seed pages (0 to 5)")
+    p.add_argument("--output", help="Write the JSON coverage inventory to this file")
     for name in ("web-discover-plan", "web-discover"):
         p = cmds.add_parser(name)
         p.add_argument("scope")
@@ -101,6 +108,8 @@ def main():
         p.add_argument("--urls")
         p.add_argument("--nuclei")
         p.add_argument("--zap")
+        p.add_argument("--sqlmap", help="Existing sqlmap results summary CSV")
+        p.add_argument("--header-har", help="Saved HAR for the offline Nuclei header check")
     args = cli.parse_args()
     state = Path(args.state).resolve()
     db = jobs.database(state)
@@ -111,10 +120,12 @@ def main():
     try:
         if args.cmd == "workflow-plan":
             cfg, signature = load_scope(args.scope)
-            planned, _ = workflow.plan(cfg, args.target, args.urls, args.nuclei, args.zap)
+            planned, _ = workflow.plan(cfg, args.target, args.urls, args.nuclei, args.zap,
+                                       sqlmap=args.sqlmap, header_har=args.header_har)
             print(json.dumps({"scope_sha256": signature, **planned}, indent=2))
         elif args.cmd == "workflow-run":
-            print(workflow.run(db, state, args.scope, args.target, args.urls, args.nuclei, args.zap))
+            print(workflow.run(db, state, args.scope, args.target, args.urls, args.nuclei, args.zap,
+                               sqlmap=args.sqlmap, header_har=args.header_har))
         elif args.cmd == "api-test":
             print(dynamic.run(db, state, args.scope))
         elif args.cmd == "auto-plan":
@@ -176,8 +187,7 @@ def main():
             print(json.dumps({"scope_sha256": signature,
                               **web_methodology.inventory(cfg, args.urls, args.source, report)}, indent=2))
         elif args.cmd == "web-import":
-            sources = [(fmt, path) for fmt, path in (("nuclei-jsonl", args.nuclei),
-                                                     ("zap-json", args.zap)) if path]
+            sources = [(fmt, getattr(args, name)) for fmt, name in web_evidence.INPUTS if getattr(args, name)]
             api_report = jobs.report_for(db, args.api_job) if args.api_job else None
             print(web_evidence.run(db, state, args.scope, sources, api_report))
         elif args.cmd == "web-check-plan":
@@ -186,6 +196,12 @@ def main():
                               **web_check.plan(cfg, args.urls)}, indent=2))
         elif args.cmd == "web-check":
             print(web_check.run(db, state, args.scope, args.urls))
+        elif args.cmd == "web-crawl":
+            inventory = json.dumps(web_crawl.inventory(args.scope, args.depth), indent=2) + "\n"
+            if args.output:
+                reports.save(Path(args.output), inventory)
+            else:
+                print(inventory, end="")
         elif args.cmd == "web-discover-plan":
             cfg, signature = load_scope(args.scope)
             print(json.dumps({"scope_sha256": signature, **web_discovery.plan(cfg)}, indent=2))

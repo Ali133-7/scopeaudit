@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from scopeaudit import jobs, reports, web_discovery, workflow
+from scopeaudit import jobs, reports, web_crawl, web_discovery, workflow
 from scopeaudit.scope import AuditError, load_scope
 
 
@@ -95,6 +95,37 @@ class Discovery(unittest.TestCase):
     def save(self):
         self.scope.write_text(json.dumps(self.cfg))
         return load_scope(self.scope)[0]
+
+    def test_crawl_visits_only_approved_paths_and_discards_query_values(self):
+        self.cfg["discovery"]["max_requests"] = 2
+        self.save()
+        report = web_crawl.inventory(self.scope, 1)
+        self.assertEqual(Fixture.requests, ["/demo/start", "/demo/reflect"])
+        self.assertEqual([p["depth"] for p in report["visited"]], [0, 1])
+        self.assertEqual(report["skipped"], [{"path": "/demo/needs", "reason": "needs_exact_path_approval"}])
+        self.assertEqual(report["excluded_link_counts"]["other_origin"], 1)
+        self.assertNotIn("never-send", json.dumps(report))
+
+    def test_crawl_records_depth_and_budget_and_rejects_invalid_depth_before_io(self):
+        for depth, reason in ((0, "depth_limit"), (1, "request_limit")):
+            report = web_crawl.inventory(self.scope, depth)
+            self.assertIn({"path": "/demo/reflect", "reason": reason}, report["skipped"])
+        with self.assertRaises(AuditError):
+            web_crawl.inventory(self.scope, -1)
+        self.assertEqual(Fixture.requests, ["/demo/start", "/demo/start"])
+
+    def test_crawl_protection_response_stops_without_retry(self):
+        Fixture.blocked = True
+        with self.assertRaisesRegex(AuditError, "stopped without retry"):
+            web_crawl.inventory(self.scope, 1)
+        self.assertEqual(Fixture.requests, ["/demo/start"])
+
+    def test_crawl_resolves_document_base_before_checking_origin(self):
+        parser = web_discovery._Links(10)
+        parser.feed('<base href="https://outside.example/"><base href="/demo/"><a href="/demo/reflect">x</a>')
+        row, reason = web_discovery._candidate(self.cfg, "/demo/start", parser.values[0], parser.base_href)
+        self.assertIsNone(row)
+        self.assertEqual(reason, "other_origin")
 
     def test_exact_seed_and_no_external_requests(self):
         cfg = self.save()

@@ -1,0 +1,24 @@
+id: scopeaudit-content-type-options
+
+info:
+  name: Captured X-Content-Type-Options header presence
+  author: scopeaudit
+  severity: info
+  description: Classify a saved response by the presence of the header.
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}"
+    matchers:
+      - type: regex
+        name: present
+        part: header
+        regex:
+          - '(?im)^x-content-type-options:'
+      - type: regex
+        name: missing
+        part: header
+        negative: true
+        regex:
+          - '(?im)^x-content-type-options:'

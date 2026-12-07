@@ -1,17 +1,23 @@
 """Bounded import of external web observations without retaining payloads or responses."""
+import csv
 import hashlib
+import io
 import json
 import re
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import api_link, web_methodology
+from . import api_link, header_capture, web_methodology
 from .scope import AuditError, authorized, load_scope, redact, require
 
 RULE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,99}")
 SEVERITY = {"critical", "high", "medium", "low", "info"}
+INPUTS = (("nuclei-jsonl", "nuclei"), ("zap-json", "zap"),
+          ("sqlmap-csv", "sqlmap"), ("nuclei-har", "header_har"))
+CSV_FIELDS = ["Target URL", "Place", "Parameter", "Technique(s)", "Note(s)"]
 FIX = {"xss": "Review context-aware output encoding and validate the finding on an approved fixture.",
+       "header": "Review whether X-Content-Type-Options: nosniff is appropriate for this response.",
        "sqli": "Review parameterized database queries and validate the finding on an approved fixture.",
        "access": "Review object-level authorization and validate with approved test accounts.",
        "other": "Review the scanner rule, application context and a safe local verification plan."}
@@ -31,9 +37,10 @@ def category(value):
 
 def observations(cfg, fmt, source_path):
     authorized(cfg)
-    require("web" in cfg and fmt in {"nuclei-jsonl", "zap-json"}, "Unsupported approved web result format.")
+    require("web" in cfg and fmt in dict(INPUTS), "Unsupported approved web result format.")
     lines, digest = web_methodology.read_lines(source_path)
-    require(len(lines) <= 5000, "Scanner result line limit exceeded.")
+    line_limit = 5001 if fmt == "sqlmap-csv" else 5000
+    require(fmt == "nuclei-har" or len(lines) <= line_limit, "Scanner result line limit exceeded.")
     raw = "\n".join(lines)
     counts = {"accepted": 0, "out_of_scope": 0, "invalid": 0, "duplicate": 0}
     records, seen = [], set()
@@ -88,6 +95,25 @@ def observations(cfg, fmt, source_path):
                 add("Nuclei", item.get("template-id"), item.get("matched-at"),
                     info.get("severity", "info"), "low",
                     category(" ".join(tags) if isinstance(tags, list) else ""))
+        elif fmt == "nuclei-har":
+            for url in header_capture.inspect(cfg, raw, counts):
+                add("Nuclei", header_capture.RULE, url, "low", "high", "header")
+        elif fmt == "sqlmap-csv":
+            reader = csv.reader(io.StringIO(raw.lstrip("\ufeff")), strict=True)
+            require(next(reader, None) == CSV_FIELDS, "Expected a sqlmap summary CSV header.")
+            for row in reader:
+                if len(row) != len(CSV_FIELDS):
+                    counts["invalid"] += 1
+                    continue
+                url, place, parameter, techniques, notes = row
+                if (place.upper() not in {"GET", "POST", "URI", "COOKIE", "USER-AGENT", "REFERER",
+                                          "HOST", "CUSTOM POST", "CUSTOM HEADER"} or
+                        not re.fullmatch(r"[BEUSTQ]+", techniques) or
+                        notes.strip() or not parameter or redact(parameter) != parameter):
+                    counts["invalid"] += 1
+                    continue
+                rule = "reported-injection-" + place.lower().replace(" ", "-")
+                add("sqlmap", rule, url, "medium", "low", "sqli", parameter)
         else:
             document = json.loads(raw)
             require(isinstance(document, dict) and isinstance(document.get("site"), list),
@@ -105,16 +131,16 @@ def observations(cfg, fmt, source_path):
                         require(isinstance(instance, dict), "Invalid ZAP alert instance.")
                         add("ZAP", str(alert.get("pluginid", "")), instance.get("uri"), level,
                             confidence, category(alert.get("alert", "")), instance.get("param") or None)
-    except (ValueError, TypeError, AttributeError):
-        raise AuditError("Malformed scanner result. Use the documented JSON format.") from None
+    except (ValueError, TypeError, KeyError, AttributeError, csv.Error, RecursionError):
+        raise AuditError("Malformed scanner result. Check the documented input format.") from None
     require(len(records) <= 5000, "Scanner result limit exceeded.")
     return records, counts, digest
 
 
 def build_report(cfg, signature, sources, jid, api_report=None):
     from . import evidence, reports
-    require(sources and len(sources) <= 2 and len({fmt for fmt, _ in sources}) == len(sources),
-            "Select one or two distinct external result formats.")
+    require(sources and len(sources) <= len(INPUTS) and len({fmt for fmt, _ in sources}) == len(sources),
+            "Select distinct supported evidence formats.")
     rows, coverage, inventory = [], {}, []
     for fmt, source_path in sources:
         found, counts, digest = observations(cfg, fmt, source_path)
@@ -129,7 +155,7 @@ def build_report(cfg, signature, sources, jid, api_report=None):
     api_origin = web_methodology.origin_key(dynamic["base_url"]) if dynamic.get("base_url") else None
     api_checks = {c["id"]: c for c in api_report.get("checks", [])} if api_report else {}
     compatible = {"xss": {"html_reflection"}, "sqli": {"sqli"},
-                  "access": {"access", "anonymous_access"}, "other": set()}
+                  "access": {"access", "anonymous_access"}, "other": set(), "header": set()}
     for row in rows:
         origin, host, path, param, kind = (row[k] for k in
                                           ("origin", "host", "path", "parameter", "category"))
@@ -149,7 +175,9 @@ def build_report(cfg, signature, sources, jid, api_report=None):
                          "rule": row["tool"].upper() + "-" + row["rule_id"],
                          "detail": kind, "locator": origin, "severity": row["severity"],
                          "confidence": row["confidence"],
-                         "reason": row["tool"] + " reported a " + kind + " observation; review its rule and application context.",
+                         "reason": ("X-Content-Type-Options was absent from a saved response."
+                                    if kind == "header" else row["tool"] + " reported a " + kind +
+                                    " observation; review its rule and application context."),
                          "fix": FIX[kind],
                          "asvs": ["v5.0.0-" + ASVS[kind]] if kind in ASVS else [],
                          "tools": [row["tool"]], "model": None,
@@ -172,13 +200,15 @@ def build_report(cfg, signature, sources, jid, api_report=None):
             "started": datetime.now(timezone.utc).isoformat(),
             "finished": datetime.now(timezone.utc).isoformat(),
             "policy": hashlib.sha256(json.dumps([cfg["web"], sorted(coverage), "1.4.1"], sort_keys=True).encode()).hexdigest(),
-            "scope_sha256": signature, "scanners": {fmt: "operator-supplied" for fmt in coverage}, "files": len(sources),
+            "scope_sha256": signature,
+            "scanners": {fmt: "Nuclei offline header review" if fmt == "nuclei-har" else "operator-supplied"
+                         for fmt in coverage}, "files": len(sources),
             "notes": ["External tool observations require human review; request and response bodies were discarded."],
             "inventory": {"scanned": inventory, "skipped": []},
             "source_counts": coverage, "correlations": correlations, "findings": normalized}
 
 
-def run(db, state, scope_path, sources, api_report=None):
+def run(db, state, scope_path, sources, api_report=None, *, expected_hashes=None):
     from . import jobs, reports
     cfg, signature = load_scope(scope_path)
     require("web" in cfg, "Add an approved web methodology policy.")
@@ -191,6 +221,9 @@ def run(db, state, scope_path, sources, api_report=None):
                 db.execute("INSERT INTO job_versions VALUES(?,?)", (jid, "1.4.1-web-import"))
                 db.execute("UPDATE jobs SET status='running',hash=? WHERE id=?", (signature, jid))
             report = build_report(cfg, signature, sources, jid, api_report)
+            if expected_hashes is not None:
+                captured = {fmt: row["sha256"] for (fmt, _), row in zip(sources, report["inventory"]["scanned"])}
+                require(captured == expected_hashes, "Evidence differs from the approved workflow inputs.")
             require(load_scope(scope_path)[1] == signature, "Web scope changed during import.")
             for kind in ("md", "json", "sarif"):
                 reports.save(state / "reports" / jid / ("report." + kind), reports.render(report, kind))
@@ -198,8 +231,9 @@ def run(db, state, scope_path, sources, api_report=None):
                 db.execute("UPDATE jobs SET status='completed',report=? WHERE id=?", (json.dumps(report), jid))
                 jobs.event(db, jid, "Scoped external web observations imported.")
             return jid
-    except AuditError as error:
+    except (AuditError, OSError, KeyboardInterrupt) as error:
+        message = str(error) if isinstance(error, AuditError) else "Evidence import interrupted or unavailable."
         with db:
-            db.execute("UPDATE jobs SET status='failed',reason=? WHERE id=?", (str(error), jid))
-            jobs.event(db, jid, str(error))
-        raise
+            db.execute("UPDATE jobs SET status='failed',reason=? WHERE id=?", (message, jid))
+            jobs.event(db, jid, message)
+        raise AuditError(message) from None

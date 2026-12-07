@@ -69,8 +69,14 @@ class _Links(HTMLParser):
         self.limit = limit
         self.values = []
         self.truncated = False
+        self.base_href = None
 
     def handle_starttag(self, tag, attrs):
+        if tag == "base" and self.base_href is None:
+            for name, value in attrs:
+                if name == "href" and value is not None:
+                    self.base_href = value
+                    break
         if tag.lower() != "a":
             return
         for name, value in attrs:
@@ -82,15 +88,16 @@ class _Links(HTMLParser):
                 break
 
 
-def _candidate(cfg, seed, value):
+def _candidate(cfg, seed, value, base_href=None):
     if len(value) > 2048:
         return None, "invalid"
     origin = cfg["web_live"]["origin"]
-    expected = urllib.parse.urlsplit(origin)
     try:
-        uri = urllib.parse.urlsplit(urllib.parse.urljoin(origin + seed, value))
-        if (uri.scheme != expected.scheme or uri.hostname != expected.hostname or
-                uri.port != expected.port or uri.username or uri.password):
+        base = urllib.parse.urljoin(origin.rstrip("/") + seed, base_href or "")
+        link = urllib.parse.urljoin(base, value)
+        uri = urllib.parse.urlsplit(link)
+        if (web_methodology.origin_key(link) != web_methodology.origin_key(origin) or
+                uri.username is not None or uri.password is not None):
             return None, "other_origin"
         clean = urllib.parse.urlunsplit((uri.scheme, uri.netloc, uri.path, uri.query, ""))
         route, reason = web_methodology.approved_route(cfg["web"], clean)
@@ -153,7 +160,7 @@ def _fetch(cfg, seed):
     counts = {"approved": 0, "needs_approval": 0, "other_origin": 0,
               "out_of_scope": 0, "invalid": 0, "sensitive_parameters_omitted": 0}
     for href in parsed.values:
-        row, decision = _candidate(cfg, seed, href)
+        row, decision = _candidate(cfg, seed, href, parsed.base_href)
         counts[decision] += 1
         if row:
             counts["sensitive_parameters_omitted"] += row["sensitive_parameters_omitted"]

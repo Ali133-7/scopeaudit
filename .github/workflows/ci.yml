@@ -28,6 +28,7 @@ jobs:
           python -m pip check
           python deploy/install_tools.py
           python deploy/install_nmap.py
+          python deploy/install_nuclei.py
       - name: Run regression suite
         run: python -B -m unittest discover -s tests -q
       - name: Run loopback-only API acceptance demo

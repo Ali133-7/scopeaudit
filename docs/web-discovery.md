@@ -1,5 +1,26 @@
 # Scoped link discovery
 
+## Coverage inventory and offline evidence
+
+`audit web-crawl scope.json --depth 2 --output inventory.json` starts at the approved discovery seeds and follows HTML anchor links breadth-first. Depth zero visits only seeds. Depth is capped at five, and `discovery.max_requests` limits the entire inventory to at most ten GETs. Increase the example's one-request budget to visit any linked page. Each exact approved path is requested once, with no query string. The report lists HTTP status, depth, page hash, exclusions and truncated link lists. Errors and protection responses stop the command. A successful inventory can be saved to JSON. This command does not launch any downstream tools.
+
+The following inputs work on `web-import` and on the approved `web_import` stage of `workflow-plan` and `workflow-run`. Each is optional. The web scope limits imported records by exact hostname and approved path prefix. Each source file is limited to 1 MiB.
+
+| Option | Input and output |
+| --- | --- |
+| `--header-har captures.har` | Reads up to the lower of 500 entries and `web.max_urls`. Only scoped HTTP 2xx responses are eligible. A fixed Nuclei template classifies the presence of X-Content-Type-Options in a local snapshot containing the status and header-presence information. Counts include present, missing, and ineligible responses. A missing header creates a review finding. Header values and browser enforcement still require review. |
+| `--sqlmap results.csv` | Reads the comma-separated results summary with the columns `Target URL,Place,Parameter,Technique(s),Note(s)`. Keeps scoped observations with a recognized input location, technique code and empty notes. Deduplicates observations by route, location and parameter. Query values, technique details and free-text notes are omitted from reports. |
+
+```bash
+python3 deploy/install_nuclei.py
+audit web-import scope.json --header-har captures.har --sqlmap results.csv
+audit export JOB_ID --format md --output review.md
+```
+
+Nuclei is an optional pinned Linux x86-64 download. Its analysis uses passive mode and the bundled header template. Existing Nuclei JSONL and ZAP JSON imports remain available. To include a TCP inventory in the same report, approve `service_scan` and `web_import` in the workflow and pass the same evidence files to both workflow commands.
+
+## Workflow seed discovery
+
 ScopeAudit 2.1 adds a read-only link intake step to an authorized workflow. This is a bounded seed fetch, not a general crawler. The operator names 1–10 exact `discovery.seed_paths`; each must already appear in `web_live.paths`. The application sends one GET to each seed at the exact `web_live.origin`. It does not request arbitrary linked URLs, follow redirects, change identity or bypass protection responses.
 
 The URL inventory supports standard HTTPS (including an explicit port 443), an HTTP loopback fixture with a declared port, or an explicitly approved, credential-free public HTTP test origin on port 80. Other HTTPS ports are rejected at validation until the URL inventory can preserve their origin constraints end to end. Temporary connection failure pauses discovery for manual reachability review and operator-controlled resume.

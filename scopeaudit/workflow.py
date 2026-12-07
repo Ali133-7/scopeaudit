@@ -87,13 +87,17 @@ def _source(path):
     return {"path": str(Path(path).resolve()), "sha256": digest}
 
 
-def plan(cfg, target=None, urls=None, nuclei=None, zap=None):
+def plan(cfg, target=None, urls=None, nuclei=None, zap=None, *, sqlmap=None, header_har=None):
     authorized(cfg)
     require("workflow" in cfg, "Add an approved workflow policy.")
     validate_config(cfg)
     expected = cfg["workflow"]["target"]
     require(target is None or target == expected, "Target does not match the authorized workflow.")
     sources = {"urls": _source(urls), "nuclei": _source(nuclei), "zap": _source(zap)}
+    for name, path in (("sqlmap", sqlmap), ("header_har", header_har)):
+        if path:
+            require("web_import" in cfg["workflow"]["stages"], "Approve web_import for this evidence.")
+            sources[name] = _source(path)
     selected, skipped = [], []
     enabled = set(cfg["workflow"]["stages"])
     require(not ("web_discover" in enabled and sources["urls"]),
@@ -105,10 +109,13 @@ def plan(cfg, target=None, urls=None, nuclei=None, zap=None):
         if stage == "web_check" and not sources["urls"] and "web_discover" not in enabled:
             skipped.append({"id": stage, "reason": "Approved URL list was not supplied."})
             continue
-        if stage == "web_import" and not (sources["nuclei"] or sources["zap"]):
+        if stage == "web_import" and not any(sources.get(name) for _, name in web_evidence.INPUTS):
             skipped.append({"id": stage, "reason": "No operator-supplied Nuclei or ZAP results."})
             continue
         entry = {"id": stage, "tool": TOOLS[stage]}
+        if stage == "web_import" and (sqlmap or header_har):
+            entry["tool"] = "Scoped evidence review"
+            entry["formats"] = [fmt for fmt, name in web_evidence.INPUTS if sources.get(name)]
         if stage == "service_scan":
             entry["limits"] = network_inventory.plan(cfg)
         if stage == "web_check":
@@ -286,11 +293,11 @@ def _aggregate(db, cfg, signature, jid, planned):
 
 
 def run(db, state, scope_path, target=None, urls=None, nuclei=None, zap=None,
-        jid=None, resume=False):
+        jid=None, resume=False, *, sqlmap=None, header_har=None):
     cfg, signature = load_scope(scope_path)
     require("workflow" in cfg, "Add an approved workflow policy.")
     if jid is None:
-        planned, sources = plan(cfg, target, urls, nuclei, zap)
+        planned, sources = plan(cfg, target, urls, nuclei, zap, sqlmap=sqlmap, header_har=header_har)
         jid = jobs.create(db, scope_path)
         with db:
             db.execute("CREATE TABLE IF NOT EXISTS workflow_inputs(job TEXT PRIMARY KEY, meta TEXT NOT NULL)")
@@ -317,8 +324,7 @@ def run(db, state, scope_path, target=None, urls=None, nuclei=None, zap=None,
                 require(not item or _source(item["path"]) == item,
                         name + " input changed. Start a fresh job.")
             planned, _ = plan(cfg, saved["plan"]["target"],
-                              *(source[n]["path"] if source[n] else None
-                                for n in ("urls", "nuclei", "zap")))
+                              **{name: item["path"] for name, item in source.items() if item})
             require(planned == saved["plan"], "Workflow plan changed. Start a fresh job.")
             prior_stages = _completed(db, jid)
             if prior_stages.get("web_discover", {}).get("status") == "completed":
@@ -403,14 +409,16 @@ def run(db, state, scope_path, target=None, urls=None, nuclei=None, zap=None,
                 elif stage == "service_research":
                     child = service_advisories.run(db, state, done["service_scan"]["job"], online=True)
                 else:
-                    imported = [(kind, source[name]["path"]) for kind, name in
-                                (("nuclei-jsonl", "nuclei"), ("zap-json", "zap")) if source[name]]
+                    imported = [(kind, source[name]["path"]) for kind, name in web_evidence.INPUTS
+                                if source.get(name)]
                     api_stage = "api_auto" if "api_auto" in done else "api_test"
                     api = jobs.report_for(db, done[api_stage]["job"]) if (
                         api_stage in done and done[api_stage]["status"] == "completed") else None
-                    child = web_evidence.run(db, state, scope_path, imported, api)
+                    hashes = {kind: source[name]["sha256"] for kind, name in web_evidence.INPUTS
+                              if source.get(name)}
+                    child = web_evidence.run(db, state, scope_path, imported, api, expected_hashes=hashes)
                 guard()
-                _checkpoint(db, jid, seq, {"id": stage, "tool": TOOLS[stage],
+                _checkpoint(db, jid, seq, {"id": stage, "tool": entry["tool"],
                                             "status": "completed", "job": child})
             guard()
             report = _aggregate(db, cfg, signature, jid, planned)
