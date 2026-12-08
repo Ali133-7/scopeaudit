@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from scopeaudit import api_coverage, api_link, autonomous, connectivity, dynamic, jobs, network_inventory, reports, research, risk_map, service_advisories, test_catalog, tool_guidance, verify, web_check, web_discovery, web_evidence, web_methodology, workflow
 from scopeaudit.scope import AuditError, load_scope, require
-from scopeaudit import web_crawl
+from scopeaudit import hunter, web_crawl
 
 
 def main():
@@ -33,6 +33,15 @@ def main():
     p = cmds.add_parser("compare")
     p.add_argument("before")
     p.add_argument("after")
+    p = cmds.add_parser("hunter-review", help="Build a disclosure queue from completed local reports")
+    p.add_argument("scope")
+    p.add_argument("--output-dir", required=True)
+    p.add_argument("--watch", action="store_true", help="Refresh when new local evidence is saved")
+    p = cmds.add_parser("hunter-mark", help="Track local review or an existing disclosure ticket")
+    p.add_argument("scope")
+    p.add_argument("case_id")
+    p.add_argument("disposition", choices=hunter.DISPOSITIONS)
+    p.add_argument("--reference", help="Existing ticket ID")
     p = cmds.add_parser("research")
     p.add_argument("scope")
     q = p.add_mutually_exclusive_group(required=True)
@@ -118,7 +127,17 @@ def main():
         raise KeyboardInterrupt
     signal.signal(signal.SIGTERM, interrupted)
     try:
-        if args.cmd == "workflow-plan":
+        if args.cmd == "hunter-review":
+            try:
+                hunter.run(db, args.scope, args.output_dir, args.watch)
+            except KeyboardInterrupt:
+                return 130
+            except OSError:
+                raise AuditError("Could not write the review directory. Check its path, permissions and free space.") from None
+        elif args.cmd == "hunter-mark":
+            hunter.mark(db, args.scope, args.case_id, args.disposition, args.reference)
+            print(args.case_id, args.disposition)
+        elif args.cmd == "workflow-plan":
             cfg, signature = load_scope(args.scope)
             planned, _ = workflow.plan(cfg, args.target, args.urls, args.nuclei, args.zap,
                                        sqlmap=args.sqlmap, header_har=args.header_har)

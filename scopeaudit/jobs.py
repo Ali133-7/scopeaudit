@@ -45,6 +45,13 @@ def database(state):
         CREATE TABLE IF NOT EXISTS job_versions (job TEXT PRIMARY KEY, engine TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS events (
             job TEXT, at TEXT, message TEXT);
+        CREATE TABLE IF NOT EXISTS verified_findings (
+            before_job TEXT NOT NULL, after_job TEXT NOT NULL, finding_id TEXT NOT NULL,
+            status TEXT NOT NULL, evidence_id TEXT NOT NULL,
+            PRIMARY KEY(before_job, after_job, finding_id));
+        CREATE TABLE IF NOT EXISTS hunter_decisions (
+            scope_hash TEXT NOT NULL, case_id TEXT NOT NULL, disposition TEXT NOT NULL,
+            reference TEXT, PRIMARY KEY(scope_hash, case_id));
     """)
     return db
 
@@ -69,10 +76,10 @@ def job(db, jid):
 
 
 @contextmanager
-def lock(state, name):
+def lock(state, name, *, wait=False):
     with (state / (name + ".lock")).open("a") as fp:
         try:
-            fcntl.flock(fp, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(fp, fcntl.LOCK_EX if wait else fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise AuditError("A worker already owns this job or schedule.") from None
         yield

@@ -157,4 +157,8 @@ def run(db, state, before, after, output):
     guard()
     for fmt in ("md","json","sarif"):
         reports.save(Path(output)/("report."+fmt), reports.render(report,fmt))
+    with db:
+        db.executemany("INSERT OR REPLACE INTO verified_findings VALUES(?,?,?,?,?)", [
+            (before, after, f["finding_id"], f["verification"]["status"], f["verification"]["evidence_id"])
+            for f in report["findings"]])
     return report
